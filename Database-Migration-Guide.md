@@ -25,6 +25,38 @@
 
 ---
 
+## 情境 C: 雲端 SQLite (Local SQLite -> Cloud SQLite Volume)
+**適用於**: 部署至 Cloud Run 並掛載 Volume，繼續使用 SQLite 而非 Cloud SQL。
+
+若您選擇不升級至 Cloud SQL，而是使用 Cloud Run 的 Volume 功能來持久化 SQLite 數據，遷移步驟如下：
+
+### 1. 準備本地資料庫
+確保本地的 `data/portfolio.db` 是最新且完整的。
+
+### 2. 上傳至 Cloud Storage (GCS)
+Cloud Run 無法直接上傳檔案，需透過 GCS 中轉或使用 GCS FUSE。
+```bash
+# 建立 GCS Bucket (若無)
+gcloud storage buckets create gs://your-portfolio-bucket --location=asia-east1
+
+# 上傳 .db 檔案
+gcloud storage cp data/portfolio.db gs://your-portfolio-bucket/portfolio.db
+```
+
+### 3. 部署時掛載或下載
+有兩種方式讓 Cloud Run 存取此 DB：
+
+**方式 A: 啟動時下載 (簡單，但每次重啟會重置，適合唯讀或測試)**
+修改 `start.sh` 或 Dockerfile，在啟動 app 前執行下載指令：
+```bash
+gcloud storage cp gs://your-portfolio-bucket/portfolio.db /app/data/portfolio.db
+```
+
+**方式 B: 使用 GCS FUSE 或 Network File System (持久化)**
+在 Cloud Run 設定中，掛載 GCS Bucket 或 Filestore 至 `/app/data` 路徑。這樣容器內的寫入會同步回雲端儲存。
+
+---
+
 ## 情境 B: 下雲 (Cloud SQL -> SQLite)
 **適用於**: 備份數據、返回本地開發或降低成本。
 
