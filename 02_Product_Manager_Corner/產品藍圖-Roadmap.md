@@ -121,10 +121,13 @@ Define the factual development path of the AI Investment Advisor based on the pr
 *   **關鍵規格**:
     *   **對抗協議 (Adversarial Protocol)**: 實作 `BullAgent` (看多) 與 `BearAgent` (看空) 的多輪辯論機制，強制揭露盲點。
     *   **自主學習迴圈 (Self-Learning Loop)**: 使用 `DSPy` 的 Teleprompter 自動優化 Agent Prompts，基於實際損益 (PnL) 進行梯度下降式的 Prompt 優化。
-    *   **成本極小化**: 優化 Local LLM (如 Llama-3, Mistral) 的整合，達成 $0 營運成本 (不含電費)。
+    *   **成本極小化 (Local Ops)**:
+        *   離線運作：支援 Ollama / Llama.cpp 整合，完全脫離 Cloud API 依賴。
+        *   硬體友善：優化 Quantized Model (4-bit) 執行效率，確保 Consumer GPU (e.g., Mac M系列) 可跑。
 
-#### v4.0 量子化避險 (2026 Q2 - Concept)
-*   **目標**: 高頻交易與日內波段 (Intraday) 的可能性探索。
+#### v4.0 長期價值增強 (2026 Q2 - Concept)
+*   **目標**: 穩健擊敗大盤 (Alpha +10%)，專注於價值投資與資產配置，而非高頻交易。
 *   **關鍵規格**:
-    *   **日內訊號**: 分鐘級 (1m/5m) K線分析。
-    *   **風險對沖**: 自動化 Option/Futures 對沖策略。
+    *   **因子投資自動化**: 自動掃描 Fama-French 因子 (規模、價值、動能、品質) 並建立投資組合。
+    *   **動態資產配置**: 基於總體經濟 (Macro) 狀態，動態調整股債金比例。
+    *   **稅務優化**: 實作 Tax-Loss Harvesting 演算法，將長期持有成本降至最低。
