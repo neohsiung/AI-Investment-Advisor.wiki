@@ -116,18 +116,23 @@ Define the factual development path of the AI Investment Advisor based on the pr
     *   **多因子整合**: 結合技術面 (Momentum)、基本面 (Fundamental) 與 情緒面 (Sentiment) 進行綜合決策。
     *   **在地化運作**: 支援 Docker/Local 部署，無需依賴昂貴的一站式 Cloud SaaS。
 
-#### v3.2 辯證推理與自主學習 (Mar 2026 - In Progress)
-*   **目標**: 破壞式創新，透過對抗式生成與強化學習 (RL) 提升決策品質。
+#### v3.2 混合智能與成本優化 (Mar 2026 - In Progress)
+*   **產品哲學**: 不盲目追求「全本地端」或「全雲端」，採用 **Hybrid AI 架構** 達到最佳性價比。
 *   **關鍵規格**:
-    *   **對抗協議 (Adversarial Protocol)**: 實作 `BullAgent` (看多) 與 `BearAgent` (看空) 的多輪辯論機制，強制揭露盲點。
-    *   **自主學習迴圈 (Self-Learning Loop)**: 使用 `DSPy` 的 Teleprompter 自動優化 Agent Prompts，基於實際損益 (PnL) 進行梯度下降式的 Prompt 優化。
-    *   **成本極小化 (Local Ops)**:
-        *   離線運作：支援 Ollama / Llama.cpp 整合，完全脫離 Cloud API 依賴。
-        *   硬體友善：優化 Quantized Model (4-bit) 執行效率，確保 Consumer GPU (e.g., Mac M系列) 可跑。
+    *   **混合大腦 (Hybrid Brain)**:
+        *   *複雜推理*: 使用 Cloud API (Gemini/GPT-4o) 處理高難度決策 (如情緒解讀、總經關聯)。
+        *   *隱私運算*: 使用 Local LLM (Mistral/Llama-3-Quantized) 處理敏感個資與大量文本摘要 (Summarization)。
+    *   **RAG 知識圖譜**: 建立即時市場知識庫 (Vector DB)，取代昂貴的模型微調 (Fine-tuning)，確保資訊零時差。
+    *   **成本路由 (Cost Router)**: `Dispatcher Agent` 根據任務難度自動分流，預期降低 60% Token 成本。
 
-#### v4.0 長期價值增強 (2026 Q2 - Concept)
-*   **目標**: 穩健擊敗大盤 (Alpha +10%)，專注於價值投資與資產配置，而非高頻交易。
+#### v3.3 智慧稅務與因子投資 (Jun 2026 - Planned)
+*   **產品哲學**: 效仿 Wealthfront/Betterment，提供機構級的資產管理功能。
 *   **關鍵規格**:
-    *   **因子投資自動化**: 自動掃描 Fama-French 因子 (規模、價值、動能、品質) 並建立投資組合。
-    *   **動態資產配置**: 基於總體經濟 (Macro) 狀態，動態調整股債金比例。
-    *   **稅務優化**: 實作 Tax-Loss Harvesting 演算法，將長期持有成本降至最低。
+    *   **稅務虧損收割 (Tax-Loss Harvesting)**: 自動化演算，實現「實現虧損、抵銷獲利、維持曝險」的三角操作。
+    *   **Smart Beta 因子配置**: 自動建構基於 Fama-French 五因子 (價值、規模、獲利、投資、市場) 的投資組合，追求優於大盤的長期報酬。
+
+#### v4.0 超個人化財富作業系統 (2026 Q4 - Concept)
+*   **目標**: 從「投資工具」進化為「財富管家」。
+*   **關鍵規格**:
+    *   **Cash Drag Optimization**: 自動偵測閒置現金並投入貨幣市場基金。
+    *   **目標導向規劃 (Goal-based Investing)**: 根據「買房」、「退休」不同帳戶給予動態風險建議。
