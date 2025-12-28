@@ -93,8 +93,8 @@ class AgentFactory:
 - `src/agents/factory.py` (本專案原始碼)
 
 ## 🔗 相關連結 (See Also)
-- [設計模式導讀](wiki/05_Engineering_Handbook/設計模式導讀-Design-Patterns-Intro.md)
-- [依賴注入 (Dependency Injection)](wiki/05_Engineering_Handbook/設計模式_依賴注入-Dependency-Injection.md)
+- [設計模式導讀](設計模式導讀-Design-Patterns-Intro)
+- [依賴注入 (Dependency Injection)](設計模式_依賴注入-Dependency-Injection)
 
 ---
 

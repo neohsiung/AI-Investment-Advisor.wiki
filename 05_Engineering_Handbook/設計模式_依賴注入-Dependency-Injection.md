@@ -66,9 +66,9 @@ agent = BaseAgent(settings_repo=mock_repo)
 - `src/agents/base_agent.py` (本專案原始碼)
 
 ## 🔗 相關連結 (See Also)
-- [設計模式導讀](wiki/05_Engineering_Handbook/設計模式導讀-Design-Patterns-Intro.md)
-- [工廠模式 (Factory Pattern)](wiki/05_Engineering_Handbook/設計模式_工廠-Factory-Pattern.md)
-- [存儲庫模式 (Repository Pattern)](wiki/05_Engineering_Handbook/設計模式_存儲庫-Repository-Pattern.md)
+- [設計模式導讀](設計模式導讀-Design-Patterns-Intro)
+- [工廠模式 (Factory Pattern)](設計模式_工廠-Factory-Pattern)
+- [存儲庫模式 (Repository Pattern)](設計模式_存儲庫-Repository-Pattern)
 
 ---
 

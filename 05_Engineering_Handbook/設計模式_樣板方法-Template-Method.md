@@ -72,8 +72,8 @@ class WeeklyWorkflow(BaseWorkflow):
 - `src/services/workflow_service.py` (本專案原始碼)
 
 ## 🔗 相關連結 (See Also)
-- [設計模式導讀](wiki/05_Engineering_Handbook/設計模式導讀-Design-Patterns-Intro.md)
-- [系統概觀 (System Overview)](wiki/04_Architect_View/系統概觀-System-Overview.md)
+- [設計模式導讀](設計模式導讀-Design-Patterns-Intro)
+- [系統概觀 (System Overview)](系統概觀-System-Overview)
 
 ---
 
