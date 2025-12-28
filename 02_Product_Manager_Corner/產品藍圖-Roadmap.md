@@ -99,25 +99,32 @@ Define the factual development path of the AI Investment Advisor based on the pr
 *   **Evolution**: **HR Protocol** to detect and replace inactive ("zombie") agents.
 *   **Ops**: Cloud SQL automation, Python 3.11 upgrade, and CI/CD refinements.
 
-### 2026 Q1: Autonomous Evolution (Future)
+### 2026 Q1: Autonomous Evolution (Future Vision)
+> **Goal**: 打造自主學習的投資機器人，目標長期投資打贏大盤 +10%，並將營運成本降至最低 (Local Ops)。
 
-#### v3.0 The Self-Correcting Loop (Jan 2026)
-*   **Goal**: Transition to Algorithmic Prompt Optimization (APO).
-*   **Key Specs**:
-    *   **Prompt Optimization Pipeline (DSPy)**: Implement `DSPy.BootstrapFewShot` or similar teleprompters to auto-optimize system prompts using **Prediction Error** as the loss function.
-    *   **Feedback Vector Store**: Store `(Prediction, Actual_Price_Action, Rationales)` tuples in `pgvector` to serve as dynamic few-shot examples.
-    *   **Evaluation Framework**: Automated "Backtest-as-a-Service" running weekly to validate prompt effectiveness (Preventing **Catastrophic Forgetting**).
+#### v3.0 自我校正迴圈 (Jan 2026 - Completed)
+*   **核心成就**: 實作 **Refinement Engine** 與 **System Engineer Agent**。
+*   **關鍵功能**:
+    *   **每日自我檢討**: 系統能針對過去的預測進行回測 (Backtest) 並生成檢討報告。
+    *   **動態參數調整**: Engineer Agent 根據回測結果調整 Momentum/Sentiment Agent 的權重。
+    *   **自動化測試**: 建立完整的 PYTEST 覆蓋率 (>75%) 確保演進過程不破壞核心邏輯。
 
-#### v3.1 Multi-Modal Perception (Feb 2026)
-*   **Goal**: Direct ingestion of Visual Data (Charts) via VLMs.
-*   **Key Specs**:
-    *   **VLM Integration**: Integrate `Gemini-Pro-Vision` or `GPT-4o` to process raw OHLC Candle Charts images.
-    *   **Chart Pattern Classifier**: Dedicated classification module for technical patterns (e.g., "Double Bottom", "Flag") returning **Confidence Scores**.
-    *   **Visual Grounding**: Agents output coordinate bounding boxes to visually justify their analysis on the chart.
+#### v3.1 多模態感知 (Feb 2026 - Completed)
+*   **核心成就**: 整合非結構化數據源與視覺化基礎。
+*   **關鍵功能**:
+    *   **網路搜尋增強**: 整合 `duckduckgo-search` 讓 Agent 能主動查找最新市場新聞。
+    *   **多因子整合**: 結合技術面 (Momentum)、基本面 (Fundamental) 與 情緒面 (Sentiment) 進行綜合決策。
+    *   **在地化運作**: 支援 Docker/Local 部署，無需依賴昂貴的一站式 Cloud SaaS。
 
-#### v3.2 Dialectical Reasoning & Adaptive Persona (Mar 2026)
-*   **Goal**: Decision quality via Adversarial Swarm and User Modeling.
-*   **Key Specs**:
-    *   **Adversarial Protocol**: Multi-turn "Debate Protocol" where `BullAgent` and `BearAgent` exchange arguments.
-    *   **Weighted Consensus Mechanism**: CIO Agent aggregates debate arguments using **Bayesian Model Averaging** or weighted scoring, rather than simple concatenation.
-    *   **Stateful User Persona**: Dynamic adjustment of specific parameters (`risk_aversion`, `verbosity`) based on historical interaction logs.
+#### v3.2 辯證推理與自主學習 (Mar 2026 - In Progress)
+*   **目標**: 破壞式創新，透過對抗式生成與強化學習 (RL) 提升決策品質。
+*   **關鍵規格**:
+    *   **對抗協議 (Adversarial Protocol)**: 實作 `BullAgent` (看多) 與 `BearAgent` (看空) 的多輪辯論機制，強制揭露盲點。
+    *   **自主學習迴圈 (Self-Learning Loop)**: 使用 `DSPy` 的 Teleprompter 自動優化 Agent Prompts，基於實際損益 (PnL) 進行梯度下降式的 Prompt 優化。
+    *   **成本極小化**: 優化 Local LLM (如 Llama-3, Mistral) 的整合，達成 $0 營運成本 (不含電費)。
+
+#### v4.0 量子化避險 (2026 Q2 - Concept)
+*   **目標**: 高頻交易與日內波段 (Intraday) 的可能性探索。
+*   **關鍵規格**:
+    *   **日內訊號**: 分鐘級 (1m/5m) K線分析。
+    *   **風險對沖**: 自動化 Option/Futures 對沖策略。
