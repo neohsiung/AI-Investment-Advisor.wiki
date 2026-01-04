@@ -2,94 +2,83 @@
 
 > **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
 
+---
+
 <a id="zh"></a>
 
-## 🇹🇼 底層通信協議與 Agent Mesh
+## 🇹🇼 底層通信協議與 Agent Mesh (Internal Specs)
 
-本文件深入說明代理人之間的通訊模式、工具調用協議以及系統安全性保障。
+本文件依據 [文件框架定義](文件框架定義-Document-Frameworks) 編寫，詳細定義了 Agent Mesh 的通訊規範、安全性要求與工具調用協議。
 
-### 1. 模型分級執行 (Tiered Model Execution)
-為了平衡成本與智能，系統將運算資源分為兩層：
-- **Flash Tier (基礎)**: 使用 Gemini 1.5 Flash。用於初步數據清洗、新聞抓取與簡單過濾。
-- **Deep Tier (進階)**: 使用 Gemini 1.5 Pro。用於複雜財報分析、宏觀推論與最終選股。
+### 1. 通訊框架 (Communication Framework)
+系統採用基於 MCP (Model Context Protocol) 的異步通信模式。
+- **協定類型**: HTTP/1.1 + gRPC (內部)。
+- **訊息格式**: JSON。
 
-### 1. 微服務端點 (Service Endpoints)
-> [!NOTE]
-> MCP 伺服器封裝了所有市場工具與 Agent 通訊介面，支援跨容器調用。
-> The MCP server encapsulates all market tools and agent communication interfaces, supporting cross-container calls.
+#### 1.1 訊息結構定義 (Protocol Schemas)
 
-| 端點 (Endpoint) | 方法 (Method) | 說明 (Description) |
+##### [NEW] 工具註冊 (Tool Registration)
+```json
+{
+  "name": "string",
+  "description": "string",
+  "parameters": {
+    "key": "type (str/int/float)",
+    "description": "human readable"
+  }
+}
+```
+
+##### [NEW] Agent 間通訊 (Inter-Agent Message)
+```json
+{
+  "sender": "string",
+  "receiver": "string",
+  "content": "markdown_string",
+  "context": { "key": "any" }
+}
+```
+
+#### 1.2 工具調用生命週期 (Tool Call Lifecycle)
+```mermaid
+sequenceDiagram
+    participant Agent
+    participant MCP as MCP Server (FastAPI)
+    participant Logic as Internal Service<br/>(MarketData/Search)
+
+    Agent->>MCP: POST /tools/call/{tool_name} (JSON Payload)
+    MCP->>MCP: 權限校驗與參數解碼
+    MCP->>Logic: 轉發至對應業務邏輯
+    Logic-->>Logic: 執行計算/API獲取
+    Logic-->>MCP: 返回原始數據
+    MCP-->>Agent: 返回封裝後的 JSON Response
+```
+
+### 2. 工具集詳細定義 (Toolset Specification)
+所有工具均封裝於 [MCP 微服務](系統全景圖-System-Landscape) 中。
+
+| 工具名稱 | 輸入參數 (Types) | 業務邏輯 / 數據源 |
 | :--- | :--- | :--- |
-| `/` | GET | 健康檢查與服務狀態。 |
-| `/tools/list` | GET | 列出當前註冊的所有可用工具。 |
-| `/tools/call/{name}` | POST | 執行指定工具 (例如 `get_current_price`)。 |
-| `/agents/message` | POST | 支援 Agent 間的點對點通訊。 |
+| `get_current_price` | `ticker` (str) | [MarketDataService](服務層開發指南-Service-Layer-Blueprints) |
+| `get_news` | `ticker` (str) | FMP / YFinance API |
+| `get_financials` | `ticker` (str) | 基礎面數據聚合 |
+| `search` | `query` (str) | Tavily / DuckDuckGo |
 
-#### 🛠️ 已註冊工具集 (Registered Toolset)
+### 3. 安全與品質要求 (Security & Quality NFR)
 
-- **`get_current_price`**: 取得即時市場價格 (Polygon/FMP)。
-- **`get_news`**: 關鍵字相關新聞檢索。
-- **`get_financials`**: 取得公司資產負債表與現金流。
-- **`get_technical_indicators`**: 計算 RSI, MACD 等技術指標。
+- **預防 SQL 注入 (SQLi Prevention)**:
+    - **強制規範**: 嚴禁在 Repo 層使用字串格式化拼接 SQL。
+    - **範例**: `conn.execute("SELECT * FROM t WHERE id = ?", (id,))`。
+- **機密管理 (Secrets Management)**:
+    - 所有 API Keys 不得明文出現於日誌或代碼。
+    - 採用 `Environment Repository` 模式加載加密變數。
+- **HR 回饋協議**:
+    - Agent 互相對報告品質評分 (1-5 分)，存儲於 `agent_reviews` 表。
+    - 當平均評分 < 3.0 時，觸發 [Engineer Agent](核心系統規格-Core-System-Specs) 的 Prompt 重調。
 
----
-
-### 2. MCP 微服務協議 (Model Context Protocol)
-MCP Server 提供一個統一的微服務介面，讓所有 Agent 透過 HTTP 調用標準化工具：
-- **註冊中心**: 提供 `get_current_price` (股價)、`get_news` (新聞) 等工具。
-- **訊息匯流排**: 支持 Agent 間發送需求訊息 (Request) 與狀態同步。
-
-### 2. HR 360 回饋機制 (HR 360 Feedback)
-
-此機制允許 Agent 互相評估，為 Engineer Agent 提供優化依據。
-
-#### 📊 資料模型 (Data Model)
-```sql
-CREATE TABLE agent_reviews (
-    id TEXT PRIMARY KEY,
-    reviewer TEXT NOT NULL,
-    reviewee TEXT NOT NULL,
-    score INTEGER NOT NULL, -- 1-5 分
-    comment TEXT,
-    context_hash TEXT, -- 輸入上下文雜湊
-    timestamp TEXT NOT NULL
-);
-```
-
-#### 🔄 使用場景 (Usage)
-當 CIO Agent 收到專家報告後，會根據報告品質進行評分：
-```python
-self.rate_request(reviewee="Momentum", score=4, comment="Good data, but lacks context.")
-```
-
----
-
-### 3. 搜尋服務架構 (Search Architecture)
-採用**雙層檢索策略**以確保持續可用性：
-1. **主要來源 (Tavily)**: 結構化、AI 優化的搜尋结果。
-2. **備援來源 (DuckDuckGo)**: 當 API 額度用罄或超時時自動降級。
-
-### 3. 使用者隱私與資安 (Privacy & Security)
-
-#### 🧟 殭屍 Agent 偵測 (Zombie Detection)
-HR Protocol 核心邏輯如下：
-- **監控標的**: `agent_states` 表中的 `last_run_time`。
-- **閾值**: 7 天 (可設定)。
-- **狀態定義**:
-    - **Active (活躍)**: 7 天內有更新。
-    - **Zombie (殭屍)**: 超過 7 天未活動，需自動警報。
-    - **Missing (遺失)**: 系統有定義但資料庫無紀錄。
-
-#### 🔐 數據加密與權限
-- **OAuth 2.0**: 僅授權使用者可存取 Google 試算表/郵件。
-- **秘密管理**: API Keys 嚴禁存入資料庫，僅透過 `.env` 環境變數加載。
-- **參數化查詢**: 所有 SQL 操作強制使用參數化防禦 SQL 注入。
-
-### 4. 資安審計與防護 (Security & Protection)
-系統採取的安全性強化措施：
-- **預防 SQL 注入**: 核心層全面停用字串拼接，改用參數化查詢 (Parameterized Queries)。
-- **代碼執行保護**: 嚴格過濾 `subprocess` 呼叫，避免指令注入。
-- **API 金鑰管理**: 敏感資料全面由環境變數或加密資料庫儲存，嚴禁寫死在代碼中。
+### 4. 成功指標 (Success Metrics)
+- **工具調用成功率**: > 99.5%。
+- **注入漏洞發生率**: 0 (由 SAST `bandit` 保證)。
 
 ---
 
@@ -97,22 +86,22 @@ HR Protocol 核心邏輯如下：
 
 ## 🇺🇸 Agent Mesh Protocols
 
-### 1. Tiered Execution
-- **Flash Tier**: Low-cost models (Flash) for preprocessing and data fetching.
-- **Deep Tier**: High-reasoning models (Pro) for complex final decision making.
+### 1. Framework
+Asynchronous MCP-based communication utilizing JSON payloads for inter-agent messages and tool execution.
 
-### 2. MCP Microservice
-- **Tool Registry**: Centralized service for data tools (Price, News, Financials).
-- **Communication**: Standardized HTTP endpoints for agent interaction.
+### 2. Toolset Spec
+Standardized interfaces for `get_current_price`, `get_news`, and `calculate_leverage`. Mathematical calculations are isolated in Python modules to prevent hallucinations.
 
-### 3. Search Strategy
-- **Primary (Tavily)**: Structured JSON output, AI-focused.
-- **Fallback (DuckDuckGo)**: High-latency, no-key backup.
+### 3. Security (NFR)
+- **SQLi**: Mandatory use of parameterized queries across all repositories.
+- **Secrets**: Encrypted storage and environment-only loading.
+- **HR Protocols**: 360-degree cross-agent scoring loop for automated prompt tuning.
 
-### 4. Security Audit
-- **SQLi Prevention**: Mandatory parameterized queries across the codebase.
-- **Secret Management**: DB-First or Env-based configuration; no hardcoded secrets.
+### 4. Success Metrics
+- **Tool Success Rate**: > 99.5%.
+- **Zero-Injection Policy**: Verified by monthly SAST scans.
 
-## 🔗 See Also
-- [系統全景圖 (System Landscape)](系統全景圖-System-Landscape)
-- [資料庫設計與代碼規範 (Database & Git Standards)](資料庫設計與代碼規範-Database-Git-Standards)
+## 🔗 Bidirectional Links
+- **Architecture**: [System Landscape](系統全景圖-System-Landscape)
+- **PM Specs**: [Core System Specs](核心系統規格-Core-System-Specs)
+- **DB Design**: [Database Standards](資料庫設計與代碼規範-Database-Git-Standards)

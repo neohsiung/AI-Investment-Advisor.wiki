@@ -2,126 +2,98 @@
 
 > **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
 
+---
+
 <a id="zh"></a>
 
-## 🇹🇼 快速啟動與操作指南
+## 🇹🇼 快速啟動與操作指南 (v3.1)
 
-本文件旨在引導您從安裝、啟動到日常操作 AI 投資顧問系統，發揮系統的最大價值。
+本文件依據 [文件框架定義](文件框架定義-Document-Frameworks) 編寫，引導一般使用者從零開始掌握 AI 投資顧問的各項功能。
 
-### 1. 部署方案選擇 (Deployment Options)
+### 1. 核心功能與流程 (Features & Flows)
 
-| 特性 | 本地輕量版 (Local Docker) | 雲端企業版 (GCP Cloud Run) |
-| :--- | :--- | :--- |
-| **適用場景** | 個人使用、開發測試、離線分析 | 團隊協作、24/7 自動排程 |
-| **資料庫** | SQLite (`.db` 檔案) | Cloud SQL (PostgreSQL) |
-| **成本** | **$0** | 低 (依用量計費) |
-| **啟動難度** | 極低 (./start.sh) | 中 (需設定 GCP) |
-
-### 2. 本地快速啟動 (Local Quickstart)
-
-#### 🔄 數據攝取流程 (Data Ingestion Workflow)
-> [!NOTE]
-> 流程圖展示了系統如何處理來自不同券商的交易數據。
-> This diagram shows how the system processes trade data from different brokers.
-
+#### 1.1 資料攝取與管理流程 (Data Flow)
+系統支持手動輸入、CSV 匯入與 API 自動同步。
 ```mermaid
-graph TD
-    A["CSV 檔案 (IBKR/Robinhood)<br/>CSV Files"] --> B{"攝取工廠<br/>Ingestor Factory"}
-    B --> C["策略解析<br/>Strategy Parsing"]
-    C --> D["去重與校驗<br/>Deduplication & Validation"]
-    D --> E[("資料庫<br/>Database")]
+graph LR
+    User[使用者] -->|手動/CSV| DM[數據管理頁面]
+    DM -->|驗證| DB[(交易資料庫)]
+    DB -->|計算| Dashboard[綜合儀表板]
+    Dashboard -->|分析| AI[Agent Swarm]
 ```
 
-<details>
-<summary><b>🛠️ 點擊查看詳細啟動步驟 (Click for Detailed Steps)</b></summary>
+#### 1.2 顧問互動流程 (Advisor Interaction)
+- **問題輸入**: 使用者在 [AI 投資顧問](前端架構與UX層-Frontend-UX-Layer) 提問。
+- **指標分析**: [CIO Agent](服務層開發指南-Service-Layer-Blueprints) 調用專家代理進行多維度審查。
+- **績效反饋**: [Engineer Agent](服務層開發指南-Service-Layer-Blueprints) 追蹤回報品質。
 
-#### 前置需求
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [Git](https://git-scm.com/)
+### 2. 操作欄位定義 (Operational Glossary)
 
-#### 啟動指令
-```bash
-# 1. 下載專案
-git clone https://github.com/neohsiung/AI-Investment-Advisor.git
-cd AI-Investment-Advisor
-
-# 2. 設定環境變數
-cp .env.example .env  # 請在 .env 填入 API Keys
-
-# 3. 一鍵啟動
-./start.sh
-```
-啟動後請訪問：`http://localhost:8501`
-
-</details>
-
-### 3. 日常操作指南 (Operation Guide)
-
-### 1. 數據管理實務 (Data Management Best Practices)
-
-> [!IMPORTANT]
-> 準確的數據輸入是資產分析與收益率 (ROI) 計算的基礎。
-
-#### 1.1 資金與槓桿管理 (Cash & Margin)
-- **入金/出金 (Deposit/Withdraw)**:
-    - 預設代號：`USD` 或 `CASH`。
-    - 動作：`DEPOSIT` (入金) / `WITHDRAW` (出金)。
-    - 邏輯：這將影響「投入資本」基數，確保 ROI 計算不因本金增減而失真。
-- **槓桿交易 (Margin Trading)**:
-    - 系統自動計算槓桿水位。您只需輸入 `BUY` 交易即可。
-    - **邏輯**: 若購買總額 > 現金餘額，現金將呈現負值 (融資金額)，系統自動更新 **Leverage Ratio**。
-    - **風險指標**: <1.0 安全, >1.5 警告, >2.0 危險。
-
-#### 1.2 股息處理 (Dividend Handling)
-- **現金股息 (Cash Dividend)**: 動作設為 `DIVIDEND`，數量為總金額，單價為 `1`。這會增加現金餘額。
-- **股票股息 (Stock Dividend)**: 動作設為 `BUY`，數量為獲配股數，單價為 `0`。這會更新持倉量並稀釋平均成本。
-
----
-
-#### 顧問聊天室 (Advisor Chat)
-- 直接輸入如「AAPL 技術面如何？」或「市場現在安全嗎？」。
-- 系統會自動調用 **Momentum (動能)**、**Fundamental (基本面)** 或 **Macro (總經)** 專家進行分析。
-
-### 4. 自動化排程 (Cron Setup)
-
-### 2. 環境部署與自動化 (Deployment & Automation)
-
-#### 2.1 本地 Docker 快速啟動
-若要在本地隱私環境運行，請執行：
-```bash
-git clone https://github.com/neohsiung/AI-Investment-Advisor.git
-cp .env.example .env # 填入您的 API Keys
-./start.sh
-```
-訪問 `http://localhost:8501` 即可進入儀表板。
-
-#### 2.2 自動化排程 (Cron Setup)
-建議在美股收盤後執行自動化掃描：
-- **每日掃描 (`run_daily_check.sh`)**: 檢測動能異常。
-- **每週報告 (`run_weekly_report.sh`)**: 生成完整 CIO 分析與 Email 報告。
-
-**Crontab 範例**:
-```cron
-30 06 * * 1-5 /path/to/project/scripts/run_daily_check.sh
-00 10 * * 6 /path/to/project/scripts/run_weekly_report.sh
-```
-
----
-
-### 3. 常見問題與疑難排解 (Troubleshooting & FAQ)
-
-#### 3.1 外部服務問題
-| 服務 (Service) | 常見問題 (Issue) | 解決方案 (Solution) |
+| 欄位 | 說明 | 填寫建議 |
 | :--- | :--- | :--- |
-| **網路搜尋** | DuckDuckGo 超時或封鎖。 | 在 `.env` 設定 `TAVILY_API_KEY` 使用專業 API。 |
-| **市場數據** | yfinance 數據解析失效。 | 填入 `POLYGON_API_KEY` 或 `FMP_API_KEY` 改用官方數據源。 |
-| **DSPy 框架** | 更新頻繁導致介面不相符。 | 檢查 `requirements.txt` 版本或查看系統日誌。 |
+| **代號 (Ticker)** | 股票或 ETF 代號。 | 必填，例如 `AAPL`, `VOO`。 |
+| **動作 (Action)** | 交易類型。 | `BUY`, `SELL`, `DIVIDEND` (現金股息)。 |
+| **數量 (Quantity)** | 交易股數。 | 支援 4 位小數。 |
+| **槓桿比例** | 針對該筆交易的預期槓桿。 | 系統自動計算槓桿，細節見 [系統全景圖](系統全景圖-System-Landscape)。 |
 
-#### 3.2 功能與邏輯
-- **Q: 為什麼損益顯示為 0？**
-    - A: 必須有 `BUY` 交易才能建立成本基礎。若僅匯入賣出或股息，系統無法回溯成本。
-- **Q: 備註 (Note) 欄位會被儲存嗎？**
-    - A: 匯入範本中的 `note` 欄位僅供人類閱讀，系統會自動忽略，不存入資料庫以求簡潔。
+### 📖 使用者操作詳解 (User Operation Details)
+
+### 1. 儀表板觀測 (Dashboard)
+- **視覺化指標**: 顯示 NLV、現金比例、總報酬率與目前槓桿比率。
+- **風險預警**: 槓桿比率超過 1.5x 顯示黃色警告，超過 2.0x 觸發紅色危險警報，提醒補足保證金。
+
+### 2. 資料管理 (Data Management)
+本模組負責系統的確定的性數據來源，支援以下操作：
+
+#### 2.1 手動輸入 (Manual Entry)
+- **交易模式**:
+    - **依數量 (By Quantity)**: 輸入具體股數與單價。
+    - **依槓桿 (By Leverage)**: 輸入「本金」與「槓桿倍數」(e.g., $1000, 3x)，系統自動換算購買力與股數。
+- **交易類型**: 支援 `BUY` (買入), `SELL` (賣出), `DIVIDEND` (股息), `DEPOSIT` (入金) 與 `WITHDRAW` (出金)。
+
+#### 2.2 批次匯入 (CSV Import)
+- **支援格式**: Robinhood, IBKR, Simple。
+- **操作**: 選擇格式、上傳檔案並點擊「開始匯入」。系統執行原子化寫入，確保數據一致性。
+
+### 3. AI 投資顧問 (Advisor Chat)
+- **意圖偵測**: 輸入包含股票代碼 (如: AAPL) 的問題，系統自動調用 **Stock Analyst Agent** 進行基本面分析。
+- **宏觀諮詢**: 一般性問題將調用 **CIO Agent**，綜合總經環境給予建議。
+- **注意**: 此對話為即時諮詢，不影響正式報告數據。
+
+### 4. 系統設定 (System Settings)
+這是系統的核心控制面板：
+
+- **AI 配置**: 設定 Provider (Gemini, OpenRouter, OpenAI) 與 **Model Tiering**。
+    - **Smart Tier**: 用於複雜邏輯推論。
+    - **Fast Tier**: 用於快速訊息過濾。
+- **排程管理**: 設定 Daily Check 與 Weekly Report 的執行時間（基於自定義時區）。
+- **HR 協議**: 監視 Agent 活躍度。若 Agent 超過 7 天無活動，狀態將轉為 **Zombie**，需檢查 API 配置。
+
+---
+
+## ❓ 常見問題與故障排除 (FAQ & Troubleshooting)
+
+**Q: 為什麼槓桿比率顯示不正確？**
+A: 請確保「資料管理」中的現金出入金（Deposit/Withdraw）已正確記錄，且已獲取最新股價。
+
+**Q: 收到 `API Key Error`？**
+A: 請至「系統設定 -> AI 配置」檢查 API Key 是否有效。
+
+**Q: 報告沒有按時發送？**
+A: 檢查「系統設定 -> 排程管理」中的時區設定是否與您的本地預期一致。
+
+### 3. 個人成效指標 (Success Metrics for Users)
+- **Alpha**: 超額回報（相對於標普 500）。
+- **最大回撤 (Max Drawdown)**: 投資組合從峰值回落的最大幅度。目標 < 15%。
+- **夏普比率 (Sharpe Ratio)**: 每單位風險的超額回報。目標 > 1.2。
+
+### 4. 疑難排解 (Support & Troubleshooting)
+
+| 問題 | 可能原因 | 解決方案 |
+| :--- | :--- | :--- |
+| 儀表板顯示損益為 0 | 缺乏初始 `BUY` 紀錄。 | 請手動補齊該標的的歷史買入資訊。 |
+| AI 提問無回應 | `TAVILY_API_KEY` 失效。 | 請至 [環境設定](環境設定與本地開發-Environment-Local-Dev) 確認金鑰狀態。 |
+| CSV 匯入失敗 | 格式不符或代號錯誤。 | 請下載系統提供的標準模板，並確保代號為美股。 |
 
 ---
 
@@ -129,20 +101,36 @@ cp .env.example .env # 填入您的 API Keys
 
 ## 🇺🇸 Quickstart & User Guide
 
-### 1. Data Management
-- **Cash**: Log `DEPOSIT`/`WITHDRAW` for accurate ROI.
-- **Margin**: Simply `BUY`; negative cash balance represents your margin loan.
-- **Dividends**: `DIVIDEND` for cash, or `BUY` at `$0` for stock splits.
+### 1. User Flows
+- **Dashboard View**: Real-time NLV, P&L, and Leverage monitoring.
+- **Manual Trade**: Single-entry interface for immediate portfolio updates.
+- **AI Reports**: Subscription-based daily/weekly PDF notifications via email.
 
-### 2. Deployment
-- **Local**: Use `./start.sh` with Docker.
-- **Automation**: Setup `crontab` for daily/weekly AI analysis.
+### 2. Glossary
+- **Action**: Use `DIVIDEND` for cash payouts; use `BUY` with price `$0` for stock splits.
+- **Leverage**: Visual warnings trigger when the portfolio leverage exceeds **1.5x**.
+
+## 🇺🇸 User Operation Details (English)
+
+### 1. Dashboard
+- **Risk Alerts**: Leverage ratio > 1.5x triggers a Yellow Warning; > 2.0x triggers a Red Margin Call alert.
+
+### 2. Data Management
+- **Manual Entry**: Choose "By Quantity" or "By Leverage" (auto-calculates buying power).
+- **Import**: Supports Robinhood, IBKR, and Simple CSV formats with atomic verification.
+
+### 3. Advisor Chat
+- **Ticker Detection**: Mentioning a symbol (e.g., "TSLA") triggers a deep fundamental dive by specialized agents.
+
+### 4. System Settings
+- **Model Tiering**: Configure separate models for "Smart Tasks" vs "Fast Scans" for cost efficiency.
+- **HR Protocol**: Monitors agent "heartbeats". Active agents are green; "Zombie" agents require maintenance.
 
 ### 3. Troubleshooting
-- **Search Failures**: Switch to **Tavily API** for stability.
-- **Data Inconsistencies**: Use **Polygon.io** instead of the yfinance scraper.
-- **Zero P&L**: Ensure you have recorded the initial `BUY` transaction.
+- **Zero Balance**: Ensure initial `DEPOSIT` or `BUY` events are recorded.
+- **Agent Errors**: Check internet connectivity or API quotas in [Testing & Services](測試與外部服務整合-Testing-External-Services).
 
-## 🔗 See Also
-- [雲端部署 (GCP Cloud Run)](雲端部署-Deployment-GCP-CloudRun)
-- [命令行手冊 (CLI Reference)](命令行手冊-CLI-Reference)
+## 🔗 Bidirectional Links
+- **Dev Guide**: [Local Dev Setup](環境設定與本地開發-Environment-Local-Dev)
+- **PM Specs**: [Core System Specs](核心系統規格-Core-System-Specs)
+- **Standards**: [Database & Git Standards](資料庫設計與代碼規範-Database-Git-Standards)

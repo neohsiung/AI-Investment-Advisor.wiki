@@ -2,88 +2,32 @@
 
 > **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
 
+---
+
 <a id="zh"></a>
 
-## 🇹🇼 設計模式導讀 (Design Patterns Introduction)
+## 🇹🇼 設計模式導讀 (Architectural Foundation)
 
-> **"Design patterns are solutions to recurring problems; guidelines, not rules."**
+本手冊依據 [文件框架定義](文件框架定義-Document-Frameworks) 編寫，旨在解釋本系統選擇特定設計模式的背後動機（ADR）及其帶來的技術優勢。
 
-### 🧩 模式關聯圖 (Inter-Pattern Relationship)
-> [!NOTE]
-> 此圖展示了不同設計模式如何協作，共同構建出高內聚、低耦合的系統。
-> This diagram shows how different design patterns collaborate to build a high-cohesion, low-coupling system.
+### 1. 架構願景與挑戰 (Problem & Vision)
+- **挑戰**: AI 應用常因模型頻繁更新、資料庫切換與 Prompt 漂移而導致代碼腐化。
+- **願景**: 建立一個「模型無關 (Model-Agnostic)」且「高可測試性 (Test-Driven)」的穩定系統。
 
-```mermaid
-graph TD
-    Factory["工廠模式<br/>Factory"] -->|創建 Create| Agent["代理人<br/>Agent"]
-    DI["依賴注入<br/>DI"] -->|注入 Inject| Agent
-    Repo["存儲庫<br/>Repository"] -->|被注入 Injected into| DI
-    Workflow["樣板方法<br/>Template Method"] -->|調用 Call| Agent
-```
+### 2. 核心架構決策 (ADR - Architectural Decision Records)
 
----
+| 編號 | 決策 (Decision) | 動機 (Problem) | 權衡分析與代價 (Tradeoffs & Rationale) |
+| :--- | :--- | :--- | :--- |
+| **ADR-001** | **Repository Pattern** | 原生 SQL 散落各處，難以進行 Unit Test。 | **優點**: 實現資料庫無關性。**代價**: 增加了介面定義的代碼量，但對長期維護極具價值。 |
+| **ADR-002** | **Dependency Injection** | 靜態工廠導致類別間強耦合，難以 Mock。 | **優點**: 極大提升測試覆蓋率。**評估**: 捨棄了簡單的單例（Singleton），以換取靈活性。 |
+| **ADR-003** | **Template Method** | Daily 與 Weekly Workflows 重複代碼率 > 60%。 | **優點**: 強制執行 [HR 協議](底層通信協議-Agent-Mesh-Protocols)。**限制**: 子類別必須遵守父類別骨架，靈活性受限。 |
 
-## 🏛️ 架構決策紀錄 (Architectural Decision Records - ADR)
-
-為了達成 **75% 以上的測試覆蓋率** 與 **雲端/本地雙棲部署**，我們做出了以下核心決定：
-
-### ADR-001: 依賴反轉與存儲庫 (Decoupling Persistence)
-- **決策**: 嚴禁在 Agent 或 Service 層撰寫原生 SQL。
-- **原因**: 以前 SQL 散落在各處，導致無法更換資料庫 (SQLite 遷移到 Postgres 需改動數百處) 且無法進行 Unit Test。
-- **後果**: 強制使用 Repository 介面。測試時可直接掃描 Pydantic 模型，不依賴真實 DB。
-
-### ADR-002: 工程師代理人 (The Engineer Agent)
-- **決策**: 引入專門負責「優化其他 Agent」的角色。
-- **原因**: 手動微調 Prompt 效率太低，無法隨市場變化即時調整。
-- **後果**: 建立了基於 Reflection 模式的閉環優化系統。
-
----
-
-## 📚 章節索引 (Table of Contents)
-
-1.  **[工廠模式 (Factory Pattern)](設計模式_工廠-Factory-Pattern)**
-    *   *解決問題*: Agent 初始化複雜，依賴眾多。
-    *   *應用場景*: `AgentFactory` 統一創建 Momentum, Macro, CIO Agent。
-
-2.  **[存儲庫模式 (Repository Pattern)](設計模式_存儲庫-Repository-Pattern)**
-    *   *解決問題*: SQL 散落在業務邏輯中，難以更換 DB 或 Mock。
-    *   *應用場景*: `SettingsRepository`, `TransactionRepository`。
-
-3.  **[依賴注入 (Dependency Injection)](設計模式_依賴注入-DI-Pattern)**
-    *   *解決問題*: 高層模組 (Agent) 依賴低層實作 (Sqlite)，導致無法單元測試。
-    *   *應用場景*: Agent 建構子注入 Repository。
-
-4.  **[樣板方法 (Template Method)](設計模式_樣板方法-Template-Method)**
-    *   *解決問題*: DailyWorkflow 與 WeeklyWorkflow 流程高度重複。
-    *   *應用場景*: `BaseWorkflow.run()` 定義骨架。
-
-## 🤖 Agentic Patterns (New in v3.1)
-
-<details>
-<summary><b>🧠 點擊查看 Agent 專屬模式 (Click to View Agentic Patterns)</b></summary>
-
-隨著系統進化為 Agent Swarm，我們也引入了 Agent 專屬的設計模式：
-
-1.  **ReAct (Reason + Act)**
-    *   *定義*: 結合推理 (Thinking) 與行動 (Function Calling) 的循環。
-    *   *應用*: 本系統的 Agent 在決策前會先搜索新聞 (Act)，再進行分析 (Reason)。
-
-2.  **Reflection (Self-Correction)**
-    *   *定義*: Agent 產出結果後，由另一個角色 (或自身) 進行批判與改進。
-    *   *應用*: `RefinementEngine` 負責檢視 Agent 歷史表現並調整 Prompt。
-
-3.  **Collaborative Swarm**
-    *   *定義*: 多個角色 (Persona) 共同解決問題，而非單一大模型。
-    *   *應用*: CIO Agent 整合 Momentum, Fundamental, Sentiment Agents 的異質觀點。
-
-</details>
-
-## 🚀 如何學習 (How to Learn)
-
-建議依照以下步驟進行學習：
-1.  **閱讀問題 (Challenge)**: 先看該模式試圖解決什麼痛點。
-2.  **檢視前後對比 (Before/After)**: 比較重構前與重構後的程式碼差異。
-3.  **實作練習**: 嘗試在新增功能時套用這些模式 (例如新增一個 `SentimentRepository`)。
+### 3. 設計模式深度庫 (Pattern Deep Dives)
+每一個模式都具備詳盡的 **Good vs. Bad** 對比與實作規範：
+- **[工廠模式 (Factory Pattern)](設計模式-工廠-Factory-Pattern)**: 解決 Agent 初始化爆炸。
+- **[存儲庫模式 (Repository Pattern)](設計模式-存儲庫-Repository-Pattern)**: 解決持久層方言問題。
+- **[依賴注入 (DI Pattern)](設計模式-依賴注入-DI-Pattern)**: 解決可測試性問題。
+- **[樣板方法 (Template Method)](設計模式-樣板方法-Template-Method)**: 解決流程重複問題。
 
 ---
 
@@ -91,56 +35,21 @@ graph TD
 
 ## 🇺🇸 Design Patterns Introduction
 
-> **"Design patterns are solutions to recurring problems; guidelines, not rules."**
+### 1. Vision & Challenges
+Our goal is to build a **Model-Agnostic** and **Test-Driven** AI Advisor. Design patterns are used to ensure long-term maintainability against fast-evolving AI trends.
 
-This section aims to help developers understand the design decisions behind the AI Investment Advisor v3.1 architecture. We adopt patterns not just for the sake of it, but to solve specific engineering challenges: **Testability**, **Coupling**, and **Extensibility**.
+### 2. Core ADRs
+- **ADR-001 (Repository)**: Decoupling SQL for better unit testing.
+- **ADR-002 (DI)**: Using constructor injection to enable easy Mocking of LLM responses.
+- **ADR-003 (Template Method)**: Simplifying complex daily/weekly asynchronous workflows.
 
-## 🎯 Learning Objectives
+### 3. Deep Dive Series
+- [Factory Pattern](設計模式-工廠-Factory-Pattern)
+- [Repository Pattern](設計模式-存儲庫-Repository-Pattern)
+- [DI Pattern](設計模式-依賴注入-DI-Pattern)
+- [Template Method](設計模式-樣板方法-Template-Method)
 
-After reading this series, you will be able to:
-1.  Understand why we chose the **Factory Pattern** for Agent creation.
-2.  Learn how to use the **Repository Pattern** to decouple database operations from business logic.
-3.  Master the role of **Dependency Injection (DI)** in system testing.
-4.  Identify how the **Template Method** simplifies daily and weekly workflows.
-
-## 📚 Table of Contents
-
-1.  **[Factory Pattern](Patterns/Factory-Pattern.md)**
-    *   *Problem*: Complex Agent initialization with many dependencies.
-    *   *Use Case*: `AgentFactory` centralizes creation of Momentum, Macro, and CIO Agents.
-
-2.  **[Repository Pattern](Patterns/Repository-Pattern.md)**
-    *   *Problem*: SQL scattered across business logic, making it hard to switch DBs or Mock.
-    *   *Use Case*: `SettingsRepository`, `TransactionRepository`.
-
-3.  **[Dependency Injection](Patterns/DI-Pattern.md)**
-    *   *Problem*: High-level modules (Agents) depending on low-level implementations (SQLite), preventing unit testing.
-    *   *Use Case*: Injecting Repositories via Agent constructors.
-
-4.  **[Template Method](Patterns/Template-Method.md)**
-    *   *Problem*: High duplication between DailyWorkflow and WeeklyWorkflow.
-    *   *Use Case*: `BaseWorkflow.run()` defines the skeleton.
-
-## 🤖 Agentic Patterns (New in v3.1)
-
-As the system evolves into an Agent Swarm, we adopt specific patterns for AI Agents:
-
-1.  **ReAct (Reason + Act)**
-    *   *Definition*: Interleaving reasoning traces with action execution.
-    *   *Application*: Agents search news (Act) before analyzing (Reason).
-
-2.  **Reflection (Self-Correction)**
-    *   *Definition*: Critiquing and refining outputs iteratively.
-    *   *Application*: `RefinementEngine` reviews past predictions to optimize Prompts.
-
-3.  **Collaborative Swarm**
-    *   *Definition*: Multiple specialized personas working together.
-    *   *Application*: CIO Agent synthesizes diverse views from Momentum, Fundamental, and Sentiment Agents.
-
-## 🚀 How to Learn
-
-1.  **Read the Challenge**: Understand what pain point the pattern solves.
-2.  **Compare Before/After**: Review the code changes from refactoring.
-3.  **Practice**: Try applying these patterns when adding new features (e.g., adding a `SentimentRepository`).
-
-*Next: [Deep Dive into Factory Pattern](設計模式_工廠-Factory-Pattern)*
+## 🔗 Bidirectional Links
+- **Standards**: [Database & Git Standards](資料庫設計與代碼規範-Database-Git-Standards)
+- **Dev Guide**: [Local Dev Setup](環境設定與本地開發-Environment-Local-Dev)
+- **PM Specs**: [Core System Specs](核心系統規格-Core-System-Specs)
