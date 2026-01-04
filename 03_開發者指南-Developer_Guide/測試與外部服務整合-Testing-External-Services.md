@@ -55,5 +55,5 @@
 - **Secret**: Store `client_secret.json` in root or in env var.
 
 ## 🔗 See Also
-- [Environment & Local Dev](wiki/03_開發者指南-Developer_Guide/環境設定與本地開發-Environment-Local-Dev.md)
-- [Database & Git Standards](wiki/03_開發者指南-Developer_Guide/資料庫設計與代碼規範-Database-Git-Standards.md)
+- [環境設定與本地開發 (Environment & Local Dev)](環境設定與本地開發-Environment-Local-Dev)
+- [資料庫設計與代碼規範 (Database & Git Standards)](資料庫設計與代碼規範-Database-Git-Standards)

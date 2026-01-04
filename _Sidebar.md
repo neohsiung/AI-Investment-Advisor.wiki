@@ -16,8 +16,11 @@
     *   [系統全景圖](系統全景圖-System-Landscape)
     *   [底層通信協議](底層通信協議-Agent-Mesh-Protocols)
 *   **05. 工程手冊 (Engineering Handbook)**
-    *   [設計模式導讀](設計模式導讀-Design-Patterns-Intro)
-    *   [詳細模式庫 (Patterns)](Patterns/)
+    *   **深度模式庫 (Patterns)**
+        *   [工廠模式 (Factory Pattern)](設計模式_工廠-Factory-Pattern)
+        *   [存儲庫模式 (Repository Pattern)](設計模式_存儲庫-Repository-Pattern)
+        *   [依賴注入 (DI Pattern)](設計模式_依賴注入-DI-Pattern)
+        *   [樣板方法模式 (Template Method)](設計模式_樣板方法-Template-Method)
 
 *   **封存 (Archive)**
     *   [部署指南 (舊)](部署指南-Deployment-Guide)

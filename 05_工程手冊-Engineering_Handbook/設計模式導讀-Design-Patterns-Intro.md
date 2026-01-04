@@ -8,16 +8,6 @@
 
 > **"Design patterns are solutions to recurring problems; guidelines, not rules."**
 
-本章節旨在幫助開發者理解 AI Investment Advisor v3.1 架構背後的設計決策。我們不僅僅是為了套用模式而套用，而是為了解決具體的工程挑戰：**測試難度 (Testability)**、**耦合度 (Coupling)** 與 **擴展性 (Extensibility)**。
-
-## 🎯 學習目標 (Learning Objectives)
-
-閱讀本系列文檔後，你將能夠：
-1.  理解為什麼我們選擇 Factory Pattern 來管理 Agent 創建。
-2.  學會如何使用 Repository Pattern 將資料庫操作與業務邏輯分離。
-3.  掌握 Dependency Injection (DI) 在系統測試中的關鍵角色。
-4.  識別 Template Method 如何簡化日常與週報的工作流。
-
 ### 🧩 模式關聯圖 (Inter-Pattern Relationship)
 > [!NOTE]
 > 此圖展示了不同設計模式如何協作，共同構建出高內聚、低耦合的系統。
@@ -31,21 +21,39 @@ graph TD
     Workflow["樣板方法<br/>Template Method"] -->|調用 Call| Agent
 ```
 
+---
+
+## 🏛️ 架構決策紀錄 (Architectural Decision Records - ADR)
+
+為了達成 **75% 以上的測試覆蓋率** 與 **雲端/本地雙棲部署**，我們做出了以下核心決定：
+
+### ADR-001: 依賴反轉與存儲庫 (Decoupling Persistence)
+- **決策**: 嚴禁在 Agent 或 Service 層撰寫原生 SQL。
+- **原因**: 以前 SQL 散落在各處，導致無法更換資料庫 (SQLite 遷移到 Postgres 需改動數百處) 且無法進行 Unit Test。
+- **後果**: 強制使用 Repository 介面。測試時可直接掃描 Pydantic 模型，不依賴真實 DB。
+
+### ADR-002: 工程師代理人 (The Engineer Agent)
+- **決策**: 引入專門負責「優化其他 Agent」的角色。
+- **原因**: 手動微調 Prompt 效率太低，無法隨市場變化即時調整。
+- **後果**: 建立了基於 Reflection 模式的閉環優化系統。
+
+---
+
 ## 📚 章節索引 (Table of Contents)
 
-1.  **[工廠模式 (Factory Pattern)](Patterns/Factory-Pattern.md)**
+1.  **[工廠模式 (Factory Pattern)](設計模式_工廠-Factory-Pattern)**
     *   *解決問題*: Agent 初始化複雜，依賴眾多。
     *   *應用場景*: `AgentFactory` 統一創建 Momentum, Macro, CIO Agent。
 
-2.  **[存儲庫模式 (Repository Pattern)](Patterns/Repository-Pattern.md)**
+2.  **[存儲庫模式 (Repository Pattern)](設計模式_存儲庫-Repository-Pattern)**
     *   *解決問題*: SQL 散落在業務邏輯中，難以更換 DB 或 Mock。
     *   *應用場景*: `SettingsRepository`, `TransactionRepository`。
 
-3.  **[依賴注入 (Dependency Injection)](Patterns/DI-Pattern.md)**
+3.  **[依賴注入 (Dependency Injection)](設計模式_依賴注入-DI-Pattern)**
     *   *解決問題*: 高層模組 (Agent) 依賴低層實作 (Sqlite)，導致無法單元測試。
     *   *應用場景*: Agent 建構子注入 Repository。
 
-4.  **[樣板方法 (Template Method)](Patterns/Template-Method.md)**
+4.  **[樣板方法 (Template Method)](設計模式_樣板方法-Template-Method)**
     *   *解決問題*: DailyWorkflow 與 WeeklyWorkflow 流程高度重複。
     *   *應用場景*: `BaseWorkflow.run()` 定義骨架。
 
@@ -135,4 +143,4 @@ As the system evolves into an Agent Swarm, we adopt specific patterns for AI Age
 2.  **Compare Before/After**: Review the code changes from refactoring.
 3.  **Practice**: Try applying these patterns when adding new features (e.g., adding a `SentimentRepository`).
 
-*Next: [Deep Dive into Factory Pattern](Patterns/Factory-Pattern.md)*
+*Next: [Deep Dive into Factory Pattern](設計模式_工廠-Factory-Pattern)*

@@ -57,17 +57,26 @@ cp .env.example .env  # 請在 .env 填入 API Keys
 
 ### 3. 日常操作指南 (Operation Guide)
 
-<details>
-<summary><b>📊 點擊查看數據管理細節 (Click for Data Management Details)</b></summary>
+### 1. 數據管理實務 (Data Management Best Practices)
 
-#### 數據管理
-- **匯入交易**: 支援 Robinhood / IBKR CSV 檔。系統會自動去重。
-- **股息處理**: 
-    - **現金股息**: Action 設為 `DIVIDEND`，Price 設為 `1`。
-    - **股票股息**: Action 設為 `BUY`，Price 設為 `0`。
-- **融資/槓桿**: 系統自動計算。若 `Cash` 為負值，代表正在使用融資輔助交易。
+> [!IMPORTANT]
+> 準確的數據輸入是資產分析與收益率 (ROI) 計算的基礎。
 
-</details>
+#### 1.1 資金與槓桿管理 (Cash & Margin)
+- **入金/出金 (Deposit/Withdraw)**:
+    - 預設代號：`USD` 或 `CASH`。
+    - 動作：`DEPOSIT` (入金) / `WITHDRAW` (出金)。
+    - 邏輯：這將影響「投入資本」基數，確保 ROI 計算不因本金增減而失真。
+- **槓桿交易 (Margin Trading)**:
+    - 系統自動計算槓桿水位。您只需輸入 `BUY` 交易即可。
+    - **邏輯**: 若購買總額 > 現金餘額，現金將呈現負值 (融資金額)，系統自動更新 **Leverage Ratio**。
+    - **風險指標**: <1.0 安全, >1.5 警告, >2.0 危險。
+
+#### 1.2 股息處理 (Dividend Handling)
+- **現金股息 (Cash Dividend)**: 動作設為 `DIVIDEND`，數量為總金額，單價為 `1`。這會增加現金餘額。
+- **股票股息 (Stock Dividend)**: 動作設為 `BUY`，數量為獲配股數，單價為 `0`。這會更新持倉量並稀釋平均成本。
+
+---
 
 #### 顧問聊天室 (Advisor Chat)
 - 直接輸入如「AAPL 技術面如何？」或「市場現在安全嗎？」。
@@ -75,19 +84,44 @@ cp .env.example .env  # 請在 .env 填入 API Keys
 
 ### 4. 自動化排程 (Cron Setup)
 
-<details>
-<summary><b>⏰ 點擊查看排程建議 (Click for Cron Setup Suggestions)</b></summary>
+### 2. 環境部署與自動化 (Deployment & Automation)
 
-建議在美股收盤後自動生成報告：
+#### 2.1 本地 Docker 快速啟動
+若要在本地隱私環境運行，請執行：
+```bash
+git clone https://github.com/neohsiung/AI-Investment-Advisor.git
+cp .env.example .env # 填入您的 API Keys
+./start.sh
+```
+訪問 `http://localhost:8501` 即可進入儀表板。
+
+#### 2.2 自動化排程 (Cron Setup)
+建議在美股收盤後執行自動化掃描：
+- **每日掃描 (`run_daily_check.sh`)**: 檢測動能異常。
+- **每週報告 (`run_weekly_report.sh`)**: 生成完整 CIO 分析與 Email 報告。
+
+**Crontab 範例**:
 ```cron
-# 每日動能掃描 (週一至五 06:30)
-30 06 * * 1-5 /path/to/scripts/run_daily_check.sh >> /tmp/daily.log 2>&1
-
-# 每週完整報告 (每週六 10:00)
-00 10 * * 6 /path/to/scripts/run_weekly_report.sh >> /tmp/weekly.log 2>&1
+30 06 * * 1-5 /path/to/project/scripts/run_daily_check.sh
+00 10 * * 6 /path/to/project/scripts/run_weekly_report.sh
 ```
 
-</details>
+---
+
+### 3. 常見問題與疑難排解 (Troubleshooting & FAQ)
+
+#### 3.1 外部服務問題
+| 服務 (Service) | 常見問題 (Issue) | 解決方案 (Solution) |
+| :--- | :--- | :--- |
+| **網路搜尋** | DuckDuckGo 超時或封鎖。 | 在 `.env` 設定 `TAVILY_API_KEY` 使用專業 API。 |
+| **市場數據** | yfinance 數據解析失效。 | 填入 `POLYGON_API_KEY` 或 `FMP_API_KEY` 改用官方數據源。 |
+| **DSPy 框架** | 更新頻繁導致介面不相符。 | 檢查 `requirements.txt` 版本或查看系統日誌。 |
+
+#### 3.2 功能與邏輯
+- **Q: 為什麼損益顯示為 0？**
+    - A: 必須有 `BUY` 交易才能建立成本基礎。若僅匯入賣出或股息，系統無法回溯成本。
+- **Q: 備註 (Note) 欄位會被儲存嗎？**
+    - A: 匯入範本中的 `note` 欄位僅供人類閱讀，系統會自動忽略，不存入資料庫以求簡潔。
 
 ---
 
@@ -95,24 +129,20 @@ cp .env.example .env  # 請在 .env 填入 API Keys
 
 ## 🇺🇸 Quickstart & User Guide
 
-### 1. Deployment Options
-Choose between **Local Docker** (Zero cost, Privacy) or **GCP Cloud Run** (Serverless, 24/7 Automation). For local setup, use `./start.sh`.
+### 1. Data Management
+- **Cash**: Log `DEPOSIT`/`WITHDRAW` for accurate ROI.
+- **Margin**: Simply `BUY`; negative cash balance represents your margin loan.
+- **Dividends**: `DIVIDEND` for cash, or `BUY` at `$0` for stock splits.
 
-### 2. Local Quickstart
-1.  **Clone**: `git clone ...`
-2.  **Env**: `cp .env.example .env` (Add your API Keys).
-3.  **Run**: `./start.sh`
-4.  **Access**: `http://localhost:8501`
+### 2. Deployment
+- **Local**: Use `./start.sh` with Docker.
+- **Automation**: Setup `crontab` for daily/weekly AI analysis.
 
-### 3. Operation Guide
-- **Data Management**: Import CSV (Robinhood/IBKR) or manual entry.
-- **Dividends**: Use `DIVIDEND` for cash or `BUY` at `Price=0` for stock dividends.
-- **Advisor Chat**: Ask AI experts (Macro/Momentum/Fundamental) directly for market insights.
-
-### 4. Automation (Cron)
-- **Daily Check**: Runs in `Flash` mode to detect alerts.
-- **Weekly Report**: Runs in `Deep` mode for full portfolio analysis.
+### 3. Troubleshooting
+- **Search Failures**: Switch to **Tavily API** for stability.
+- **Data Inconsistencies**: Use **Polygon.io** instead of the yfinance scraper.
+- **Zero P&L**: Ensure you have recorded the initial `BUY` transaction.
 
 ## 🔗 See Also
-- [Cloud Deployment Guide](wiki/03_開發者指南-Developer_Guide/雲端部署-Deployment-GCP-CloudRun.md)
-- [CLI Reference](wiki/03_開發者指南-Developer_Guide/命令行手冊-CLI-Reference.md)
+- [雲端部署 (GCP Cloud Run)](雲端部署-Deployment-GCP-CloudRun)
+- [命令行手冊 (CLI Reference)](命令行手冊-CLI-Reference)

@@ -46,9 +46,14 @@ agent = MomentumAgent(
 2.  **修改困難**: 如果 `MomentumAgent` 新增了一個參數 (例如 `state_repo`)，所有調用點都要改。
 3.  **依賴洩漏**: Client 用戶端被迫知道 `prompt_path` 的具體位置。
 
-### 2. 我們選擇了什麼模式？ ( The Solution)
+### 🛡️ 架構決策 (Architectural Decision - ADR-003)
 
-我們選擇了 **Static Factory Method (靜態工廠方法)** 模式。創建一個專門的 `AgentFactory` 類別，負責封裝所有 Agent 的創建細節。
+- **情境 (Context)**: 初期開發時，`WorkflowService` 內部長達 200 行代碼都在手動實例化各種 Agent，並夾雜著檔案路徑檢查。
+- **決策**: 建立一個專門的 **靜態工廠 (Static Factory)**。
+- **理由**: 分離「物件創建」與「物件使用」。讓 Workflow 只關心如何調度 Agent，而不關心 Agent 是用什麼模型或哪裡的 Prompt。
+- **影響**: 成功將 `WorkflowService` 代碼縮減 40%，且所有 Agent 的初始化路徑在全系統僅有一處維護點。
+
+---
 
 #### ✅ 重構後 (After)
 

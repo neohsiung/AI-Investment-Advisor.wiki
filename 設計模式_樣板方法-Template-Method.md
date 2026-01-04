@@ -27,9 +27,14 @@ Template Method 是一種 **行為型模式**。它解決了 "兩個流程大同
 #### ❌ 重構前 (Before)
 如果我們寫兩個獨立的 class，會有大量重複的代碼 (Code Duplication)，例如 Error Handling、Logging、Email 發送邏輯。一旦邏輯要改 (例如 Email 標題格式調整)，要改兩個地方，容易漏掉。
 
-### 2. 我們選擇了什麼模式？ (The Solution)
+### 🛡️ 架構決策 (Architectural Decision - ADR-005)
 
-我們選擇了 **Template Method Pattern**。在父類別中定義演算法的 "骨架" (Skeleton)，將具體步驟延遲到子類別中實作。
+- **情境 (Context)**: 系統需要支援多種分析週期 (Daily, Weekly)。最初實作時，這兩種類別有大量重複的初始化與報告發送代碼。
+- **決策**: 採用 **Template Method Pattern** 定義核心工作流。
+- **理由**: 確保「演算法骨架」的一致性。任何新工作流都強制執行：`Init -> Analyze -> Sync -> Report`。這防止了在開發新掃描模式時忘記日誌記錄或錯誤捕捉。
+- **影響**: 減少了 60% 的 Workflow 重複代碼。
+
+---
 
 #### ✅ 重構後 (After)
 

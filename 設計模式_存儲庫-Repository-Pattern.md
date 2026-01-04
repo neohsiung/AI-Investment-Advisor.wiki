@@ -36,9 +36,14 @@ def check_performance(self):
 2.  **資料庫綁定**: 如果想從 SQLite 遷移到 PostgreSQL，所有 SQL 語句都要檢查一遍 (語法差異)。
 3.  **語意不明**: `SELECT ...` 沒有表達出 "查詢最近績效" 的業務意圖。
 
-### 2. 我們選擇了什麼模式？ (The Solution)
+### 🛡️ 架構決策 (Architectural Decision - ADR-001)
 
-我們採用 **Repository Pattern**，在業務邏輯與數據層之間建立一個抽象層。Repository 就像一個 "記憶體中的物件集合"，讓業務邏輯感覺不到資料庫的存在。
+- **情境 (Context)**: 系統最初僅支援本地 SQLite。為了服務更多使用者，我們決定支援 Google Cloud SQL (PostgreSQL)。
+- **決策**: 引入 **Repository Pattern**。
+- **理由**: 隔離 SQL 語法差異。業務邏輯只需調用 `repo.save_transaction()`，而不必擔心底層是 SQLite 的 `:memory:` 還是 Postgres 的連結池。
+- **影響**: 成功實作了雙資料庫切換機制。單元測試時使用 `MockRepository`，完全脫離資料庫依賴。
+
+---
 
 #### ✅ 重構後 (After)
 

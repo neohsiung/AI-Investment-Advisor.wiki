@@ -84,5 +84,5 @@ Use **Miniconda** for better stability on macOS/Windows.
 - **Logs**: Run `tail -f logs/system.log` to monitor Agent activities.
 
 ## 🔗 See Also
-- [Database & Git Standards](wiki/03_開發者指南-Developer_Guide/資料庫設計與代碼規範-Database-Git-Standards.md)
-- [Testing & External Services](wiki/03_開發者指南-Developer_Guide/測試與外部服務整合-Testing-External-Services.md)
+- [資料庫設計與代碼規範 (Database & Git Standards)](資料庫設計與代碼規範-Database-Git-Standards)
+- [測試與外部服務整合 (Testing & External Services)](測試與外部服務整合-Testing-External-Services)

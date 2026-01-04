@@ -24,8 +24,7 @@ Welcome to the AI Investment Advisor knowledge base. All project documentation i
 *   **[底層通信協議 (Agent Mesh Protocols)](底層通信協議-Agent-Mesh-Protocols)**: MCP 微服務、搜尋策略與資安審計。
 
 ### 5. 工程手冊 (Engineering Handbook)
-*   **[設計模式導讀 (Design Patterns)](設計模式導讀-Design-Patterns-Intro)**: 為什麼我們這樣寫程式？
-    *   [代碼詳細模式庫 (Patterns Repository)](Patterns/)
+*   **[設計模式導讀 (Design Patterns)](設計模式導讀-Design-Patterns-Intro)**: 為什麼我們這樣寫程式？(含 [工廠模式](設計模式_工廠-Factory-Pattern), [依賴注入](設計模式_依賴注入-DI-Pattern) 等)
 
 ---
 

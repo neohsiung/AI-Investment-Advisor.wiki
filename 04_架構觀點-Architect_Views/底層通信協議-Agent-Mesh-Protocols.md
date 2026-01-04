@@ -13,15 +13,77 @@
 - **Flash Tier (基礎)**: 使用 Gemini 1.5 Flash。用於初步數據清洗、新聞抓取與簡單過濾。
 - **Deep Tier (進階)**: 使用 Gemini 1.5 Pro。用於複雜財報分析、宏觀推論與最終選股。
 
+### 1. 微服務端點 (Service Endpoints)
+> [!NOTE]
+> MCP 伺服器封裝了所有市場工具與 Agent 通訊介面，支援跨容器調用。
+> The MCP server encapsulates all market tools and agent communication interfaces, supporting cross-container calls.
+
+| 端點 (Endpoint) | 方法 (Method) | 說明 (Description) |
+| :--- | :--- | :--- |
+| `/` | GET | 健康檢查與服務狀態。 |
+| `/tools/list` | GET | 列出當前註冊的所有可用工具。 |
+| `/tools/call/{name}` | POST | 執行指定工具 (例如 `get_current_price`)。 |
+| `/agents/message` | POST | 支援 Agent 間的點對點通訊。 |
+
+#### 🛠️ 已註冊工具集 (Registered Toolset)
+
+- **`get_current_price`**: 取得即時市場價格 (Polygon/FMP)。
+- **`get_news`**: 關鍵字相關新聞檢索。
+- **`get_financials`**: 取得公司資產負債表與現金流。
+- **`get_technical_indicators`**: 計算 RSI, MACD 等技術指標。
+
+---
+
 ### 2. MCP 微服務協議 (Model Context Protocol)
 MCP Server 提供一個統一的微服務介面，讓所有 Agent 透過 HTTP 調用標準化工具：
 - **註冊中心**: 提供 `get_current_price` (股價)、`get_news` (新聞) 等工具。
 - **訊息匯流排**: 支持 Agent 間發送需求訊息 (Request) 與狀態同步。
 
+### 2. HR 360 回饋機制 (HR 360 Feedback)
+
+此機制允許 Agent 互相評估，為 Engineer Agent 提供優化依據。
+
+#### 📊 資料模型 (Data Model)
+```sql
+CREATE TABLE agent_reviews (
+    id TEXT PRIMARY KEY,
+    reviewer TEXT NOT NULL,
+    reviewee TEXT NOT NULL,
+    score INTEGER NOT NULL, -- 1-5 分
+    comment TEXT,
+    context_hash TEXT, -- 輸入上下文雜湊
+    timestamp TEXT NOT NULL
+);
+```
+
+#### 🔄 使用場景 (Usage)
+當 CIO Agent 收到專家報告後，會根據報告品質進行評分：
+```python
+self.rate_request(reviewee="Momentum", score=4, comment="Good data, but lacks context.")
+```
+
+---
+
 ### 3. 搜尋服務架構 (Search Architecture)
 採用**雙層檢索策略**以確保持續可用性：
 1. **主要來源 (Tavily)**: 結構化、AI 優化的搜尋结果。
 2. **備援來源 (DuckDuckGo)**: 當 API 額度用罄或超時時自動降級。
+
+### 3. 使用者隱私與資安 (Privacy & Security)
+
+#### 🧟 殭屍 Agent 偵測 (Zombie Detection)
+HR Protocol 核心邏輯如下：
+- **監控標的**: `agent_states` 表中的 `last_run_time`。
+- **閾值**: 7 天 (可設定)。
+- **狀態定義**:
+    - **Active (活躍)**: 7 天內有更新。
+    - **Zombie (殭屍)**: 超過 7 天未活動，需自動警報。
+    - **Missing (遺失)**: 系統有定義但資料庫無紀錄。
+
+#### 🔐 數據加密與權限
+- **OAuth 2.0**: 僅授權使用者可存取 Google 試算表/郵件。
+- **秘密管理**: API Keys 嚴禁存入資料庫，僅透過 `.env` 環境變數加載。
+- **參數化查詢**: 所有 SQL 操作強制使用參數化防禦 SQL 注入。
 
 ### 4. 資安審計與防護 (Security & Protection)
 系統採取的安全性強化措施：
@@ -52,5 +114,5 @@ MCP Server 提供一個統一的微服務介面，讓所有 Agent 透過 HTTP �
 - **Secret Management**: DB-First or Env-based configuration; no hardcoded secrets.
 
 ## 🔗 See Also
-- [System Landscape](wiki/04_架構觀點-Architect_Views/系統全景圖-System-Landscape.md)
-- [Database & Git Standards](wiki/03_開發者指南-Developer_Guide/資料庫設計與代碼規範-Database-Git-Standards.md)
+- [系統全景圖 (System Landscape)](系統全景圖-System-Landscape)
+- [資料庫設計與代碼規範 (Database & Git Standards)](資料庫設計與代碼規範-Database-Git-Standards)

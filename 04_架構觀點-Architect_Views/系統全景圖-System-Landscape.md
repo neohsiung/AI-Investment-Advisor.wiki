@@ -15,8 +15,8 @@
 
 ### 2. 雲端原生架構圖 (Cloud-Native Topology)
 > [!NOTE]
-> 系統遵循 12-Factor App 原則，隨時可部署至 GCP 進行大規模擴展。
-> The system follows 12-Factor App principles and is ready for large-scale scaling on GCP.
+> 系統遵循 12-Factor App 原則，整合了 MCP 微服務與雙層搜尋策略，確保高可用性。
+> The system follows 12-Factor App principles, integrating MCP microservices and a two-tier search strategy for high availability.
 
 ```mermaid
 graph TD
@@ -34,6 +34,35 @@ graph TD
         MCP --> Search[搜尋服務 Search]
     end
 ```
+
+#### 🧩 微服務協作關係 (Microservice Relationships)
+
+```mermaid
+graph LR
+    subgraph "前端門戶 Frontend"
+        UI[Streamlit]
+    end
+    subgraph "後端核心 Core"
+        Scheduler[Scheduler]
+        Agents[Agent Swarm]
+    end
+    subgraph "共用工具層 Shared Tools"
+        MCP[MCP Server] --> Search[Internet Search]
+        Search --> Tavily[Tavily API]
+        Search --> DDG[DuckDuckGo Fallback]
+    end
+    UI --> Agents
+    Scheduler --> Agents
+    Agents -->|gRPC/HTTP| MCP
+```
+
+#### 🔍 雙層搜尋策略 (Two-Tier Search Strategy)
+
+| 層級 (Tier) | 服務 (Service) | 說明 (Description) |
+| :--- | :--- | :--- |
+| **主要 (Primary)** | **Tavily API** | AI 優化的搜尋，JSON 結構化輸出，穩定性極高。 |
+| **備援 (Fallback)** | **DuckDuckGo** | 免費無限制，當主要 API 失敗或超時時自動切換。 |
+| **快取 (Caching)** | **Memory Cache** | 24 小時 TTL，避免重複呼叫相同查詢，降低成本。 |
 
 ### 3. 整潔架構檢視 (Clean Architecture Review)
 
@@ -84,5 +113,5 @@ High commitment to decoupling:
 Incremental **Side-by-Side** transition ensuring zero downtime while upgrading from linear v1 to autonomous v3.
 
 ## 🔗 See Also
-- [Agent Mesh Protocols](wiki/04_架構觀點-Architect_Views/底層通信協議-Agent-Mesh-Protocols.md)
-- [Evolutionary Roadmap](wiki/02_產品經理-Product_Managers/產品演進藍圖-Evolutionary-Roadmap.md)
+- [底層通信協議 (Agent Mesh Protocols)](底層通信協議-Agent-Mesh-Protocols)
+- [快速啟動與操作指南 (User Manual)](快速啟動與操作指南-Quickstart-User-Guide)
