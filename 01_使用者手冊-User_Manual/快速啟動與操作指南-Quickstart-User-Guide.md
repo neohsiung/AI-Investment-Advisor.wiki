@@ -85,19 +85,61 @@ python run_production_report.py
 本版本新增 LINE Bot 即時推播功能：
 
 #### 6.1 LINE Bot 設定
-1.  前往 [LINE Developers Console](https://developers.line.biz/) 建立 Messaging API Channel。
-2.  取得 `Channel access token` 與 `Channel secret`。
-3.  將上述資訊填入 `.env` 檔：
+1.  **取得 Channel Token:**
+    *   登入 [LINE Developers Console](https://developers.line.biz/)。
+    *   建立新 Channel (Create a new channel)，**務必選擇 'Messaging API' 類型** (不要選擇 LINE Login)。
+    *   > **注意**: 若您在 Channel 中看到 `App types: Web app` 且沒有 `Messaging API` 分頁，代表您誤建了 LINE Login Channel。請回到 Provider 頁面重新建立 **Messaging API** Channel。
+2.  **設定 Access Token**:
+    *   進入 Channel，切換至 **Messaging API** 分頁。
+    *   捲動至下方找到 **Channel access token**，點擊 **Issue** 按鈕生成長效 Token。
+3.  **設定 Channel Secret**:
+    *   切換至 **Basic settings** 分頁，捲動至下方找到 **Channel secret**。
+4.  **填寫設定檔**:
+    *   找到 **Your user ID** (通常以 `U` 開頭)，將上述資訊填入 `.env`：
     ```env
     LINE_CHANNEL_ACCESS_TOKEN=你的Token
     LINE_CHANNEL_SECRET=你的Secret
-    LINE_USER_ID=你的UserID (若要接收單播)
+    LINE_USER_ID=你的UserID
     ```
-4.  **Webhook 設定**:
-    *   **Local**: 使用 `ngrok` 取得 HTTPS URL (e.g., `https://xxxx.ngrok.io/callback`).
-    *   **Prod**: 填入 Cloud Run URL.
 
-#### 6.2 哨兵監控 (Sentinel Monitor)
+#### 6.2 本地開發 Webhook 設定 (Local Ngrok Setup)
+如果您在本地開發環境測試 LINE Bot，必須使用 `ngrok` 將本地伺服器暴露到公網。
+1.  **安裝 ngrok**: `brew install ngrok/ngrok/ngrok` (macOS) 或下載執行檔。
+2.  **設定 Authtoken** (重要：現在使用 ngrok 必須註冊並設定 Token):
+    *   前往 [ngrok Dashboard](https://dashboard.ngrok.com/signup) 註冊帳號。
+    *   在 [Your Authtoken](https://dashboard.ngrok.com/get-started/your-authtoken) 頁面複製您的 Token。
+    *   執行命令設定：
+        ```bash
+        ngrok config add-authtoken <您的Token>
+        ```
+3.  **啟動 ngrok**:
+    ```bash
+    ngrok http 8501
+    ```
+    (假設 Streamlit 或 FastAPI 運行在 8501 埠)
+4.  **設定 Webhook**:
+    *   複製 HTTPS URL (例如 `https://a1b2c3d4.ngrok.io`)。
+    *   回到 LINE Developers Console > Messaging API > Webhook settings。
+    *   貼上 URL 並加上 `/callback`路徑 (例如 `https://a1b2c3d4.ngrok.io/callback`)。
+    *   開啟 **Use webhook** 開關。
+    *   點擊 **Verify** 測試連線 (若服務未啟動會失敗，請確認 `python main.py` 已執行)。
+
+#### 6.2.1 使用 Docker 微服務化啟動 (Docker Microservice)
+您可以將 ngrok 作為專案的一部分透過 Docker 啟動，無需手動執行指令。
+1.  在 `.env` 新增 Authtoken:
+    ```env
+    NGROK_AUTHTOKEN=你的Token
+    ```
+2.  啟動服務:
+    ```bash
+    docker-compose up -d ngrok
+    ```
+3.  取得 Webhook URL:
+    *   瀏覽器開啟 `http://localhost:4040` (ngrok Dashboard)。
+    *   複製 **Public URL** (https)。
+    *   填入 LINE Developer Console (同上步驟 4)。
+
+#### 6.3 哨兵監控 (Sentinel Monitor)
 系統內建「自適應哨兵 (Adaptive Sentinel)」，自動監控市場異常。
 - **觸發機制**: 不再依賴固定數值。系統依據過去 30 天的波動率 (MA + Sigma) 判斷「當前是否異常」。
 - **通知形式**: LINE Flex Message (圖文卡片)。
