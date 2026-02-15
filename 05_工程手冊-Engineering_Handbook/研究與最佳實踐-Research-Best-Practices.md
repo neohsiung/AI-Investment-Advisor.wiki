@@ -49,7 +49,8 @@
 
 ### 8. 管道適配器模式 (Channel Adapter Pattern)
 **參考**: OpenClaw Architecture
-- **最佳實踐**: 將「智能內核」與「傳輸協議」徹底解耦。透過 Channel Adapters (LINE, Web, CLI) 處理身份驗證與消息格式化，核心 Agent 僅處理標準化的 `AgentCommand`。
+- **項目實作**: [NotificationService](file:///Users/neohsiung/Work/go/investment-advisor/src/services/notification_service.py) 作為單一入口，調用實作了 `IChannelAdapter` 的多元管道。這確保了當未來需要整合 Telegram 或 Slack 時，無須修改 Sentinel 或 Workflow 原始碼。
+- **最佳實踐**: 使用「管道過濾 (Channel Filtering)」機制。日常報告預設走 Email/Web，而 CRITICAL 等級的風險警報則強制觸發 LINE 推送。
 
 ### 9. 集中式 UI 模擬策略 (Centralized UI Mocking)
 **研究**: 測試 Streamlit 應用的主要挑戰在於模組污染與 `@st.cache_data` 的狀態殘留。
