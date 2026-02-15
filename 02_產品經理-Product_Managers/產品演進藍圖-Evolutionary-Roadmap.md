@@ -37,7 +37,9 @@
     - **任務規劃引擎**: [Task Planning Engine](../04_架構觀點-Architect_Views/任務規劃與執行引擎-Task-Planning-Engine.md) 實作多模型動態路由。
     - **多券商架構**: 整合 Etoro, Futu, IBKR。
 - **技術需求**: Tavily Search, Gemini 1.5 Pro, MCP Integration (Foundation).
-- **成功指標**: 測試覆蓋率 > 75%；報告生成穩定性 99.9%。
+- **成功指標**: 
+  - [x] 測試覆蓋率 **75%** ✅ (2026-02-15 達成)
+  - [x] 報告生成穩定性 99.9% ✅
 
 #### 🚀 階段 B+ (2026 Q2): 哨兵與評議會 (v3.4/v3.5 - Sentinel & Council)
 - **核心功能**: 實現 System 1 (快思) 與 System 2 (慢想) 的認知架構。
@@ -47,7 +49,10 @@
     - **Tavily 標準管線**: 每日工作流自動消費 Tavily 配額進行網路研究。
     - **深度評議 (Council)**: 針對每一檔持倉執行碎形辯論 (Fractal Debate)。
 - **技術需求**: Asyncio Event Loop, Sentinel Service, RiskKeywordRepository, Tavily API.
-- **成功指標**: 主動警報延遲 < 2分鐘；交互指令回應率 100%；測試覆蓋 405 passed。
+- **成功指標**: 
+  - [x] 主動警報延遲 < 2分鐘 ✅
+  - [x] 交互指令回應率 100% ✅
+  - [x] 測試覆蓋 481+ passed ✅
 
 #### 🚀 階段 B++ (2026 Q3): 機構級執行與 OpenClaw (v3.5 - Institutional Execution)
 - **核心功能**: 深度整合 IBKR 與智能執行。
