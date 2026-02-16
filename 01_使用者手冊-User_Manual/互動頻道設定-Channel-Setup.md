@@ -2,7 +2,12 @@
 
 本文件提供全通路 (Omni-Channel) 互動設定的 Step-by-Step Runbook。支援的頻道包括 LINE, Slack, Telegram, Messenger 與 Google Chat。
 
-> **提示**: 所有設定均可透過儀表板 `Settings > Interaction & Comms` 頁面進行動態管理。
+### 版本紀錄 (Version History)
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-02-16 | v3.8.1 | Updated for Omni-Channel Factory & Settings | Neo |
+
+> **提示**: 所有設定均可透過儀表板 `Settings > Interaction & Comms` 頁面進行動態管理。系統啟動時將自動透過 `ChannelFactory` 載入所有已啟用的頻道。
 
 ---
 
@@ -14,8 +19,9 @@ graph LR
     B -->|2. Get Tokens| A
     A -->|3. Input Credentials| C[Dashboard Settings]
     C -->|4. Save to DB| D[(Settings DB)]
-    E[ChannelFactory] -->|5. Read DB| D
-    E -->|6. Init Adapter| F[Interaction Service]
+    E[ChannelFactory] -->|5. Read Settings| D
+    E -->|6. Instantiate Adapters| F[NotificationService]
+    F -->|7. Notify All| G[Users]
 ```
 
 ---
