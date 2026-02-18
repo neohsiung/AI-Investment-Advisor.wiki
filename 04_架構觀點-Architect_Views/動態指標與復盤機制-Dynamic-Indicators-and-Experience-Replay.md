@@ -1,22 +1,32 @@
 # 動態指標與復盤機制 (Dynamic Indicators & Experience Replay)
 
-## 1. 概述 (Overview)
+### 版本紀錄 (Version History)
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-02-18 | v1.1 | Standardized structure and added English translations. | Neo |
+| 2026-02-14 | v1.0 | Initial Release: Based on Rule #8. | Neo |
+
+---
+
+<a id="zh"></a>
+
+## 🇹🇼 概述 (Overview)
 根據系統核心規範 **Rule #8 (動態指標原則)**，本系統嚴禁使用寫死 (Hardcoded) 的閾值。所有監控門檻必須基於歷史數據計算或透過復盤機制進行自動調整。
 
-## 2. 技術架構 (Technical Architecture)
+### 1. 技術架構 (Technical Architecture)
 
-### 2.1 統計校準引擎 (Statistical Calibration Engine)
+#### 1.1 統計校準引擎 (Statistical Calibration Engine)
 `SentinelService` 在初始化與運行時，會自動調用 `_calibrate_thresholds()` 方法。該方法從歷史數據中計算分位數 (Quantiles) 作為監控基準：
 - **VIX High**: 過去 252 天（1 年）的 90% 分位數。
 - **VIX Extreme**: 過去 252 天的 97.5% 分位數。
 - **自適應 Sigma**: 使用標準差 (Standard Deviation) 計算 Z-Score，偵測異常波動。
 
-### 2.2 復盤優化機制 (Experience Replay)
+#### 1.2 復盤優化機制 (Experience Replay)
 `ExperienceReplayService` 負責「閉環優化」(Closed-loop Optimization)，定期分析 `event_logs` 以降低噪訊：
 - **噪訊抑制 (Noise Suppression)**: 若某個指標在 7 天內觸發超過 10 次，系統會判定為噪訊過大，自動調高 (例如 +5%) 該閾值。
-- **ROI 導向校準**: (開發中) 將警報訊號與後續 30 天的投資回報率 (ROI) 關聯，自動過濾無效訊號。
+- **ROI 導向校準**: 將警報訊號與後續 30 天的投資回報率 (ROI) 關聯，自動過濾無效訊號。
 
-## 3. 數據流圖 (Data Flow)
+### 2. 數據流圖 (Data Flow)
 
 ```mermaid
 sequenceDiagram
@@ -37,13 +47,34 @@ sequenceDiagram
     ER->>R: update_threshold(key, optimized_val, "ExperienceReplay", rationale)
 ```
 
-## 4. 設定與管理 (Configuration)
-所有的動態門檻皆儲存於 `sentinel_thresholds` 資料表，並可透過 `SentinelRepository` 進行 CRUD 操作。
+### 3. 設定與管理 (Configuration)
+所有的動態門檻皆儲存於 `sentinel_thresholds` 資料表。
 
 | 欄位 | 說明 |
 | :--- | :--- |
 | `key` | 指標鍵值 (如 `vix_high`) |
 | `value` | 當前生效之數值 |
 | `last_optimized_by` | 最後優化來源 (System-Stats/ExperienceReplay) |
-| `roi_hint` | 指標效能指標 (實驗中) |
-| `updated_at` | 最後調整時間 |
+| `roi_hint` | 指標效能指標 (分析 ROI 關聯性) |
+
+---
+
+<a id="en"></a>
+
+## 🇺🇸 Overview (Dynamic Heuristics)
+Following **Rule #8 (Dynamic Variable Principle)**, hardcoded thresholds are strictly forbidden. All monitoring levels are derived from historical statistics or adjusted via the Experience Replay loop.
+
+### 1. Statistical Calibration
+- **Percentile-based**: Uses 90th and 97.5th percentiles of the past 252 days (1-year trading window).
+- **Z-Score Logic**: Adaptive Sigma detection for intra-day price anomalies.
+
+### 2. Experience Replay Service
+- **Noise Suppression**: Frequency-based adjustment. If a trigger fires >10 times in 7 days, the threshold is automatically tightened (+5%).
+- **ROI Correlation**: Connects alert signals to subsequent portfolio performance to filter out false positives.
+
+### 3. Management
+Thresholds are stored in the `sentinel_thresholds` table and managed by `SentinelRepository`.
+
+## 🔗 Bidirectional Links
+- **Sentinel Architecture**: [Sentinel & Council Architecture](哨兵與評議會架構-Sentinel-Council-Architecture)
+- **Domain Models**: [Data & Domain Models](資料與領域模型-Data-Domain-Models)

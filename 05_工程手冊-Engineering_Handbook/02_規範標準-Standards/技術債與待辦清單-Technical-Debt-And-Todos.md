@@ -3,6 +3,8 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-18 | v1.1.1 | Mark Test Coverage Gaps as completed | Antigravity |
+| 2026-02-18 | v1.1.0 | Mark AsyncIO integration as completed | Antigravity |
 | 2026-02-17 | v1.0.0 | Initial Release | Neo |
 
 ---
@@ -33,11 +35,13 @@
 - [ ] **ORM 進一步覆蓋**:
     - 描述: 將剩餘的管理類 Repository (如 `FeedbackRepository`) 遷移至 SQLAlchemy ORM。
     - 優先級: 中
-- [ ] **非同步 (AsyncIO) 深度導入**:
+- [x] **非同步 (AsyncIO) 深度導入**: 
     - 描述: 確保所有 Network I/O (如 `NotificationService` 的 Adapter 發送) 完全非同步化，防止單點延遲阻塞整體工作流。
+    - 狀態: 已於 2026-02-18 完成 (Refactored Notification & Interaction Services).
     - 優先級: 高
-- [ ] **測試覆蓋率缺口**:
+- [x] **測試覆蓋率缺口**:
     - 描述: 補齊新導入的 `models.py` 與 `BaseRepository` 的 Edge Case 測試，維持整體覆蓋率 > 75%。
+    - 狀態: 已於 2026-02-18 完成 (Added tests/test_infra_models_repo.py).
     - 優先級: 高
 - [ ] **多使用者排程優化**:
     - 描述: 優化 `SchedulerService` 以從所有使用者投資組合中取得不重複的標的，減少重複抓取。
@@ -80,11 +84,13 @@ This document tracks current technical debt and planned technical optimizations.
 - [ ] **ORM Coverage Expansion**:
     - Description: Migrate remaining administrative repositories (e.g., `FeedbackRepository`) to SQLAlchemy ORM.
     - Priority: Medium
-- [ ] **Deep AsyncIO Integration**:
+- [x] **Deep AsyncIO Integration**: 
     - Description: Ensure all network I/O (e.g., `NotificationService` adapters) is fully asynchronous to prevent blocking the workflow.
+    - Status: Completed on 2026-02-18 (Refactored Notification & Interaction Services).
     - Priority: High
-- [ ] **Test Coverage Gaps**:
+- [x] **Test Coverage Gaps**: 
     - Description: Add edge-case tests for new `models.py` and `BaseRepository` to maintain > 75% coverage.
+    - Status: Completed on 2026-02-18 (Added tests/test_infra_models_repo.py).
     - Priority: High
 - [ ] **Multi-user Scheduler Optimization**:
     - Description: Optimize `SchedulerService` to collect distinct tickers from all user portfolios to avoid redundant fetches.
