@@ -10,6 +10,29 @@ Welcome to the AI Investment Advisor knowledge portal—a high-stakes agent swar
 
 無論你是決定產品方向、編寫代碼、還是優化架構，請從下方入口進入對應深度文檔：
 
+```mermaid
+mindmap
+  root((Knowledge Portal))
+    ProductManager
+      Evolutionary Roadmap
+      Core System Specs
+      Future Vision
+    Developer
+      Quickstart
+      Environment Setup
+      Service Blueprints
+      Testing Strategy
+    Architect
+      System Landscape
+      Clean Architecture
+      Mesh Protocols
+      Council Mechanism
+    Maintainer
+      Documentation Rules
+      Engineering Standards
+      Security Baseline
+```
+
 ### 👑 產品經理 (Product Manager - Vision)
 *聚焦於產品演進、核心價值與業務邏輯。*
 - **[產品演進藍圖](產品演進藍圖-Evolutionary-Roadmap)**: 從 v1 到 v4.0 的戰略規劃。
