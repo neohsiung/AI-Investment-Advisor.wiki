@@ -1,5 +1,13 @@
 # 快速啟動與操作指南 (Quickstart & User Guide)
 
+### 版本紀錄 (Version History)
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-02-20 | v3.5 | **Production Ready**: Standardized all internal links and verified formatting. | Neo |
+| 2026-02-15 | v3.4 | Added LINE Bot and Sentinel monitoring setup. | Neo |
+| 2026-01-10 | v3.1 | Initial Quickstart guide for v3.0 specs. | Neo |
+
+
 > **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
 
 ---
