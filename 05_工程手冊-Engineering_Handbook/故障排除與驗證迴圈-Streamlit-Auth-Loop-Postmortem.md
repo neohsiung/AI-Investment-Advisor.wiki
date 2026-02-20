@@ -41,6 +41,31 @@ In the Retry loop waiting for the CookieManager to initialize and load the Cooki
 
 In the broad `except Exception:` block meant to protect against `invalid_grant` errors, Streamlit's underlying exceptions (`RerunData`, `StopException`) were not excluded. This caused normal `st.rerun()` redirection behaviors to be misjudged as login failures, spitting out confusing red error messages on the interface.
 
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant S as Streamlit Thread
+    participant C as CookieManager (iframe)
+
+    Note over B, S: ❌ Buggy Flow (Rerun Abort)
+    B->>S: Access Page
+    S->>S: Render Login UI & stx.CookieManager
+    S->>S: Fetch Cookie (Returns None/Init)
+    S-->>S: st.rerun() throws Exception
+    Note over S: Page Thread Killed!<br/>UI NEVER sent to browser!
+    S-xB: Data Drop
+    
+    Note over B, C: ✅ Fixed Flow (Wait & Stop)
+    B->>S: Access Page
+    S->>S: Render Login UI & stx.CookieManager
+    S->>S: state = "LOADING"
+    S->>S: st.stop()
+    S->>B: Flush UI DOM to Browser
+    B->>C: Mount iframe & Run React JS
+    C->>B: Read Cookie
+    C->>S: Send Cookie (Triggers auto re-run)
+```
+
 ---
 
 ## 3. 解決方案 (The Fix)
@@ -64,3 +89,9 @@ In the broad `except Exception:` block meant to protect against `invalid_grant` 
       **Implement OAuth State Security Validation**: Perfect the `state` parameter validation in the Google OAuth flow to prevent CSRF attacks, and add proper safekeeping mechanisms for Refresh Tokens (design a `user_sessions` DB Model).
 - [ ] **增設 Token 自動續期機制 (Refresh Workflow)**: 若使用者的登入 Session 逾期，可利用自動跳轉機制靜默更新 Token，減少使用者手動重新點擊登入的干擾。
       **Add Token Auto-Renewal Mechanism (Refresh Workflow)**: If a user's login Session expires, utilize automatic redirect mechanisms to silently renew Tokens, minimizing disruptions for users having to manually click login again.
+
+---
+
+## 5. 預期效益與成果 (Expected Outcomes)
+- **商業價值 (Business Value)**: 透過剖析這個刁鑽的狀態遺失問題，將痛點沉澱為組織知識，確保後續接手的開發者在設計 Streamlit 第三方組件 (如 `stx.CookieManager`) 時，不再踩中框架渲染流程的無底坑。
+- **性能指標 (Performance Target)**: 將原本高達 100% 的前端登入失敗卡死率，徹底修復為 0%。登入體驗回復到直覺、無痕的安全跳轉。

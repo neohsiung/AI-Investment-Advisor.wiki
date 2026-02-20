@@ -63,6 +63,21 @@ Agent 遵循 **Think-Act-Observe** 模式。
 - **獎勵 (+0.01)**: 任務成功完成，提昇該 Agent 權重。
 - **懲罰 (-0.1)**: 執行失敗或超時，降低權重並觸發 Engineer Agent 診斷。
 
+```mermaid
+graph TD
+    TP[TaskPlanningService] -->|DAG Decomposition| SO[SwarmOrchestrator]
+    SO --> CIO[CIO Agent]
+    CIO -->|Fractal Debate| Council[Council Agent]
+    SO -->|Parallel Dispatch| Experts[Fundamental, Macro, Sentiment...]
+    Experts -->|Think-Act-Observe| HR[Hybrid Tool Router]
+    HR -->|Local| Local[SkillRegistry]
+    HR -->|Remote| MCP[mcp_service]
+```
+
+### 4. 預期效益與成果 (Expected Outcomes)
+- **商業價值 (Business Value)**: 透過 7+1 高度專業化的代理人矩陣，系統能像專業投研團隊一樣覆蓋全球市場角落，消除單一分析師盲區，提升 Alpha 擷取能力。
+- **性能指標 (Performance Target)**: 藉由混合任務路由與 `Lazy Cache Ops`，系統可支援並發 100+ 檔標的的深度推理，API 連線無超時，節省近 30% Token 損耗。
+
 ---
 
 <a id="en"></a>
@@ -79,6 +94,10 @@ A 7+1 agent ecosystem coordinated by the **CIO Agent**. Each agent holds a speci
 ### 3. Workflow Engine
 - **Task Planning**: Decouples goals from execution via DAG decomposition.
 - **Adaptive Scoring**: Model-tiering based on task complexity.
+
+### 4. Expected Outcomes
+- **Business Value**: The 7+1 matrix ensures total market coverage (Macro, Fundamental, Sentiment), eliminating individual analyst blind spots for superior Alpha generation.
+- **Performance Target**: Hybrid routing and Lazy Cache operations allow concurrent reasoning on over 100 tickers without DB pool exhaustion, trimming token overhead by ~30%.
 
 ## 🔗 Bidirectional Links
 - **Architecture**: [Architecture Blueprint](架構總綱-Architecture-Blueprint)

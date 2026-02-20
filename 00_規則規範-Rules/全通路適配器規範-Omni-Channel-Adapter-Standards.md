@@ -1,5 +1,11 @@
 # 全通路適配器規範 (Omni-Channel Adapter Standards)
 
+### 版本紀錄 (Version History)
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-02-20 | v4.5 | Document audit and history alignment | Neo |
+
+
 > **版本**: v4.1 (2026-02-18)
 > **狀態**: 已發布 (v4.1 Async & UUID Milestone)
 

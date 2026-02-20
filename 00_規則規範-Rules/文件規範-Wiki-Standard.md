@@ -34,7 +34,7 @@ This document defines the standards for creating and maintaining the project Wik
 *   **行文風格 (Writing Style)**:
     *   **一文一事 (One Topic Per Doc)**: 每份文件應專注於單一主題。
     *   **簡明扼要 (Concise)**: 避免冗長贅述，使用列點 (Bullet points) 輔助說明。
-    *   **專有名詞 (Terminology)**: 首次出現的專有名詞或系統組件，應補上 Wiki 內部連結 `[[檔名|顯示名稱]]` 或 `[顯示名稱](相對路徑)`。
+    *   **專有名詞 (Terminology)**: 首次出現的專有名詞或系統組件，應補上 Wiki 內部連結 `[[檔名|顯示名稱]]` 或 `[顯示名稱] (相對路徑)`。
 *   **目錄結構 (Folder Structure)**:
     *   依照「目標讀者 (Target Audience)」為最上層分類。
     *   資料夾命名同樣建議遵循編號 `{數字}_{中文}_{英文}` (視情況可簡化英文或不含中文，但建議已易讀為準)。

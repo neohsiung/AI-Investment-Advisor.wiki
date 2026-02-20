@@ -61,7 +61,7 @@
 
 ### 8. 管道適配器模式 (Channel Adapter Pattern)
 **參考**: OpenClaw Architecture
-- **項目實作**: [NotificationService](notification_service.py) 作為單一入口，調用實作了 `IChannelAdapter` 的多元管道。這確保了當未來需要整合 Telegram 或 Slack 時，無須修改 Sentinel 或 Workflow 原始碼。
+- **項目實作**: `NotificationService` 作為單一入口，調用實作了 `IChannelAdapter` 的多元管道。這確保了當未來需要整合 Telegram 或 Slack 時，無須修改 Sentinel 或 Workflow 原始碼。
 - **最佳實踐**: 使用「管道過濾 (Channel Filtering)」機制。日常報告預設走 Email/Web，而 CRITICAL 等級的風險警報則強制觸發 LINE 推送。
 
 ### 9. 集中式 UI 模擬策略 (Centralized UI Mocking)
@@ -100,7 +100,7 @@
     - ✅ **pgvector** meets 90% of vector search and semantic retrieval needs.
     - ⚠️ **ElasticSearch** is categorized as a Phase 2 option, to be introduced only when event logs exceed 1M/month or advanced synonym search is required.
     - ❌ **MongoDB** is not recommended due to lack of ACID necessity given Postgres's native JSONB flexibility.
-- **Reference**: [NoSQL & Search Evaluation](NoSQL-ElasticSearch-Evaluation) or `plans/nosql-elasticsearch-evaluation.md`.
+- **Reference**: `plans/nosql-elasticsearch-evaluation.md`.
 
 ## 🔗 Bidirectional Links
 - **Product View**: [Evolutionary Roadmap](產品演進藍圖-Evolutionary-Roadmap)

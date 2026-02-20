@@ -1,5 +1,11 @@
 # 非同步開發庫指南 (Async Libraries Guide)
 
+### 版本紀錄 (Version History)
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-02-20 | v4.5 | Document audit and history alignment | Neo |
+
+
 描述：介紹本專案中使用的核心非同步通訊庫 `httpx` 與 `aiosmtplib` 的採用理由與實作規範。
 Description: Introduction to the core async communication libraries `httpx` and `aiosmtplib` used in this project, including rationale and implementation standards.
 

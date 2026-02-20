@@ -94,6 +94,28 @@
     3.  視窗結束時，將所有暫存事件聚合為 **單一通知** 發送。
 *   **嚴重略過 (Critical Bypass)**: 若偵測到嚴重風險 (e.g., VIX > 40, "CRITICAL" keyword)，則 **無視緩衝，立即發送**。
 
+#### 2.1.3 終極防禦協議 (Auto-Hedging & Emergency Liquidation — v4.0)
+結合 Webhook 與 `AutomatedTradingService`，實現無人值守的主動防禦。當市場崩潰時，哨兵不需等待評議會緩慢辯論。
+
+```mermaid
+flowchart TD
+    Start[Event: High VIX or Panic News] --> Cond1{is_extreme == True?}
+    Cond1 -- Yes --> Cond2{Decision contains<br/>'liquidate', 'hedge', 'panic'?}
+    Cond1 -- No --> Normal[Wake Council for Debate]
+    
+    Cond2 -- Yes --> Trigger[Fire _trigger_emergency_protocol]
+    Cond2 -- No --> Normal
+    
+    Trigger --> Fetch[Fetch Active Tickers]
+    Fetch --> Loop[For each Ticker]
+    
+    Loop --> Sell["AutomatedTradingService<br/>Evaluate SELL (Confidence 10)"]
+    Loop --> Hedge["Suggest BUY SQQQ (Confidence 8)"]
+    
+    Sell --> Notify[Omni-Channel Alert: Emergency Liquidation]
+    Hedge --> Notify
+```
+
 #### 2.2 評議會核心 (The Council Core)
 位於 `src/services/council_service.py`。
 *   **成員 (Council Members)**: 

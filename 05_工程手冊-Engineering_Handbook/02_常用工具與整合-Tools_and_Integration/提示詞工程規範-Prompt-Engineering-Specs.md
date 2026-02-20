@@ -1,5 +1,11 @@
 # 提示詞工程規範 (Prompt Engineering Specs)
 
+### 版本紀錄 (Version History)
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-02-20 | v4.5 | Document audit and history alignment | Neo |
+
+
 > **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
 
 ---
@@ -35,7 +41,7 @@ graph LR
 #### 3.1 深度研究輸出規範 (Deep Research Output Standards) - v3.3
 針對週報 (Weekly Report) 等高價值產出，提示詞需強制以下規範：
 1.  **結構化表格**: 必須使用 Markdown Table 呈現數據對比 (e.g., 同業比較、財務比率)。
-2.  **精準引用**: 所有客觀數據必須附帶 `[來源名稱](URL)` 格式的連結。
+2.  **精準引用**: 所有客觀數據必須附帶 `[來源名稱] (URL)` 格式的連結。
 3.  **辯證邏輯**: 必須包含 Thesis (正論) 與 Anti-Thesis (反論) 的對照分析。
 
 ---

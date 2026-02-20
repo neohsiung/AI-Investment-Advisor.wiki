@@ -20,14 +20,20 @@
 
 ### 1. 核心功能與流程 (Features & Flows)
 
-#### 1.1 資料攝取與管理流程 (Data Flow)
-系統支持手動輸入、CSV 匯入與 API 自動同步。
+#### 1.1 資料攝取與管理流程 (Data Flow & Swarm Execution)
+系統支持手動輸入、CSV 匯入與 API 自動同步，並交由 Agent Swarm 進行決策與代碼演化。
 ```mermaid
 graph LR
-    User[使用者] -->|手動/CSV| DM[數據管理頁面]
-    DM -->|驗證| DB[(交易資料庫)]
-    DB -->|計算| Dashboard[綜合儀表板]
-    Dashboard -->|分析| AI[Agent Swarm]
+    User[使用者/Webhook] -->|訊號/輸入| DM[系統入口]
+    DM -->|分析| Swarm[Agent Swarm Clusters]
+    Swarm -->|交易提案| ATS{AutomatedTradingService}
+    ATS -->|Confidence >= Threshold| Exec[自動下單]
+    ATS -->|Confidence < Threshold| Appr[等待人工審批]
+    
+    subgraph "Evolution Loop"
+        Swarm -->|績效回饋| Eng[SystemEngineerAgent]
+        Eng -->|Alpha 基因演算| Swarm
+    end
 ```
 
 #### 1.2 顧問互動流程 (Advisor Interaction)
@@ -70,7 +76,7 @@ graph LR
 
 ### 4. 深度研究週報 (Deep Research Weekly Report) - v3.3
 - **結構化數據**: 透過 Markdown Table 呈現「蜂群洞察」(Swarm Insights) 與「市場焦點數據」(Market Focus Data)。
-- **精準引用**: 所有事實陳述皆附帶 `[來源名稱](URL)` 引用，確保資訊可信度。
+- **精準引用**: 所有事實陳述皆附帶 `[來源名稱] (URL)` 引用，確保資訊可信度。
 - **IC 決策**: 包含 Thesis (戰略主軸), Anti-Thesis (反論) 與 Synthesis (關鍵仲裁) 的完整論述。
 
 #### 4.1 手動觸發進階報告 (Advanced Report Trigger)
@@ -85,11 +91,11 @@ python run_production_report.py
 
 - **交易配置 (Trading Setup)**:
     - **主要券商 (Preferred Broker)**: 支援 Etoro, Futu (富途), IBKR (盈透)。
-    - 詳細設定請參閱 [券商整合指南](券商整合指南-Broker-Integration-Guide)。
+    - **Auto-Trade Threshold (自動交易信心閾值)**: 預設為 9。當 Agent 發出的交易指令信心分數大於等於此數值時，系統將**自動執行交易** (免審批)。分數較低者將推送至 LINE/Email 請求人工審批 (限時 5 分鐘)。
 - **AI 配置**: 設定 Provider (Gemini, OpenRouter, OpenAI) 與 **Model Tiering**。
-    - **Smart Tier**: 用於複雜邏輯推論。
-    - **Fast Tier**: 用於快速訊息過濾。
-- **排程管理**: 設定 Daily Check 與 Weekly Report 的執行時間（基於自定義時區）。
+    - **Smart/Advanced Tier**: 用於複雜邏輯推論與 SystemEngineer 的策略回測。
+    - **Fast Tier**: 用於快速訊息過濾與 Sentinel 哨兵掃描。
+- **排程管理**: 設定 Daily Check、Weekly Report 以及 Engineer Alpha-Seeking 演化的執行時間。
 - **HR 協議**: 監視 Agent 活躍度。若 Agent 超過 7 天無活動，狀態將轉為 **Zombie**，需檢查 API 配置。
 
 ### 6. 整合通知設定 (Omni-Channel Setup) - v3.4
@@ -162,6 +168,54 @@ python run_production_report.py
 - **智能冷卻 (Smart Cool-down)**: 為避免警報疲勞，系統會自動抑制 24 小時內重複的警報內容。
 - **通知形式**: LINE Flex Message (圖文卡片) 或其他已啟用頻道 (Slack/Telegram)。
 - **操作**: 點擊卡片上的 **[前往 eToro 下單]** 按鈕，即可快速進行避險操作。
+
+### 7. 外部訊號 Webhook 設定 (Inbound Webhook Setup) - v3.5+
+系統支援透過 FastAPI 接收來自外部 (例如 TradingView, 財經日曆) 的 Webhook 警報，並自動觸發 Sentinel 防禦或智能體分析。
+
+#### 7.1 Webhook 觸發與演化流程
+```mermaid
+sequenceDiagram
+    participant TV as TradingView
+    participant WHS as WebhookService
+    participant SEN as SentinelService
+    participant ATS as AutoTradingService
+    
+    TV->>WHS: POST /webhook/tradingview (Payload: BUY/SELL)
+    WHS->>WHS: Verify Security Token
+    
+    WHS->>SEN: _trigger_emergency_protocol(event)
+    
+    alt is_extreme & action == 'SELL'
+        SEN->>ATS: Evaluate Emergency Liquidation
+        ATS-->>WHS: Trade Executed / Approval Requested
+    else Normal Signal
+        SEN->>Council: Wake up for Debate
+        Council-->>WHS: Deep Analysis Report
+    end
+```
+
+#### 7.2 Webhook 啟用步驟
+1. **設定安全金鑰**:
+   在 `.env` 中設定 Webhook 認證金鑰，以防惡意請求：
+   ```env
+   WEBHOOK_SECRET=your_secure_random_string
+   FINNHUB_WEBHOOK_SECRET=your_finnhub_secret
+   ```
+2. **暴露本地端點 (若在本地執行)**:
+   執行 `ngrok http 8000` 取得對外 HTTPS URL (如 `https://xxx.ngrok-free.app`)。如果您部署於雲端 (Cloud Run)，則直接使用該網域。
+3. **在 TradingView 設定 Alert**:
+   - 建立新快訊 (Alert)。
+   - 在 `Webhook URL` 填入: `https://<YOUR_DOMAIN>/webhook/tradingview`
+   - 在 `Message` 區域填入 JSON 格式，必須包含以下欄位與 Header `x-webhook-secret`:
+   ```json
+   {
+     "symbol": "AAPL",
+     "action": "SELL",
+     "price": 150.00,
+     "reason": "MACD Death Cross"
+   }
+   ```
+   *注意*: 發送請求時請確保攜帶 HTTP Header `x-webhook-secret: your_secure_random_string` 進行身分驗證。
 
 ---
 
@@ -240,6 +294,11 @@ v3.4 introduces real-time alerts via LINE:
 ### 3. Troubleshooting
 - **Zero Balance**: Ensure initial `DEPOSIT` or `BUY` events are recorded.
 - **Agent Errors**: Check internet connectivity or API quotas in [Testing & Services](測試與外部服務整合-Testing-External-Services).
+
+### 6. Inbound Webhook Setup (External Signals)
+- **Architecture**: External services (e.g. TradingView) send standard POST requests to `https://<YOUR_DOMAIN>/webhook/tradingview`.
+- **Security**: All requests must include the `x-webhook-secret` header matching your `.env` configuration.
+- **Auto-Defense**: Severe "SELL" signals marked as extreme will immediately trigger the `AutomatedTradingService` to propose position liquidation and hedging.
 
 ## 🔗 Bidirectional Links
 - **Dev Guide**: [Local Dev Setup](環境設定與本地開發-Environment-Local-Dev)

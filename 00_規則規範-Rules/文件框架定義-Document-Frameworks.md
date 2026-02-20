@@ -1,5 +1,11 @@
 # 文件框架定義 | Document Frameworks
 
+### 版本紀錄 (Version History)
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-02-20 | v4.5 | Document audit and history alignment | Neo |
+
+
 本文件定義了 Wiki 中各類文檔的詳細結構標準，確保所有內容達到專業產品規格 (Product Spec) 的深度。
 
 This document defines the detailed structural standards for each category in the Wiki, ensuring all content reaches professional Product Spec depth.
