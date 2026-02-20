@@ -1,0 +1,80 @@
+# 事件驅動 Webhook 觸發源整合指南 (Event-Driven Webhook Triggers Guide)
+
+本指南推薦 15 個適用於「AI 投資顧問」的高價值、低成本甚至免費的 Webhook 觸發來源。這些觸發源直接作為系統被動接收 (Inbound) 事件的來源，大幅降低 API 輪詢成本，並提升 Agent 對市場劇變的即時反應能力。
+
+所有 Webhook 目標端點皆應設為 `https://<YOUR_ADVISOR_DOMAIN>/callback/{source_id}?secret=<YOUR_SECRET>`。
+
+---
+
+## 🟢 一、市場行情與技術面觸發 (Market & Technicals)
+
+### 1. TradingView (首選技術面觸發)
+- **價值**: 100% 自訂技術指標、趨勢線突破警報。將技術分析判斷外包給 TradingView 引擎，Agent 僅負責接手基本面決策。
+- **設定**: 
+  1. 建立警報 (Alert) 並勾選 Webhook URL。
+  2. URL 填寫：`https://.../callback/tradingview?secret=xxx`
+  3. 訊息設定 (JSON)：`{"ticker": "{{ticker}}", "price": "{{close}}", "event": "MACD_Cross"}`
+
+### 2. Polygon.io Webhooks
+- **價值**: 接收交易所即時停牌 (Market Halts)、大宗異常交易 (Options Sweeps) 事件。
+- **設定**: 前往 Polygon Dashboard -> Webhook -> 新增 Endpoint 並訂閱 `stocks.halts` 事件。
+
+### 3. Alpaca Events (Trade Updates)
+- **價值**: 接收實盤訂單成交狀態 (Fills, Rejects)，以觸發 Agent 進行資產重新平衡 (Rebalancing)。
+- **設定**: Alpaca API -> Event Streams -> 綁定 Webhook。
+
+### 4. TrendSpider
+- **價值**: 基於 AI 的圖表型態辨識 (如頭肩頂、楔形突破) 警報。
+- **設定**: 建立 Bot -> 新增 Webhook Action -> 映射對應 ticker。
+
+---
+
+## 🟡 二、新聞、情感與另類數據 (News & Sentiments)
+
+### 5. Zapier - EDGAR SEC RSS (10-K / 10-Q)
+- **價值**: 第一時間攔截上市公司的財報與重大事項提交。
+- **設定**: Zapier 中選擇 RSS App -> 訂閱 SEC EDGAR Feed -> Action 選擇 Webhook POST 到 Advisor 系統。
+
+### 6. Finnhub Earnings Surprises
+- **價值**: 在財報公佈瞬間推送 EPS 與預期落差 (Surprise %)，直接喚醒 Fundamental Agent。
+- **設定**: Finnhub Dashboard -> Webhooks -> 啟用 Earnings 事件。
+
+### 7. Make.com - X (Twitter) 關鍵意見領袖
+- **價值**: 監控 Jerome Powell (FED)、Elon Musk 等關鍵人物的推文過濾。
+- **設定**: Make.com -> 綁定 X 帳號 -> 設定過濾器 (Filter) -> HTTP Request POST 至 Advisor。
+
+### 8. Make.com - Reddit r/wallstreetbets
+- **價值**: 爆紅迷因股 (Meme stocks) 的早期偵測與交易量預警。
+- **設定**: Reddit API 監控新熱門貼文 -> 萃取 Ticker -> 送出 Webhook。
+
+### 9. LunarCrush (加密貨幣專用)
+- **價值**: 幣圈特有的社交聲量 (Social Volume) 暴增警報。
+- **設定**: LunarCrush API -> Alerts -> Webhook Delivery。
+
+### 10. Zapier - Economic Calendar (總經指標)
+- **價值**: CPI、非農就業、FOMC 利率決策公佈瞬間觸發 Macro Agent。
+- **設定**: 訂閱 TradingEconomics 或 Investing.com 的事件日曆 RSS -> Zapier -> Webhook。
+
+---
+
+## 🟣 三、維運、系統與業務觸發 (Ops & Business)
+
+### 11. GitHub Webhooks (Vibe Coding Trigger)
+- **價值**: 監控策略代碼庫的 Push 或 Issue 建立，喚醒 Engineer Agent 處理 Bug。
+- **設定**: GitHub Repo -> Settings -> Webhooks -> Payload URL (`/callback/github`)。
+
+### 12. Sentry (系統異常攔截)
+- **價值**: 當 Market Data API (如 FMP) 服務異常，觸發 Advisor 自動切換備援 (Fallback) 數據源。
+- **設定**: Sentry Project -> Alerts -> Webhook Integration。
+
+### 13. Typeform (投資人 KYC 與建檔)
+- **價值**: 客戶填寫風險偏好問卷後，立刻觸發 Agent 建立客製化投資組合提案。
+- **設定**: Typeform Dashboard -> Connect -> Webhooks。
+
+### 14. Stripe (SaaS 訂閱與開通)
+- **價值**: 客戶付費訂閱 AI 顧問服務後，立即初始化專屬的資料庫分區並觸發歡迎訊息。
+- **設定**: Stripe Dashboard -> Developers -> Webhooks -> 監聽 `checkout.session.completed`。
+
+### 15. IFTTT (券商報告轉發)
+- **價值**: 將舊式券商 (無法提供 API) 發送的 PDF 研究報告 Email 自動轉發給 Advisor 進行 RAG 讀取。
+- **設定**: IFTTT -> If Email received from (Broker) -> Make a web request (Webhook)。
