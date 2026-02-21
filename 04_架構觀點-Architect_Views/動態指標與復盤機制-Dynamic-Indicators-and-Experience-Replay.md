@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-21 | v1.2 | Added Real-time Accuracy Analytics and Performance Tracking logic. | Neo |
 | 2026-02-18 | v1.1 | Standardized structure and added English translations. | Neo |
 | 2026-02-14 | v1.0 | Initial Release: Based on Rule #8. | Neo |
 
@@ -25,6 +26,11 @@
 `ExperienceReplayService` 負責「閉環優化」(Closed-loop Optimization)，定期分析 `event_logs` 以降低噪訊：
 - **噪訊抑制 (Noise Suppression)**: 若某個指標在 7 天內觸發超過 10 次，系統會判定為噪訊過大，自動調高 (例如 +5%) 該閾值。
 - **ROI 導向校準**: 將警報訊號與後續 30 天的投資回報率 (ROI) 關聯，自動過濾無效訊號。
+
+#### 1.3 即時準確度分析 (Real-time Accuracy Analytics)
+`PerformanceService` 現整合了 `recommendations` 資料表，用於分析 AI 訊號的真實效能：
+- **訊號價格擷取 (Price at Signal)**: 當 Agent 發出訊號時，系統自動記錄當時的市場價格。
+- **準確度計算 (Accuracy Calculation)**: 通過比對 `price_at_signal` 與當前市場價（或結算價），計算每個 Agent 的成功率 (Success Rate)，作為動態調整權重的依據。
 
 ### 2. 數據流圖 (Data Flow)
 
