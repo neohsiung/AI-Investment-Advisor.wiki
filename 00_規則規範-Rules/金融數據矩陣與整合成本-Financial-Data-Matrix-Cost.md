@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-21 | v1.6 | 新增「實作狀態」欄位，標註 Provider 實際實作情況 | Antigravity |
 | 2026-02-15 | v1.5 | 嚴謹執行「一來源一 Runbook」循環，補齊所有 15+ 項目 | Antigravity |
 | 2026-02-15 | v1.4 | 增加全來源 Runbook 與配置管理指南 | Antigravity |
 
@@ -14,25 +15,37 @@
 
 本文件為系統「外部感知層」的 SOP。我們拒絕任何非官方 (Hack) 方式，確保穩定性。
 
+> **實作狀態圖例**：✅ 已實作（`src/data/providers/` 中有對應 Provider）| 🔜 規劃中（有 Service 但無獨立 Provider）| ❌ 未實作（僅列於規劃）
+
 ### 1. 核心矩陣 (Core Matrix)
 
-| 優先序 | 來源 | 類別 | 方法 | 優點 | 性價比 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **P0** | **Fred** | 總經 | REST | 權威指標 | 極高 |
-| **P0** | **Finnhub** | 情緒 | REST | 情感分析強 | 高 |
-| **P0** | **FMP** | 財報 | REST | 財報數據準 | 高 |
-| **P1** | **Futu** | 交易/行情 | Gateway | 即時、支援交易 | 高 |
-| **P1** | **Polygon** | 行情 | REST | 即時、期權數據 | 中 |
-| **P1** | **Twelve Data** | 綜合 | REST | 全球覆蓋 | 高 |
-| **P1** | **Yahoo** | 行情 | Library | 免費、搜尋強 | 極高 |
-| **P1** | **Alpaca** | 交易 | SDK | 零佣金 API | 中 |
-| **P2** | **Alpha Vantage**| 指標 | REST | 總經+情緒 | 中 |
-| **P2** | **Tiingo** | 新聞 | REST | 內容乾淨、標籤強 | 高 |
-| **P2** | **NewsAPI** | 新聞 | REST | 全球來源廣 | 低 |
-| **P2** | **CryptoPanic** | 加密情緒 | REST | 幣圈聚合 | 高 |
-| **P2** | **Alternative.me**| 市場恐懼 | REST | 指標化避險 | 高 |
-| **P2** | **Whale Alert** | 大額異動 | Webhook | 鏈上預警 | 低 |
-| **P2** | **Glassnode** | 鏈上總經 | REST | 週期分析 | 中 |
+| 優先序 | 來源 | 類別 | 方法 | 優點 | 性價比 | 實作狀態 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **P0** | **Fred** | 總經 | REST | 權威指標 | 極高 | 🔜 有 `fred_service.py` 但無獨立 Provider |
+| **P0** | **Finnhub** | 情緒 | REST | 情感分析強 | 高 | ❌ 未實作 |
+| **P0** | **FMP** | 財報 | REST | 財報數據準 | 高 | ✅ `fmp_provider.py` |
+| **P1** | **Futu** | 交易/行情 | Gateway | 即時、支援交易 | 高 | 🔜 有 `futu_service.py` 但無獨立 Provider |
+| **P1** | **Polygon** | 行情 | REST | 即時、期權數據 | 中 | ✅ `polygon_provider.py` |
+| **P1** | **Twelve Data** | 綜合 | REST | 全球覆蓋 | 高 | ❌ 未實作 |
+| **P1** | **Yahoo** | 行情 | Library | 免費、搜尋強 | 極高 | ✅ `yfinance_provider.py` |
+| **P1** | **Alpaca** | 交易 | SDK | 零佣金 API | 中 | ❌ 未實作 |
+| **P2** | **Alpha Vantage**| 指標 | REST | 總經+情緒 | 中 | ❌ 未實作 |
+| **P2** | **Tiingo** | 新聞 | REST | 內容乾淨、標籤強 | 高 | ❌ 未實作 |
+| **P2** | **NewsAPI** | 新聞 | REST | 全球來源廣 | 低 | ❌ 未實作 |
+| **P2** | **CryptoPanic** | 加密情緒 | REST | 幣圈聚合 | 高 | ❌ 未實作 |
+| **P2** | **Alternative.me**| 市場恐懼 | REST | 指標化避險 | 高 | ❌ 未實作 |
+| **P2** | **Whale Alert** | 大額異動 | Webhook | 鏈上預警 | 低 | ❌ 未實作 |
+| **P2** | **Glassnode** | 鏈上總經 | REST | 週期分析 | 中 | ❌ 未實作 |
+
+#### 實作狀態摘要
+
+| 狀態 | 數量 | 來源 |
+| :--- | :--- | :--- |
+| ✅ 已實作 | 3 | FMP, Polygon, Yahoo Finance |
+| 🔜 規劃中 | 2 | FRED (有 Service), Futu (有 Service) |
+| ❌ 未實作 | 10 | Finnhub, Twelve Data, Alpaca, Alpha Vantage, Tiingo, NewsAPI, CryptoPanic, Alternative.me, Whale Alert, Glassnode |
+
+> **已實作的 Provider** 均繼承自 `MarketDataProvider` 基底類別（`src/data/providers/base.py`），實作統一的 `fetch_current_prices()`, `fetch_historical()`, `fetch_info()` 等介面。
 
 ---
 

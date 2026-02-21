@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-21 | v2.0 | 新增 EtoroIngestor、Data Providers 層、策略模式完整圖表 | Antigravity |
 | 2026-02-18 | v1.0 | Initial Release: Documented `IngestorFactory` and `Strategy` patterns for broker-specific parsing. | Neo |
 
 ---
@@ -13,44 +14,312 @@
 
 本專案採用 **策略模式 (Strategy Pattern)** 來處理來自不同券商 (Robinhood, IBKR, eToro) 的原始交易數據。攝取層的核心目標是將非結構化的 CSV 或 API 反應轉化為系統統一的 `Transaction` 實體。
 
-### 1. 核心組件 (Core Components)
+此外，系統透過 **Data Providers 層** 提供多來源的市場數據獲取能力，支援 yfinance、FMP 和 Polygon.io 三種數據提供者。
 
-#### 1.1 攝取器工廠 (IngestorFactory)
-位於 `src/data/ingestors/factory.py`。
-- **職責**: 根據傳入的券商名稱，動態建立對應的實作類別。
-- **支援類型**: `simple`, `robinhood`, `ibkr`, `etoro`。
+### 架構全景圖
 
-#### 1.2 策略實作 (Ingestion Strategies)
-位於 `src/data/ingestors/strategies.py`。
-- **RobinhoodIngestor**: 處理特定欄位映射 (e.g., `Instrument` -> `Ticker`)。
-- **IBKRIngestor**: 處理複雜的基於活動 (Activity-based) 的對帳。
-- **SimpleIngestor**: 提供標準化模板的快速匯入。
+```mermaid
+graph TB
+    subgraph 使用者輸入 User Input
+        CSV[CSV 檔案上傳]
+        API_IN[API 匯入]
+    end
 
-### 2. 資料流與原子性 (Data Flow & Atomicity)
+    subgraph 攝取層 Ingestion Layer
+        TI[TradeIngestor<br>src/data/ingestor.py<br>Legacy]
+        IF[IngestorFactory<br>src/data/ingestors/factory.py]
+        
+        subgraph 策略實作 Strategies
+            SI[SimpleIngestor]
+            RI[RobinhoodIngestor]
+            II[IBKRIngestor]
+            EI[EtoroIngestor]
+        end
+        
+        BI[BaseIngestor<br>src/data/ingestors/base.py]
+    end
+
+    subgraph 市場數據提供者 Data Providers
+        MDP[MarketDataProvider<br>base.py]
+        YFP[YFinanceProvider]
+        FMPP[FMPProvider]
+        POLYP[PolygonProvider]
+    end
+
+    subgraph 持久化 Persistence
+        TR[TransactionRepository]
+        DB[(PostgreSQL)]
+    end
+
+    subgraph 外部 API
+        YF_API[yfinance]
+        FMP_API[FMP API]
+        POLY_API[Polygon.io API]
+    end
+
+    CSV --> IF
+    API_IN --> IF
+    IF --> SI
+    IF --> RI
+    IF --> II
+    IF --> EI
+    SI --> BI
+    RI --> BI
+    II --> BI
+    EI --> BI
+
+    SI --> DB
+    RI --> DB
+    II --> DB
+    EI --> DB
+
+    YFP --> MDP
+    FMPP --> MDP
+    POLYP --> MDP
+
+    YFP --> YF_API
+    FMPP --> FMP_API
+    POLYP --> POLY_API
+```
+
+---
+
+## 1. 核心組件 (Core Components)
+
+### 1.1 攝取器工廠 (IngestorFactory)
+
+位於 [`src/data/ingestors/factory.py`](src/data/ingestors/factory.py)。
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **職責** | 根據傳入的券商名稱，動態建立對應的實作類別 |
+| **模式** | Factory Pattern |
+| **支援類型** | `simple`, `robinhood`, `ibkr`, `etoro` |
+
+```python
+class IngestorFactory:
+    @staticmethod
+    def get_ingestor(broker_name: str, db_path: str) -> BaseIngestor:
+        # 'simple' → SimpleIngestor
+        # 'robinhood' → RobinhoodIngestor
+        # 'ibkr' → IBKRIngestor
+        # 'etoro' → EtoroIngestor
+```
+
+### 1.2 基礎攝取器 (BaseIngestor)
+
+位於 [`src/data/ingestors/base.py`](src/data/ingestors/base.py)。
+
+```python
+class BaseIngestor(ABC):
+    def __init__(self, db_path: str): ...
+    
+    @abstractmethod
+    def ingest(self, df: pd.DataFrame, user_id: str) -> None: ...
+```
+
+所有策略實作必須實現 `ingest()` 方法，接收 Pandas DataFrame 和使用者 ID。
+
+---
+
+## 2. 策略實作 (Ingestion Strategies)
+
+位於 [`src/data/ingestors/strategies.py`](src/data/ingestors/strategies.py)。
+
+### 2.1 SimpleIngestor — 標準化模板匯入
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **來源格式** | 標準 CSV（`ticker`, `quantity`, `price`） |
+| **支援欄位** | `ticker`, `quantity`, `price`/`cost`, `action`, `date`, `fees`, `leverage` |
+| **預設 Action** | `BUY` |
+| **特殊處理** | `cost` 自動映射為 `price`（向後相容） |
+
+**支援的 Action 類型**：`BUY`, `SELL`, `DIVIDEND`, `DEPOSIT`, `WITHDRAW`
+
+**額外功能**：
+- 自動將 `DEPOSIT`/`WITHDRAW` 同步至 `cash_flows` 表
+- 將 `leverage` 等額外資訊儲存至 `raw_data` JSON 欄位
+
+### 2.2 RobinhoodIngestor — Robinhood 匯入
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **來源格式** | Robinhood 匯出 CSV |
+| **欄位映射** | `symbol`/`ticker` → ticker, `side` → action |
+| **Action 邏輯** | `side='buy'` → `BUY`, 其他 → `SELL` |
+| **來源標記** | `source_file = 'robinhood_import'` |
+
+### 2.3 IBKRIngestor — Interactive Brokers 匯入
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **來源格式** | IBKR Activity Statement CSV |
+| **欄位映射** | `symbol` → ticker, `t. price` → price, `comm/fee` → fees |
+| **日期格式** | `"2023-10-27, 09:30:00"` → 提取日期部分 |
+| **支援類型** | `Trade`（買賣）、`Dividend`（股息） |
+| **特殊處理** | 負數量 → `SELL`，費用取絕對值 |
+
+### 2.4 EtoroIngestor — eToro 匯入 ⭐ 新增
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **來源格式** | eToro Financial Statement CSV |
+| **欄位映射** | `Date` → `trade_date`, `Type` → `action`, `Amount` → `amount`, `Units` → `quantity`, `Asset` → `ticker` |
+| **必填欄位** | `trade_date`, `action`, `quantity`, `amount` |
+| **來源標記** | `source_file = 'csv_etoro'` |
+
+**Action 正規化邏輯**：
+
+| eToro 原始值 | 正規化結果 |
+| :--- | :--- |
+| 含 `DEPOSIT` | `DEPOSIT` |
+| 含 `WITHDRAW` | `WITHDRAWAL` |
+| 含 `BUY` 或 `OPEN` | `BUY` |
+| 含 `SELL` 或 `CLOSE` | `SELL` |
+| 含 `DIVIDEND` | `DIVIDEND` |
+
+**特殊功能**：
+- 自動計算 `price = amount / quantity`
+- 支援 eToro 的 `Leverage` 欄位提取
+- 完整原始行資料儲存至 `raw_data` JSON 欄位
+
+---
+
+## 3. 資料流與原子性 (Data Flow & Atomicity)
+
 所有攝取操作遵循 **原子提交原則 (Atomic Commit)**：
-1. **Validation**: 檢查資料完整性。
-2. **Transformation**: 將原始欄位映射為 `domain.Transaction`。
-3. **Atomic Batch**: 使用 `TransactionRepository` 在單一事務中寫入資料庫，任一錯誤即觸發 Rollback。
+
+```mermaid
+flowchart LR
+    A[CSV 上傳] --> B[DataFrame 解析]
+    B --> C[欄位正規化]
+    C --> D[資料驗證]
+    D --> E{驗證通過?}
+    E -->|是| F[原子批次寫入]
+    E -->|否| G[拋出 ValueError]
+    F --> H[Commit]
+    G --> I[Rollback]
+```
+
+1. **Validation**: 檢查資料完整性（必填欄位、數值格式）
+2. **Transformation**: 將原始欄位映射為統一的 `Transaction` 結構
+3. **Atomic Batch**: 使用 `conn.begin()` 在單一事務中寫入資料庫，任一錯誤即觸發 Rollback
+
+---
+
+## 4. Legacy TradeIngestor
+
+位於 [`src/data/ingestor.py`](src/data/ingestor.py)。
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **狀態** | Legacy（保留向後相容） |
+| **支援** | `simple`, `robinhood`, `ibkr` |
+| **差異** | 不支援 `etoro`，使用內部方法而非策略模式 |
+
+> ⚠️ 新開發應使用 `IngestorFactory` + 策略類別，而非直接使用 `TradeIngestor`。
+
+---
+
+## 5. Data Providers — 市場數據提供者層
+
+### 5.1 基礎介面 (MarketDataProvider)
+
+位於 [`src/data/providers/base.py`](src/data/providers/base.py)。
+
+```python
+class MarketDataProvider(ABC):
+    def fetch_current_prices(self, tickers: List[str]) -> Dict[str, float]: ...
+    def fetch_history(self, ticker: str, period: str, days: int) -> pd.DataFrame: ...
+    def fetch_news(self, ticker: str, limit: int) -> List[Dict]: ...
+    def fetch_info(self, ticker: str) -> Dict[str, Any]: ...
+```
+
+### 5.2 提供者比較
+
+| 提供者 | 檔案 | API Key | 費用 | 即時數據 | 歷史數據 | 新聞 | 基本面 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **YFinanceProvider** | [`yfinance_provider.py`](src/data/providers/yfinance_provider.py) | ❌ | 免費 | 延遲 | ✅ | ✅ | ✅ |
+| **FMPProvider** | [`fmp_provider.py`](src/data/providers/fmp_provider.py) | ✅ `FMP_API_KEY` | 付費 | ✅ | ✅ | ✅ | ✅ |
+| **PolygonProvider** | [`polygon_provider.py`](src/data/providers/polygon_provider.py) | ✅ `POLYGON_API_KEY` | 付費 | ✅ | ✅ | ✅ | ✅ |
+
+### 5.3 YFinanceProvider
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **角色** | Legacy/備援解決方案 |
+| **價格獲取** | 批次下載 + 個別 Fallback（`fast_info` → `info`） |
+| **歷史數據** | 直接使用 `yf.download()` |
+| **新聞** | 透過 `yf.Ticker().news` |
+
+### 5.4 FMPProvider
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **API 版本** | Stable Quote API（2025/2026 標準） |
+| **批次限制** | 每批 50 個 Ticker |
+| **API Key 來源** | 優先順序：建構子參數 → DB 設定 → 環境變數 |
+| **歷史端點** | `/api/v3/historical-price-full/{ticker}` |
+
+### 5.5 PolygonProvider
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **價格獲取** | Snapshot API → prevDay Fallback |
+| **歷史數據** | Aggregates API (`/v2/aggs/ticker/{ticker}/range/...`) |
+| **API Key 來源** | 優先順序：建構子參數 → DB 設定 → 環境變數 |
+| **Fallback 機制** | `_fetch_prev_close()` 作為最終備援 |
+
+### 5.6 API Key 解析優先順序
+
+所有付費 Provider 遵循統一的 API Key 解析策略：
+
+```
+1. 建構子明確傳入 (api_key 參數)
+2. 資料庫設定 (SettingsService → source_{provider}_api_key)
+3. 環境變數 (FMP_API_KEY / POLYGON_API_KEY)
+```
 
 ---
 
 <a id="en"></a>
 
-## 🇺🇸 Data Ingestion Architecture
+## 🇺🇸 Data Ingestion Architecture (English)
 
 ### 1. Strategy Pattern
+
 We utilize the **Strategy Pattern** to handle diverse data formats from various brokers.
 - **Factory**: `IngestorFactory` simplifies the creation of specialized parsers.
-- **Strategies**: Specific logic for Robinhood, IBKR, and eToro is encapsulated in `strategies.py`.
+- **Strategies**: Specific logic for Robinhood, IBKR, eToro, and Simple CSV is encapsulated in `strategies.py`.
 
-### 2. Component Logic
-- **Robinhood**: Map instrument strings to tickers.
-- **IBKR**: Complex settlement and activity reconciliation.
-- **Simple**: Standardized template for generic CSV imports.
+### 2. Supported Brokers
 
-### 3. Atomicity
+| Broker | Ingestor Class | Key Features |
+| :--- | :--- | :--- |
+| Generic CSV | `SimpleIngestor` | Flexible column mapping, cash flow sync |
+| Robinhood | `RobinhoodIngestor` | Symbol/side mapping |
+| Interactive Brokers | `IBKRIngestor` | Activity-based reconciliation, dividend support |
+| eToro | `EtoroIngestor` | Leverage tracking, action normalization, raw data preservation |
+
+### 3. Data Providers
+
+The system supports three market data providers through a unified `MarketDataProvider` interface:
+- **YFinanceProvider**: Free, acts as legacy/backup solution
+- **FMPProvider**: Premium provider with stable quote API and batch support
+- **PolygonProvider**: Premium provider with snapshot API and multi-level fallback
+
+All paid providers support a three-tier API key resolution: explicit parameter → database setting → environment variable.
+
+### 4. Atomicity
+
 Ingestion is performed in atomic batches. If any single record fails validation or insertion, the entire batch is rolled back to maintain database integrity.
 
-## 🔗 Bidirectional Links
-- **Data Models**: [Data & Domain Models](資料與領域模型-Data-Domain-Models)
-- **Repository**: [Service Layer Blueprints](服務層開發指南-Service-Layer-Blueprints)
+## 🔗 相關文件 (Bidirectional Links)
+- **資料模型**: [[資料與領域模型-Data-Domain-Models]]
+- **Repository 層**: [[Repository層指南-Repository-Layer-Guide]]
+- **服務層**: [[服務層開發指南-Service-Layer-Blueprints]]
+- **券商整合**: [[券商整合指南-Broker-Integration-Guide]]
+- **策略模式**: [[設計模式-策略-Strategy-Pattern]]
+- **工廠模式**: [[設計模式-工廠-Factory-Pattern]]
+- **金融數據矩陣**: [[金融數據矩陣與整合成本-Financial-Data-Matrix-Cost]]
