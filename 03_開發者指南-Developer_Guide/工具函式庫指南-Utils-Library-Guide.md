@@ -301,6 +301,7 @@ graph LR
 | **單例模式** | 同名 Logger 只建立一次，避免重複 Handler |
 | **OpenTelemetry** | 若設定 `OTEL_EXPORTER_OTLP_ENDPOINT`，自動加入 OTLP Log Handler |
 | **SigNoz 整合** | 透過 `BatchLogRecordProcessor` 批次匯出至 SigNoz |
+| **測試相容性** | 自動偵測 `pytest` 環境並啟用 `propagate`，支援 `caplog` 測試 |
 
 #### 環境變數
 
