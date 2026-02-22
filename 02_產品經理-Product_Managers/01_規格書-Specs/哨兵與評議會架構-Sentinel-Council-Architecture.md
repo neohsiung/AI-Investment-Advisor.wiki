@@ -6,6 +6,8 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-22 | v3.9.0 | **Batch Logic Iteration**: Added Optimized Monitoring Flow (Batch Fetching) diagram and refined scalability descriptions. | Neo |
+| 2026-02-21 | v4.3.0 | **Scalability & Load Visibility**: Implemented Ticker Aggregation (Batch Fetching) and unique ticker logging for system load visibility. | Neo |
 | 2026-02-16 | v3.8.1 | Smart Alert Deduplication (Event Logs) & Omni-Channel Fixes | Neo |
 | 2026-02-16 | v3.8.2 | Smart Buffering (15m Aggregation Window) | Neo |
 | 2026-02-15 | v3.8 | Event-Driven (Webhooks) + Adaptive Compute | Neo |
@@ -112,9 +114,43 @@ flowchart TD
     Loop --> Sell["AutomatedTradingService<br/>Evaluate SELL (Confidence 10)"]
     Loop --> Hedge["Suggest BUY SQQQ (Confidence 8)"]
     
-    Sell --> Notify[Omni-Channel Alert: Emergency Liquidation]
-    Hedge --> Notify
+    ATS["AutomatedTradingService"]
+    Sell --> ATS
+    Hedge --> ATS
+    ATS -->|"Emergency Liquidation / Hedge"| Broker["BrokerFactory"]
+    ATS --> Notify[Omni-Channel Alert: Emergency Liquidation]
 ```
+
+#### 2.1.4 擴展性與負載監控 (Scalability & Load Monitoring — v4.3.0)
+隨著監控持倉數量的增加，系統採用了 **Ticker 聚合 (Aggregation)** 與 **批量數據擷取 (Batch Fetching)** 策略，顯著提升了在高頻與大規模監控下的性能表現。
+
+##### 監控流程迭代設計 (Iterative Monitoring Flow)
+目前的設計將「用戶維度」與「數據維度」分離：
+1.  **聚合層 (Aggregation Layer)**: 哨兵掃描所有訂閱用戶，提取所有 active tickers 並轉化為唯一集合 (Set)。
+2.  **批量層 (Batch Layer)**: 透過 `MarketDataService` 單次呼叫提供者 API (支援聚合 Quote 與 OHLCV 批量介面)。
+3.  **分發層 (Fan-out Layer)**: 抓回數據後，再分發回各個用戶的監控邏輯進行 Threshold 比對。
+
+```mermaid
+sequenceDiagram
+    participant S as Scheduler
+    participant Sen as SentinelService
+    participant TR as TransactionRepo
+    participant MDS as MarketDataService
+    participant P as Providers
+
+    S->>Sen: process_tick()
+    Sen->>TR: get_user_tickers(all_users)
+    TR-->>Sen: set of unique tickers
+    Sen->>MDS: get_current_prices(ticker_list)
+    MDS->>P: Batch Fetch (e.g. FMP Quote)
+    P-->>MDS: price map
+    Sen->>MDS: get_ohlcv_batch(ticker_list)
+    MDS->>P: Concurrent Fetches 
+    P-->>MDS: OHLCV map
+    Sen->>Sen: Evaluate Anomalies for each User
+```
+
+*   **負載可見性 (Load Visibility)**: `SentinelService` 現在會記錄「監控代碼總數」與「批量擷取延遲」，這些指標已整合至 SigNoz 觀測面板，供 SRE 團隊監控 API 限制風險。
 
 #### 2.2 評議會核心 (The Council Core)
 位於 `src/services/council_service.py`。
