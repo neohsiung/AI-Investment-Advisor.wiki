@@ -236,22 +236,20 @@ class MarketDataProvider(ABC):
     def fetch_info(self, ticker: str) -> Dict[str, Any]: ...
 ```
 
-### 5.2 提供者比較
-
 | 提供者 | 檔案 | API Key | 費用 | 即時數據 | 歷史數據 | 新聞 | 基本面 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **YFinanceProvider** | [`yfinance_provider.py`](src/data/providers/yfinance_provider.py) | ❌ | 免費 | 延遲 | ✅ | ✅ | ✅ |
-| **FMPProvider** | [`fmp_provider.py`](src/data/providers/fmp_provider.py) | ✅ `FMP_API_KEY` | 付費 | ✅ | ✅ | ✅ | ✅ |
-| **PolygonProvider** | [`polygon_provider.py`](src/data/providers/polygon_provider.py) | ✅ `POLYGON_API_KEY` | 付費 | ✅ | ✅ | ✅ | ✅ |
+| **PolygonProvider** | [`polygon_provider.py`](src/data/providers/polygon_provider.py) | ✅ `POLYGON_API_KEY` | 付費 | ✅ **(1st Priority)** | ✅ | ✅ | ✅ |
+| **FMPProvider** | [`fmp_provider.py`](src/data/providers/fmp_provider.py) | ✅ `FMP_API_KEY` | 付費 | ✅ **(2nd Priority)** | ✅ | ✅ | ✅ |
+| **YFinanceProvider** | [`yfinance_provider.py`](src/data/providers/yfinance_provider.py) | ❌ | 免費 | 延遲 **(3rd Priority)** | ✅ | ✅ | ✅ |
 
-### 5.3 YFinanceProvider
+### 5.3 自動跳轉與備援機制 (Failover Strategy)
 
-| 項目 | 說明 |
-| :--- | :--- |
-| **角色** | Legacy/備援解決方案 |
-| **價格獲取** | 批次下載 + 個別 Fallback（`fast_info` → `info`） |
-| **歷史數據** | 直接使用 `yf.download()` |
-| **新聞** | 透過 `yf.Ticker().news` |
+系統採用 **MarketDataService** 作為統一入口，當主數據源失效或限額時，會依序自動降級：
+
+1.  **Tier 1: Polygon.io** (高精度、即時)
+2.  **Tier 2: FMP** (穩定備援)
+3.  **Tier 3: YFinance** (免費源，v4.2.3 加強了 Request Header 以應對 blocking)
+4.  **Tier 4: Internet Search Fallback** (終極備援：透過 Tavily/DuckDuckGo 直接抓取網路公開報價)
 
 ### 5.4 FMPProvider
 

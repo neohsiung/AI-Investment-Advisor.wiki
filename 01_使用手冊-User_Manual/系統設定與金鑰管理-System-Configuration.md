@@ -44,3 +44,24 @@ Go to the **Settings > AI Configuration** tab:
 
 > **注意 (Note)**: 若未設定 API Key，系統將進入 **模擬模式 (Simulation Mode)**，Agent 僅會回傳模擬分析結果。
 > If no API Key is set, the system enters **Simulation Mode**, where Agents return simulated analysis only.
+
+## 4. Google 身份驗證 (Google Authentication)
+
+系統支援 Google OAuth 登入，憑證檔案讀取邏輯如下：
+
+*   **預設路徑**: `secrets/client_secret.json` (建議存放處) 或根目錄 `client_secret.json`。
+*   **環境變數**: 可透過 `GOOGLE_CLIENT_SECRET_PATH` 自定義路徑。
+*   **注意**: 即使檔案不存在，系統也會嘗試讀取環境變數進行驗證，若兩者皆無則進入受限模式。
+
+## 5. 可觀測性設定 (Observability - SigNoz)
+
+要將日誌與追蹤數據發送至 **SigNoz**，必須在 `.env` 中設定以下變數：
+
+```bash
+# SigNoz OTLP Endpoint (gRPC 預設埠號 4317)
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
+# 服務名稱標記
+OTEL_SERVICE_NAME=investment-advisor
+```
+
+> **注意**: 若未設定 `OTEL_EXPORTER_OTLP_ENDPOINT`，系統將僅輸出 JSON 格式日誌至標準輸出 (stdout)，而不會發送至 SigNoz。
