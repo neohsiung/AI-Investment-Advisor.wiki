@@ -4,6 +4,7 @@
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
 | 2026-02-21 | v1.0 | 初版：涵蓋 MCP Server、Market Tools、FMP Tools、Etoro Tool | Antigravity |
+| 2026-02-22 | v1.1 | 新增 GitHub Tools，優化 MCP Server 穩定性 | Antigravity |
 
 ---
 
@@ -169,6 +170,25 @@ register_fmp_tools(server, provider)
 - **Action 驗證**：僅接受 `BUY` 或 `SELL`，其他值回傳錯誤。
 - **風控約束**：透過 `EtoroService.check_constraints()` 檢查最大交易次數與熔斷機制。
 - **操作日誌**：每筆交易請求都會記錄 Agent 的決策原因（`reason` 參數）。
+
+---
+
+### 5. GitHub Tools (`github_service.py`)
+
+提供 Agent 與 GitHub API 互動的能力，用於管理 Issue、PR 及搜尋儲存庫。
+
+#### 註冊的工具
+
+| 工具名稱 | 說明 | 參數 |
+| :--- | :--- | :--- |
+| `github_list_issues` | 列出儲存庫中的 Issues | `repo_full_name: str`, `state: str` |
+| `github_get_issue_detail` | 取得特定 Issue 的詳細內容與評論 | `repo_full_name: str`, `issue_number: int` |
+| `github_create_issue_comment` | 在 Issue 下方新增評論 | `repo_full_name: str`, `issue_number: int`, `body: str` |
+| `github_search_repos` | 搜尋 GitHub 儲存庫 | `query: str` |
+
+#### 配置要求
+
+需在環境變數或資料庫 Settings 中設定 `GITHUB_TOKEN` 或 `source_github_api_key`。
 
 ---
 
