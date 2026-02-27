@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-27 | v2.2 | 標準化 Fred, Finnhub, AlphaVantage 提供者介面 | Antigravity |
 | 2026-02-27 | v2.1 | 整合 Polygon WebSocket 串流與 OTel 自動追蹤裝飾器 | Antigravity |
 | 2026-02-21 | v2.0 | 新增 EtoroIngestor、Data Providers 層、策略模式完整圖表 | Antigravity |
 | 2026-02-18 | v1.0 | Initial Release: Documented `IngestorFactory` and `Strategy` patterns for broker-specific parsing. | Neo |
@@ -48,6 +49,7 @@ graph TB
         TINP[TiingoProvider]
         FINP[FinnhubProvider]
         FREDP[FredProvider]
+        AVP[AlphaVantageProvider]
     end
 
     subgraph 即時數據 Real-time
@@ -66,6 +68,7 @@ graph TB
         TIN_API[Tiingo API]
         FIN_API[Finnhub API]
         FRED_API[FRED API]
+        AV_API[AlphaVantage API]
     end
 
     CSV --> IF
@@ -89,6 +92,7 @@ graph TB
     TINP --> MDP
     FINP --> MDP
     FREDP --> MDP
+    AVP --> MDP
 
     PWS --> SS
     YFP --> YF_API
@@ -97,6 +101,7 @@ graph TB
     TINP --> TIN_API
     FINP --> FIN_API
     FREDP --> FRED_API
+    AVP --> AV_API
 ```
 
 ---
@@ -256,17 +261,24 @@ class MarketDataProvider(ABC):
 | 提供者 | 檔案 | API Key | 費用 | 即時數據 | 歷史數據 | 新聞 | 基本面 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **PolygonProvider** | [`polygon_provider.py`](src/data/providers/polygon_provider.py) | ✅ `POLYGON_API_KEY` | 付費 | ✅ **(1st Priority)** | ✅ | ✅ | ✅ |
-| **FMPProvider** | [`fmp_provider.py`](src/data/providers/fmp_provider.py) | ✅ `FMP_API_KEY` | 付費 | ✅ **(2nd Priority)** | ✅ | ✅ | ✅ |
-| **YFinanceProvider** | [`yfinance_provider.py`](src/data/providers/yfinance_provider.py) | ❌ | 免費 | 延遲 **(3rd Priority)** | ✅ | ✅ | ✅ |
+| **TiingoProvider** | [`tiingo_provider.py`](src/data/providers/tiingo_provider.py) | ✅ `TIINGO_API_KEY` | 付費 | ✅ **(2nd Priority)** | ✅ | ✅ | ✅ |
+| **FinnhubProvider** | [`finnhub_provider.py`](src/data/providers/finnhub_provider.py) | ✅ `FINNHUB_API_KEY` | 付費 | ✅ **(3rd Priority)** | ✅ | ✅ | ✅ |
+| **FMPProvider** | [`fmp_provider.py`](src/data/providers/fmp_provider.py) | ✅ `FMP_API_KEY` | 付費 | ✅ **(4th Priority)** | ✅ | ✅ | ✅ |
+| **AlphaVantageProvider** | [`alpha_vantage_provider.py`](src/data/providers/alpha_vantage_provider.py) | ✅ `ALPHA_VANTAGE_API_KEY` | 付費 | ✅ **(5th Priority)** | ✅ | ✅ | ✅ |
+| **YFinanceProvider** | [`yfinance_provider.py`](src/data/providers/yfinance_provider.py) | ❌ | 免費 | 延遲 **(6th Priority)** | ✅ | ✅ | ✅ |
+| **FredProvider** | [`fred_provider.py`](src/data/providers/fred_provider.py) | ✅ `FRED_API_KEY` | 免費 | ❌ | ✅ (Macro) | ❌ | ✅ (Macro) |
 
 ### 5.3 自動跳轉與備援機制 (Failover Strategy)
 
 系統採用 **MarketDataService** 作為統一入口，當主數據源失效或限額時，會依序自動降級：
 
 1.  **Tier 1: Polygon.io** (高精度、即時)
-2.  **Tier 2: FMP** (穩定備援)
-3.  **Tier 3: YFinance** (免費源，v4.2.3 加強了 Request Header 以應對 blocking)
-4.  **Tier 4: Internet Search Fallback** (終極備援：透過 Tavily/DuckDuckGo 直接抓取網路公開報價)
+2.  **Tier 2: Tiingo** (精確資料、低延遲)
+3.  **Tier 3: Finnhub** (即時、新聞強項)
+4.  **Tier 4: FMP** (穩定備援)
+5.  **Tier 5: AlphaVantage** (豐富指標)
+6.  **Tier 6: YFinance** (免費源，v4.2.3 加強了 Request Header 以應對 blocking)
+7.  **Tier 7: Internet Search Fallback** (終極備援：透過 Tavily/DuckDuckGo 直接抓取網路公開報價)
 
 ### 5.4 FMPProvider
 
