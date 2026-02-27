@@ -4,6 +4,7 @@
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
 | 2026-02-20 | v1.0 | Initial Release: Documented Auth State loss and Component Rendering fixes | AI Agent |
+| 2026-02-27 | v1.1 | Added Postmortem for OAuth Query Params Race Condition and `st.session_state` Login Loops | AI Agent |
 
 ---
 
@@ -41,6 +42,14 @@ In the Retry loop waiting for the CookieManager to initialize and load the Cooki
 
 In the broad `except Exception:` block meant to protect against `invalid_grant` errors, Streamlit's underlying exceptions (`RerunData`, `StopException`) were not excluded. This caused normal `st.rerun()` redirection behaviors to be misjudged as login failures, spitting out confusing red error messages on the interface.
 
+### 2.4. OAuth Token 驗證與 Query Params 清除的競態條件 (OAuth Token Validation & Query Params Race Condition)
+
+在 Google OAuth 回呼 (Callback) 流程中，當 URL 帶有 `?code=XYZ` 參數時，系統會去換取 Token。原本的邏輯會在換取 Token 後「立刻」將 `st.session_state['connected'] = True`，接著才渲染出「進入系統」按鈕。然而，當使用者點擊按鈕觸發重新渲染 (`st.rerun()`) 時，因為 `connected` 已是 `True`，中介軟體 (Middleware `auth_guard`) 會直接判定為已登入而「完全跳過」背後原本負責清除 `st.query_params.clear()` 的區塊。
+**結果**：因為網址列上的 `?code=XYZ` 沒有被清除掉，當後續發生任何全域的重啟 (Rerun) 時，系統又會再次拿已經失效的單次用 `code` 去打 Google API，引發 `invalid_grant` 錯誤，進而觸發錯誤處理機制，把使用者踢回未登入畫面，形成惱人的無限迴圈。
+
+In the Google OAuth Callback flow, when the URL contains the `?code=XYZ` parameter, the system exchanges it for a Token. The original logic would "immediately" set `st.session_state['connected'] = True` right after fetching the Token, and only then render the "Enter System" button. However, when the user clicked the button triggering a re-render (`st.rerun()`), because `connected` was already `True`, the Middleware (`auth_guard`) would directly determine it as authenticated and "completely skip" the block responsible for clearing `st.query_params.clear()`.
+**Result**: Because the `?code=XYZ` in the URL bar was never cleared, any subsequent global Rerun would cause the system to reuse the invalidated single-use `code` to hit the Google API again. This triggered an `invalid_grant` error, catching the error handler, kicking the user back to the login screen, and forming a frustrating infinite loop.
+
 ```mermaid
 sequenceDiagram
     participant B as Browser
@@ -75,7 +84,9 @@ sequenceDiagram
 *   **依賴 st.stop() 渲染前端 (Rely on st.stop() to Render Frontend)**: 移除 Retry 迴圈的 `st.rerun()`，改為 `return "LOADING"` 交由外層呼叫 `st.stop()`。利用 `st.stop()` 會在終止時將當前 UI flush 寫入前端的特性，讓 Component 成功掛載，並在前端回傳資料時自動觸發 Streamlit 原生的 Rerun。
     Removed `st.rerun()` from the Retry loop, instead returning `"LOADING"` to let the outer layer call `st.stop()`. Leveraging the fact that `st.stop()` flushes the current UI to the front-end upon termination, this allows the Component to successfully mount and automatically triggers Streamlit's native Rerun when the front-end returns data.
 *   **重構 Exception Handler (Refactored Exception Handler)**: 捕捉並忽略 Control Flow Exception。
-    Caught and ignored Control Flow Exceptions explicitly.
+Caught and ignored Control Flow Exceptions explicitly.
+*   **延遲 Session State 更新 (Delayed Session State Update)**: 針對 OAuth Callback，將 `st.session_state['connected'] = True` 的設值時機點「延遲」到使用者確實點擊「進入系統」按鈕之後。這確保了按鈕點擊所觸發的流程必定會走過 `st.query_params.clear()` 清理網址列，隨後才伴隨著正確的登入狀態進入 `st.rerun()`。
+    For OAuth Callbacks, "delayed" the assignment of `st.session_state['connected'] = True` until *after* the user definitively clicks the "Enter System" button. This ensures that the flow triggered by the button click absolutely traverses the `st.query_params.clear()` URL cleanup before executing the final `st.rerun()` with the correct authenticated state.
 
 ---
 
