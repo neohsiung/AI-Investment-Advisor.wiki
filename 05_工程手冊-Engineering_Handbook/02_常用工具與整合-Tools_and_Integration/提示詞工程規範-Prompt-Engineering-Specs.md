@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-27 | v5.0 | **Bilingual & Scoring Std**: Mandated English Thinking / Traditional Chinese Output and 1-10 Confidence Scale. | Antigravity |
 | 2026-02-20 | v4.5 | Document audit and history alignment | Neo |
 
 
@@ -38,11 +39,12 @@ graph LR
 - **Token 效率**: 核心提示詞長度控制在 2000 Tokens 以內，以維持高速響應。
 - **版本管理**: 所有經由 Engineer Agent 優化後的 Prompt 需儲存於 `prompts/optimized/`，並具備 Timestamp 追蹤。
 
-#### 3.1 深度研究輸出規範 (Deep Research Output Standards) - v3.3
-針對週報 (Weekly Report) 等高價值產出，提示詞需強制以下規範：
-1.  **結構化表格**: 必須使用 Markdown Table 呈現數據對比 (e.g., 同業比較、財務比率)。
-2.  **精準引用**: 所有客觀數據必須附帶 `[來源名稱] (URL)` 格式的連結。
-3.  **辯證邏輯**: 必須包含 Thesis (正論) 與 Anti-Thesis (反論) 的對照分析。
+#### 3.1 深度研究與決策輸出規範 (Output Standards) - v5.0
+針對 CIO 建議與 Agent 深入分析，提示詞需強制執行以下規範：
+1.  **雙語思維鏈 (Bilingual Chain of Thought)**: 提示詞必須顯式要求 Agent 「以英文思考 (Think in English)」以利用最強的推理能力，但最終回覆必須為「專業繁體中文」。
+2.  **1-10 信用評分 (Confidence Scoring)**: 所有買入/賣出建議必須包含 1-10 的信心分數，並使用 Markdown 表格呈現。
+3.  **精準引用**: 所有客觀數據必須附帶 `[來源名稱] (URL)` 格式的連結。
+4.  **辯證邏輯**: 必須包含 Thesis (正論) 與 Anti-Thesis (反論) 的對照分析。
 
 ---
 

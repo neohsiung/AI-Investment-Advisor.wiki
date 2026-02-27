@@ -6,6 +6,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-27 | v5.0.0 | **Dynamic Scoring**: Emergency liquidation and auto-hedging scores are now retrieved from settings. | Antigravity |
 | 2026-02-22 | v3.9.0 | **Batch Logic Iteration**: Added Optimized Monitoring Flow (Batch Fetching) diagram and refined scalability descriptions. | Neo |
 | 2026-02-21 | v4.3.0 | **Scalability & Load Visibility**: Implemented Ticker Aggregation (Batch Fetching) and unique ticker logging for system load visibility. | Neo |
 | 2026-02-16 | v3.8.1 | Smart Alert Deduplication (Event Logs) & Omni-Channel Fixes | Neo |
@@ -97,7 +98,7 @@
 *   **嚴重略過 (Critical Bypass)**: 若偵測到嚴重風險 (e.g., VIX > 40, "CRITICAL" keyword)，則 **無視緩衝，立即發送**。
 
 #### 2.1.3 終極防禦協議 (Auto-Hedging & Emergency Liquidation — v4.0)
-結合 Webhook 與 `AutomatedTradingService`，實現無人值守的主動防禦。當市場崩潰時，哨兵不需等待評議會緩慢辯論。
+結合 Webhook 與 `AutomatedTradingService`，實現無人值守的主動防禦。當市場崩潰時，哨兵不需等待評議會緩慢辯論。其觸發的執行評分 (Confidence Score) 現在已從硬編碼改為動態讀取使用者設定 (`emergency_liquidation_score` 與 `auto_hedge_score`)。
 
 ```mermaid
 flowchart TD
@@ -111,8 +112,8 @@ flowchart TD
     Trigger --> Fetch[Fetch Active Tickers]
     Fetch --> Loop[For each Ticker]
     
-    Loop --> Sell["AutomatedTradingService<br/>Evaluate SELL (Confidence 10)"]
-    Loop --> Hedge["Suggest BUY SQQQ (Confidence 8)"]
+    Loop --> Sell["AutomatedTradingService<br/>Evaluate SELL (Confidence = emergency_score)"]
+    Loop --> Hedge["Suggest BUY SQQQ (Confidence = hedge_score)"]
     
     ATS["AutomatedTradingService"]
     Sell --> ATS
