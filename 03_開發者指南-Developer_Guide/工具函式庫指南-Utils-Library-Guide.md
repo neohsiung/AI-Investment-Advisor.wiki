@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-26 | v1.1 | **Theme System v4.3**: 更新 `ui.py` 主題系統說明 — OS 自動偵測、22 design tokens、手動切換優先 | Antigravity |
 | 2026-02-21 | v1.0 | 初版：涵蓋 10 個工具模組的完整分類與 API 說明 | Antigravity |
 
 ---
@@ -134,17 +135,30 @@ stateDiagram-v2
 | `safe_page_link(page, label, icon, ...)` | 安全的頁面連結（相容 Streamlit < 1.31.0） |
 | `safe_button(label, key, icon, ...)` | 安全的按鈕（相容 Streamlit < 1.35.0） |
 | `safe_html(body)` | 安全的 HTML 渲染（相容 Streamlit < 1.34.0） |
-| `load_design_system_css()` | 載入主題驅動的 CSS 與 JS 注入 |
-| `render_theme_switcher(key_suffix, icon_only)` | 渲染明暗主題切換按鈕 |
+| `load_design_system_css()` | 載入主題驅動的 CSS 與 JS 注入（含 OS 自動偵測） |
+| `render_theme_switcher(key_suffix, icon_only)` | 渲染明暗主題切換按鈕（設定 `theme_manual=True` 防止 OS 覆蓋） |
 | `render_sidebar(user, default_db_path)` | 渲染共用側邊欄（個人資料、主題、登出） |
 | `get_plotly_template()` | 取得 Plotly 圖表的主題模板 |
 | `render_top_profile(user)` | （已棄用）改用 `render_sidebar` |
 
-#### 主題系統
+#### 主題系統 (v4.3 Unified Theme)
 
-- 支援 `light` / `dark` 雙主題
-- CSS 變數透過 `ThemeService` 動態生成
-- 使用 `data-theme` 屬性切換，搭配 `design_system.css` 基礎樣式
+```mermaid
+flowchart LR
+    A["OS prefers-color-scheme"] -->|JS| B["localStorage"]
+    B --> C["session_state"]
+    D["Manual Toggle"] -->|priority| C
+    C --> E["ThemeService"]
+    F["light.json / dark.json"] --> E
+    E --> G[":root CSS vars"]
+```
+
+- 22 個 Design Tokens：語意色彩（success/warning/danger/info + bg 變體）、陰影、漸層
+- **OS 自動偵測**：透過 `prefers-color-scheme` JS 偵測 macOS 深色模式
+- **手動優先**：使用者切換後設定 `theme_manual=True`，不再被 OS 覆蓋
+- **WCAG AA**：Dark Mode 色彩經過對比度驗證（如 `#34D399` 取代 `#10B981`）
+- CSS 變數透過 `ThemeService.generate_theme_css()` 動態注入 `:root`
+- `design_system.css` 全面使用 `var(--saas-*)` 引用，零 hardcoded 色碼
 
 ---
 
@@ -317,7 +331,7 @@ graph LR
 The **Utils Library** (`src/utils/`) provides shared infrastructure utilities organized into six categories:
 
 - **Authentication** (`auth_guard.py`, `google_auth.py`): Unified auth gate with Google OAuth 2.0, cookie persistence, and auto user creation.
-- **UI** (`ui.py`, `components.py`, `page_base.py`): Theme-aware Streamlit components, SaaS-style cards/metrics/badges, and Template Method page lifecycle.
+- **UI** (`ui.py`, `components.py`, `page_base.py`): Unified theme system (22 CSS tokens, OS auto-detection, WCAG AA dark mode), SaaS-style cards/metrics/badges, and Template Method page lifecycle.
 - **Formatting** (`format_utils.py`): Smart Markdown formatting for diverse Agent output types.
 - **Caching** (`cache.py`): Redis-based response cache with SHA-256 key generation and configurable TTL.
 - **Time** (`time_utils.py`): Timezone management with DB > ENV > default priority and user-to-system time conversion.
