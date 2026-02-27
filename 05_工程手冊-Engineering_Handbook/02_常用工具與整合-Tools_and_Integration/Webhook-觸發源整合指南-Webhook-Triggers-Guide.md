@@ -78,3 +78,24 @@
 ### 15. IFTTT (券商報告轉發)
 - **價值**: 將舊式券商 (無法提供 API) 發送的 PDF 研究報告 Email 自動轉發給 Advisor 進行 RAG 讀取。
 - **設定**: IFTTT -> If Email received from (Broker) -> Make a web request (Webhook)。
+
+---
+
+## 🔵 四、免費自動化方案 (Free Automation Solutions)
+
+### 16. n8n (首選開源方案 - Recommended)
+- **價值**: 完全免費且可自主託管。支援抓取新聞、RSS、Email 並進行邏輯過濾。
+- **URL**: `https://<你的域名>/webhook/n8n`
+- **範本**: [n8n_workflow_template.json](file:///Users/neohsiung/Work/go/investment-advisor/n8n_workflow_template.json)
+- **設定步驟**:
+  1. 在 n8n 中導入上述 JSON 範本。
+  2. 將 `HTTP Request` 節點的 URL 改為你的域名。
+  3. 在 Header 中加入 `X-Webhook-Secret` 進行安全驗證。
+
+### 17. Make.com (原 Integromat)
+- **價值**: 月額度高 (1,000 次)，適合複雜邏輯。
+- **URL**: `https://<你的域名>/webhook/make`
+
+### 18. Pipedream / IFTTT
+- **價值**: 適合簡單的新聞轉發。
+- **URL**: `/webhook/pipedream` 或 `/webhook/ifttt`
