@@ -3,6 +3,8 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-27 | v1.8 | 實作 `PolygonStreamClient` (WebSocket) 與 OTel 自動監控 | Antigravity |
+| 2026-02-27 | v1.7 | 實作 `TiingoProvider` 並優化 `PolygonProvider` 批次快照 | Antigravity |
 | 2026-02-21 | v1.6 | 新增「實作狀態」欄位，標註 Provider 實際實作情況 | Antigravity |
 | 2026-02-15 | v1.5 | 嚴謹執行「一來源一 Runbook」循環，補齊所有 15+ 項目 | Antigravity |
 | 2026-02-15 | v1.4 | 增加全來源 Runbook 與配置管理指南 | Antigravity |
@@ -21,16 +23,16 @@
 
 | 優先序 | 來源 | 類別 | 方法 | 優點 | 性價比 | 實作狀態 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **P0** | **Fred** | 總經 | REST | 權威指標 | 極高 | 🔜 有 `fred_service.py` 但無獨立 Provider |
-| **P0** | **Finnhub** | 情緒 | REST | 情感分析強 | 高 | ❌ 未實作 |
+| **P0** | **Fred** | 總經 | REST | 權威指標 | 極高 | ✅ `fred_provider.py` (v5.0) |
+| **P0** | **Finnhub** | 情緒 | REST | 情感分析強 | 高 | ✅ `finnhub_provider.py` (v5.0) |
 | **P0** | **FMP** | 財報 | REST | 財報數據準 | 高 | ✅ `fmp_provider.py` |
 | **P1** | **Futu** | 交易/行情 | Gateway | 即時、支援交易 | 高 | 🔜 有 `futu_service.py` 但無獨立 Provider |
-| **P1** | **Polygon** | 行情 | REST | 即時、期權數據 | 中 | ✅ `polygon_provider.py` |
+| **P1** | **Polygon** | 行情 | REST/WS | 即時、支援 v3 快照與 WebSocket 串流 | 中 | ✅ `polygon_provider.py` |
 | **P1** | **Twelve Data** | 綜合 | REST | 全球覆蓋 | 高 | ❌ 未實作 |
 | **P1** | **Yahoo** | 行情 | Library | 免費、搜尋強 | 極高 | ✅ `yfinance_provider.py` |
 | **P1** | **Alpaca** | 交易 | SDK | 零佣金 API | 中 | ❌ 未實作 |
-| **P2** | **Alpha Vantage**| 指標 | REST | 總經+情緒 | 中 | ❌ 未實作 |
-| **P2** | **Tiingo** | 新聞 | REST | 內容乾淨、標籤強 | 高 | ❌ 未實作 |
+| **P2** | **Alpha Vantage**| 指標 | REST | 總經+情緒 | 中 | ✅ `alpha_vantage_provider.py` (v5.0) |
+| **P2** | **Tiingo** | 新聞 | REST | 內容乾淨、標籤強 | 高 | ✅ `tiingo_provider.py` |
 | **P2** | **NewsAPI** | 新聞 | REST | 全球來源廣 | 低 | ❌ 未實作 |
 | **P2** | **CryptoPanic** | 加密情緒 | REST | 幣圈聚合 | 高 | ❌ 未實作 |
 | **P2** | **Alternative.me**| 市場恐懼 | REST | 指標化避險 | 高 | ❌ 未實作 |
@@ -41,9 +43,9 @@
 
 | 狀態 | 數量 | 來源 |
 | :--- | :--- | :--- |
-| ✅ 已實作 | 3 | FMP, Polygon, Yahoo Finance |
-| 🔜 規劃中 | 2 | FRED (有 Service), Futu (有 Service) |
-| ❌ 未實作 | 10 | Finnhub, Twelve Data, Alpaca, Alpha Vantage, Tiingo, NewsAPI, CryptoPanic, Alternative.me, Whale Alert, Glassnode |
+| ✅ 已實作 | 7 | FMP, Polygon, Yahoo Finance, Tiingo, FRED, Finnhub, Alpha Vantage |
+| 🔜 規劃中 | 1 | Futu (有 Service) |
+| ❌ 未實作 | 7 | Twelve Data, Alpaca, NewsAPI, CryptoPanic, Alternative.me, Whale Alert, Glassnode |
 
 > **已實作的 Provider** 均繼承自 `MarketDataProvider` 基底類別（`src/data/providers/base.py`），實作統一的 `fetch_current_prices()`, `fetch_historical()`, `fetch_info()` 等介面。
 
@@ -86,7 +88,7 @@
 - **註冊**: [Polygon 註冊](https://polygon.io/)。
 - **配置**: `POLYGON_API_KEY`
 - **驗證**: `curl "https://api.polygon.io/v2/last/trade/AAPL?apiKey=$POLYGON_API_KEY"`
-- **代碼用途**: 即時監控盤中異動。
+- **代碼用途**: 即時監控盤中異動。已實作 `PolygonStreamClient` 支援秒級 WebSocket 串流。
 
 #### [06] Twelve Data (Global Quotes)
 - **描述**: 全球股票、外匯。
@@ -121,7 +123,8 @@
 - **註冊**: [Tiingo Console](https://api.tiingo.com/)。
 - **配置**: `TIINGO_API_KEY`
 - **驗證**: `curl "https://api.tiingo.com/tiingo/news?tickers=aapl&token=$TIINGO_API_KEY"`
-- **代碼用途**: 新聞噪音過濾。
+- **代碼用途**: 新聞噪音過濾與 Sentiment 引擎燃料。
+- **優化實作**: v5.0 已實作 `TiingoProvider`。
 
 #### [11] NewsAPI.org (Global Pulse)
 - **描述**: 綜合新聞搜索。

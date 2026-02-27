@@ -15,9 +15,9 @@
   2. URL 填寫：`https://.../callback/tradingview?secret=xxx`
   3. 訊息設定 (JSON)：`{"ticker": "{{ticker}}", "price": "{{close}}", "event": "MACD_Cross"}`
 
-### 2. Polygon.io Webhooks
-- **價值**: 接收交易所即時停牌 (Market Halts)、大宗異常交易 (Options Sweeps) 事件。
-- **設定**: 前往 Polygon Dashboard -> Webhook -> 新增 Endpoint 並訂閱 `stocks.halts` 事件。
+### 2. Polygon.io WebSocket (秒級即時行情)
+- **價值**: 接收交易所即時逐筆成交 (Trades)、報價 (Quotes) 與 K 線 (Aggregates)。
+- **設定**: 無須在 Dashboard 設定 Webhook，直接在系統設定中填入 `POLYGON_API_KEY`，系統會自動透過 `PolygonStreamClient` 建立 WebSocket 連線。
 
 ### 3. Alpaca Events (Trade Updates)
 - **價值**: 接收實盤訂單成交狀態 (Fills, Rejects)，以觸發 Agent 進行資產重新平衡 (Rebalancing)。

@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-27 | v2.1 | 整合 Polygon WebSocket 串流與 OTel 自動追蹤裝飾器 | Antigravity |
 | 2026-02-21 | v2.0 | 新增 EtoroIngestor、Data Providers 層、策略模式完整圖表 | Antigravity |
 | 2026-02-18 | v1.0 | Initial Release: Documented `IngestorFactory` and `Strategy` patterns for broker-specific parsing. | Neo |
 
@@ -44,6 +45,13 @@ graph TB
         YFP[YFinanceProvider]
         FMPP[FMPProvider]
         POLYP[PolygonProvider]
+        TINP[TiingoProvider]
+        FINP[FinnhubProvider]
+        FREDP[FredProvider]
+    end
+
+    subgraph 即時數據 Real-time
+        PWS[PolygonStreamClient<br>WebSocket]
     end
 
     subgraph 持久化 Persistence
@@ -55,6 +63,9 @@ graph TB
         YF_API[yfinance]
         FMP_API[FMP API]
         POLY_API[Polygon.io API]
+        TIN_API[Tiingo API]
+        FIN_API[Finnhub API]
+        FRED_API[FRED API]
     end
 
     CSV --> IF
@@ -67,7 +78,6 @@ graph TB
     RI --> BI
     II --> BI
     EI --> BI
-
     SI --> DB
     RI --> DB
     II --> DB
@@ -76,10 +86,17 @@ graph TB
     YFP --> MDP
     FMPP --> MDP
     POLYP --> MDP
+    TINP --> MDP
+    FINP --> MDP
+    FREDP --> MDP
 
+    PWS --> SS
     YFP --> YF_API
     FMPP --> FMP_API
     POLYP --> POLY_API
+    TINP --> TIN_API
+    FINP --> FIN_API
+    FREDP --> FRED_API
 ```
 
 ---

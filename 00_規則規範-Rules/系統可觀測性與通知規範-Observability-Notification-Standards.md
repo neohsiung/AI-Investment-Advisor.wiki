@@ -1,6 +1,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-27 | v5.1 | **Observability Boost**: 實作 `@trace_external_call` 自動追蹤與資料庫集群統一 | Antigravity |
 | 2026-02-21 | v5.0 | **Initial Release**: Established standards for Monorepo telemetry and asynchronous notification buses. | Neo |
 
 # 系統可觀測性與通知規範 (Observability & Notification Standards)
@@ -17,6 +18,8 @@
 所有微服務必須透過 **OpenTelemetry (OTel)** 進行遙測打點：
 - **結構化日誌 (Structured Logging)**: 必須使用 `python-json-logger` 將日誌輸出為 JSON 格式，標記對應的 `trace_id` 與 `span_id`，確保日誌可供檢索系統（如 SigNoz/ClickHouse）解析。
 - **邊界傳透 (Context Propagation)**: 全域 Tracing 必須在 FastAPI、gRPC 以及資料庫 SQLAlchemy 層層傳透，以完整追蹤請求生命週期。
+- **外部呼叫自動追蹤 (External Call Tracing)**: 針對外部 API 呼叫，必須使用 `src/utils/tracing.py` 中的 `@trace_external_call` 裝飾器，自動捕獲 HTTP Method、URL、Status Code 等 Meta Data 輸出至 SigNoz。
+- **資料庫統一 (DB Unification)**: 所有服務必須統一指向單一 PostgreSQL 集群（透過 `docker-compose.yml` 配置），嚴禁混用 SQLite 或分散式叢集以確保服務地圖 (Service Map) 的準確性。
 
 ### 2. 自託管監控優先 (Self-Hosted Backend First)
 - **資料不出網**: 遙測數據 (Metrics, Traces, Logs) 統一透過 `OTEL_EXPORTER_OTLP_ENDPOINT` 輸出至本地端 Docker/K8s 集群內的 **SigNoz APM** 平台。
