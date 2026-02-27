@@ -51,9 +51,9 @@
 - **價值**: 幣圈特有的社交聲量 (Social Volume) 暴增警報。
 - **設定**: LunarCrush API -> Alerts -> Webhook Delivery。
 
-### 10. Zapier - Economic Calendar (總經指標)
-- **價值**: CPI、非農就業、FOMC 利率決策公佈瞬間觸發 Macro Agent。
-- **設定**: 訂閱 TradingEconomics 或 Investing.com 的事件日曆 RSS -> Zapier -> Webhook。
+### 10. Investing.com RSS (總經指標)
+- **價值**: CPI、非農就業、FOMC 利率決策公佈後的第一時間快報。
+- **設定**: 訂閱 Investing.com 的事件日曆 RSS (`https://www.investing.com/rss/news.rss`) -> Webhook POST 至 Advisor。注意需配置模擬瀏覽器的 User-Agent 以避免 403。
 
 ---
 
@@ -86,11 +86,13 @@
 ### 16. n8n (首選開源方案 - Recommended)
 - **價值**: 完全免費且可自主託管。支援抓取新聞、RSS、Email 並進行邏輯過濾。
 - **URL**: `https://<你的域名>/webhook/n8n`
-- **範本**: [n8n_workflow_template.json](file:///Users/neohsiung/Work/go/investment-advisor/n8n_workflow_template.json)
+- **範本特性**: 
+  - **SEC Edgar (10-K)**: 使用 Atom 協定，內建 `Investment Advisor admin@gmail.com` 標準 UA 以符合 SEC 爬蟲規範。
+  - **Econ Calendar**: 採用 Investing.com RSS，並配置 Chrome 122+ 模擬 Header。
 - **設定步驟**:
-  1. 在 n8n 中導入上述 JSON 範本。
+  1. 在 n8n 中導入 JSON 範本。
   2. 將 `HTTP Request` 節點的 URL 改為你的域名。
-  3. 在 Header 中加入 `X-Webhook-Secret` 進行安全驗證。
+  3. 配置 `X-Webhook-Secret` Header 進行安全驗證。
 
 ### 17. Make.com (原 Integromat)
 - **價值**: 月額度高 (1,000 次)，適合複雜邏輯。
