@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-28 | v1.2 | **QMD Retrieval Engine (Phase 2)**: Added BM25 text rank, temporal decay, and simulated MMR deduping to `VectorRepository`. | Agent |
 | 2026-02-28 | v1.1 | **Audit Update**: `prompt_history` 加入 `user_id` 欄位以支援多使用者審計 | Antigravity |
 | 2026-02-21 | v1.0 | 初版：完整記錄 17 個 Repository 的介面、實作與職責 | Antigravity |
 
@@ -385,7 +386,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 **核心方法**：
 - `add_memory(user_id, category, content, embedding, metadata)` — 新增記憶嵌入
-- `search_memory(user_id, embedding, top_k, threshold)` — 向量相似度搜尋（Cosine）
+- `search_memory(user_id, embedding, query_text, top_k, threshold)` — **QMD 混合搜尋**：結合向量相似度 (`<=>` Cosine) 與 全文檢索 (`ts_rank` BM25)，使用公式 `(0.7 * Vector + 0.3 * BM25) * Temporal Decay` 並加入重複性過濾 (Simulated MMR)。
 - `add_council_minute(user_id, session_id, topic, participants, consensus, transcript, embedding)` — 記錄議會會議
 - `search_similar_minutes_by_embedding(embedding, limit, threshold)` — 搜尋相似議會記錄
 
