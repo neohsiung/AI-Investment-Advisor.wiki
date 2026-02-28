@@ -1,6 +1,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-28 | v5.2 | **Mac Networking Fix**: 使用 `host.docker.internal` 橋接提升 OTel 可靠性 | Antigravity |
 | 2026-02-27 | v5.1 | **Observability Boost**: 實作 `@trace_external_call` 自動追蹤與資料庫集群統一 | Antigravity |
 | 2026-02-21 | v5.0 | **Initial Release**: Established standards for Monorepo telemetry and asynchronous notification buses. | Neo |
 
@@ -18,11 +19,13 @@
 所有微服務必須透過 **OpenTelemetry (OTel)** 進行遙測打點：
 - **結構化日誌 (Structured Logging)**: 必須使用 `python-json-logger` 將日誌輸出為 JSON 格式，標記對應的 `trace_id` 與 `span_id`，確保日誌可供檢索系統（如 SigNoz/ClickHouse）解析。
 - **邊界傳透 (Context Propagation)**: 全域 Tracing 必須在 FastAPI、gRPC 以及資料庫 SQLAlchemy 層層傳透，以完整追蹤請求生命週期。
+- **使用者感知追蹤 (User-Aware Tracing)**: trace 必須包含 `user_id` 標籤，確保多帳戶架構下的日誌可依使用者維度過濾。相關實作見 `CouncilAgentAdapter`。
 - **外部呼叫自動追蹤 (External Call Tracing)**: 針對外部 API 呼叫，必須使用 `src/utils/tracing.py` 中的 `@trace_external_call` 裝飾器，自動捕獲 HTTP Method、URL、Status Code 等 Meta Data 輸出至 SigNoz。
 - **資料庫統一 (DB Unification)**: 所有服務必須統一指向單一 PostgreSQL 集群（透過 `docker-compose.yml` 配置），嚴禁混用 SQLite 或分散式叢集以確保服務地圖 (Service Map) 的準確性。
 
 ### 2. 自託管監控優先 (Self-Hosted Backend First)
 - **資料不出網**: 遙測數據 (Metrics, Traces, Logs) 統一透過 `OTEL_EXPORTER_OTLP_ENDPOINT` 輸出至本地端 Docker/K8s 集群內的 **SigNoz APM** 平台。
+- **Mac 筆電環境**: 在 macOS Docker Desktop 環境下，應優先使用 `http://host.docker.internal:4317` 作為 Endpoint 橋接，並在 `extra_hosts` 中加入 `host-gateway` 以確保跨專案網路連通性。
 - 禁止隨意將機密遙測資料（可能包含 Prompt 或金融部位資訊）寫入未受控的第三方 SaaS 雲服務。
 
 ### 3. 統一通知匯流排 (Unified Notification Bus)
@@ -59,9 +62,11 @@ This standard delineates the telemetry and notification protocols within the AI 
 All microservices must emit telemetry via **OpenTelemetry (OTel)**:
 - **Structured Logging**: `python-json-logger` must be utilized to output logs in JSON format. Every log must carry its respective `trace_id` and `span_id` for accurate parsing by systems like SigNoz and ClickHouse.
 - **Context Propagation**: Global Tracing must propagate across HTTP (FastAPI), gRPC, and database (SQLAlchemy) boundaries to maintain the lifecycle of requests.
+- **User-Aware Tracing**: Spans must include a `user_id` attribute to allow filtering logs by user in multi-account deployments. Refer to `CouncilAgentAdapter` for implementation.
 
 ### 2. Self-Hosted Backend First
 - **Data Privacy**: Telemetry data (Metrics, Traces, Logs) must be uniformly exported to a locally hosted **SigNoz APM** cluster using the `OTEL_EXPORTER_OTLP_ENDPOINT`.
+- **macOS Dev Environment**: Use `http://host.docker.internal:4317` and `host-gateway` in `extra_hosts` for reliable container-to-host bridging.
 - Exporting sensitive telemetry data (which may contain Prompts or financial portfolios) to uncontrolled third-party SaaS platforms is strictly prohibited.
 
 ### 3. Unified Notification Bus

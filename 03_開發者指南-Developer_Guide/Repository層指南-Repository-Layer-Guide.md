@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-02-28 | v1.1 | **Audit Update**: `prompt_history` 加入 `user_id` 欄位以支援多使用者審計 | Antigravity |
 | 2026-02-21 | v1.0 | 初版：完整記錄 17 個 Repository 的介面、實作與職責 | Antigravity |
 
 ---
@@ -237,7 +238,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **職責** | 記錄代理人提示詞的變更歷史（審計追蹤） |
 
 **核心方法**：
-- `log_change(agent_name, reason, old_prompt, new_prompt, diff)` — 記錄提示詞變更
+- `log_change(agent_name, reason, old_prompt, new_prompt, diff, user_id)` — 記錄提示詞變更（含 `user_id` 審計）
 
 ---
 
