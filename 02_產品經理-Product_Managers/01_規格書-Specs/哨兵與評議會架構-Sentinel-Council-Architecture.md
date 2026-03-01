@@ -6,6 +6,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-03-01 | v5.1.0 | **Readwise Integration**: Integrating Readwise API to auto-fetch highlights and funnel into Sentinel's event loop. | Antigravity |
 | 2026-02-27 | v5.0.0 | **Dynamic Scoring**: Emergency liquidation and auto-hedging scores are now retrieved from settings. | Antigravity |
 | 2026-02-22 | v3.9.0 | **Batch Logic Iteration**: Added Optimized Monitoring Flow (Batch Fetching) diagram and refined scalability descriptions. | Neo |
 | 2026-02-21 | v4.3.0 | **Scalability & Load Visibility**: Implemented Ticker Aggregation (Batch Fetching) and unique ticker logging for system load visibility. | Neo |
@@ -53,6 +54,7 @@
 | 📉 持倉異動 | `_check_position_moves()` | TransactionService | 日內跌 > 5% 或漲 > 8% |
 | 📰 突發新聞 | `_check_breaking_news()` | Tavily (SearchService) | **加權分數 ≥ 0.6** (DB Keywords) |
 | 🏦 宏觀異動 | `_check_macro_shifts()` | FRED (FredService) | 利率上升趨勢 / 殖利率曲線倒掛 |
+| 💡 知識提煉 | `_poll_single_source("readwise")` | ReadwiseHighlights | `requires_action=True` |
 | ⚡ 外部事件 | `process_event()` | Webhooks (MktRecap/TV) | **即時觸發** |
 
 *   **2.1.0 事件驅動演進 (Event-Driven Evolution — v3.8)**:
@@ -203,14 +205,15 @@ graph LR
     S --> D2["Position Moves"]
     S --> D3["Breaking News"]
     S --> D4["Macro Shifts"]
+    S --> D5["Readwise Insights"]
     D3 -->|"load active"| DB[("risk_keywords DB")]
     D3 -->|"record_hit()"| DB
-    D1 & D2 & D3 & D4 -->|"triggers"| AGG{"Aggregate"}
+    D1 & D2 & D3 & D4 & D5 -->|"triggers"| AGG{"Aggregate"}
     AGG -->|"≥1 trigger"| COUNCIL["CouncilService"]
     COUNCIL -->|"decision"| LINE["LINE Push"]
 ```
 
-1.  **多維偵測**: `SentinelService.process_tick()` 並行執行 4 維度檢測。
+1.  **多維偵測**: `SentinelService.process_tick()` 並行執行 5 維度檢測。
 2.  **加權新聞評分**: 突發新聞維度載入 DB 中 active 關鍵字，計算加權分數。
 3.  **命中追蹤**: 觸發時自動記錄 `hit_count`，供後續復盤與清除。
 4.  **聚合觸發**: 任一維度觸發 → 聚合警報訊息 → 喚醒 Council (System 2)。
@@ -290,6 +293,7 @@ Inspired by Daniel Kahneman's *Thinking, Fast and Slow*, the system is divided i
 | Position Moves | `_check_position_moves()` | TransactionService | Drop > 5% or Spike > 8% |
 | Breaking News | `_check_breaking_news()` | Tavily (SearchService) | **Weighted score ≥ 0.6** (DB keywords) |
 | Macro Shifts | `_check_macro_shifts()` | FRED | Fed rate up / Yield curve inversion |
+| Readwise Insights | `_poll_single_source("readwise")` | ReadwiseHighlights | `requires_action=True` |
 
 #### 2.1 Weighted Risk Keyword System
 - **Storage**: `risk_keywords` table with `keyword`, `weight` (0-1), `category`, `hit_count`, `is_active`.
