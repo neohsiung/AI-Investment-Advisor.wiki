@@ -63,7 +63,7 @@ graph TD
 高頻、低延遲的報價與下單通道。
 | Data Source | UI ID | Trigger Type | Implementation Logic | Target Module |
 | :--- | :--- | :--- | :--- | :--- |
-| **Futu OpenAPI** | `futu` | Live / Polling | Sentinel 主動讀取價格突變 (`_check_position_moves`) | BrokerFactory / ATS |
+| **Futu (富途)** | `futu` | Legacy | [DEPRECATED] v5.0 移除 `futu-api` 依賴以進行 OTel 升級。 | N/A |
 | **Polygon.io** | `polygon` | Live | 高頻逐筆抓取，補充 VIX 計算 | `MarketDataService` |
 | **Alpaca** | `alpaca` | Live | API-First 自動下單通道 | BrokerFactory / ATS |
 

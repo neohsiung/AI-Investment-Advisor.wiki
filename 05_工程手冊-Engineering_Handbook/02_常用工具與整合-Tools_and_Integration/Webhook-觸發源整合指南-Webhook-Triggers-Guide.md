@@ -87,11 +87,14 @@
 - **價值**: 完全免費且可自主託管。支援抓取新聞、RSS、Email 並進行邏輯過濾。
 - **URL**: `https://<你的域名>/webhook/n8n`
 - **範本特性**: 
+  - **Scalable RSS Polling**: 使用 `/webhook/rss-sources` 分離「來源配置」與「抓取邏輯」。n8n 動態獲取 30+ 來源併發處理，極易擴充。
+  - **Robust XML Parsing**: 內建「Sanitize XML」節點自動修復非法 & 符號（如 S&P 500），確保解析不中斷。
+  - **Auto Normalization**: 「Iterate Items」節點自動扁平化 RSS (item) 與 Atom (entry) 結構，解決 n8n 表達式中的 `$` 語法衝突。
   - **SEC Edgar (10-K)**: 使用 Atom 協定，內建 `Investment Advisor admin@gmail.com` 標準 UA 以符合 SEC 爬蟲規範。
   - **Econ Calendar**: 採用 Investing.com RSS，並配置 Chrome 122+ 模擬 Header。
 - **設定步驟**:
-  1. 在 n8n 中導入 JSON 範本。
-  2. 將 `HTTP Request` 節點的 URL 改為你的域名。
+  1. 在 n8n 中導入最新的 `n8n_workflow_template.json`。
+  2. 確保 `Fetch RSS Sources` 節點指向 `http://investment_advisor_mcp:8000/webhook/rss-sources`。
   3. 配置 `X-Webhook-Secret` Header 進行安全驗證。
 
 ### 17. Make.com (原 Integromat)
