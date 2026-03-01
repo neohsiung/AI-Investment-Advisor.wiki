@@ -12,10 +12,10 @@
 graph TD
     A[Application Services] --> B{Storage Strategy}
     
-    B -->|User, Settings, Logs| C[ORM Admin Layer<br>SQLAlchemy ORM]
-    B -->|Market Data, Vectors, Analytics| D[Performance Layer<br>Raw SQL / Core]
+    B -->"|User, Settings, Logs| C[ORM Admin Layer<br>SQLAlchemy ORM]"
+    B -->"|Market Data, Vectors, Analytics| D[Performance Layer<br>Raw SQL / Core]"
     
-    C --> E[(SQLite / PostgreSQL)]
+    C -->"E[""(SQLite / PostgreSQL")]
     D --> E
     
     classDef orm fill:#e1f5fe,stroke:#01579b,stroke-width:2px;
@@ -42,7 +42,7 @@ graph TD
 
 ## 3. 實務範例與規範 (Implementation Guidelines)
 
-根據 [Rule #10 (Safe-SQL-Only)](../../.agent/rules/engineering-standards.md)，在撰寫 Raw SQL 時，**嚴禁使用 f-string 或字串拼接**。必須使用參數化綁定：
+根據 [Rule #10 (Safe-SQL-Only)](engineering-standards)，在撰寫 Raw SQL 時，**嚴禁使用 f-string 或字串拼接**。必須使用參數化綁定：
 
 ### ❌ 錯誤示範 (SQL Injection 風險)
 ```python

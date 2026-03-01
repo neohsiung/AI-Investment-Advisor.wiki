@@ -58,7 +58,7 @@ graph TB
 
 ### `IntentClassifier`
 
-**檔案位置**：[`src/infrastructure/nlp/intent_classifier.py`](src/infrastructure/nlp/intent_classifier.py)
+**檔案位置**：[`src/infrastructure/nlp/intent_classifier.py`](intent_classifier.py)
 
 **實作介面**：`IIntentClassifier`（定義於 `src/domain/interfaces.py`）
 
@@ -101,16 +101,16 @@ class IntentClassifier(IIntentClassifier):
 flowchart TD
     INPUT[使用者文字輸入] --> KW{關鍵字快速匹配}
     
-    KW -->|含「執行」且不含「不」| APPROVE_FAST[回傳 APPROVE]
-    KW -->|含「不執行」或「取消」| REJECT_FAST[回傳 REJECT]
-    KW -->|無匹配| LLM[呼叫 LLM 分類]
+    KW -->"|含「執行」且不含「不」| APPROVE_FAST[回傳 APPROVE]"
+    KW -->"|含「不執行」或「取消」| REJECT_FAST[回傳 REJECT]"
+    KW -->"|無匹配| LLM[呼叫 LLM 分類]"
     
     LLM --> PARSE{解析 LLM 回應}
-    PARSE -->|含 APPROVE| APPROVE_LLM[回傳 APPROVE]
-    PARSE -->|含 REJECT| REJECT_LLM[回傳 REJECT]
-    PARSE -->|其他| UNKNOWN[回傳 UNKNOWN]
+    PARSE -->"|含 APPROVE| APPROVE_LLM[回傳 APPROVE]"
+    PARSE -->"|含 REJECT| REJECT_LLM[回傳 REJECT]"
+    PARSE -->"|其他| UNKNOWN[回傳 UNKNOWN]"
     
-    LLM -->|Exception| UNKNOWN_ERR[回傳 UNKNOWN]
+    LLM -->"|Exception| UNKNOWN_ERR[回傳 UNKNOWN]"
 
     style APPROVE_FAST fill:#10b981,color:#fff
     style APPROVE_LLM fill:#10b981,color:#fff
@@ -155,22 +155,22 @@ LLM 回應經過 `.strip().upper()` 正規化後，檢查是否包含 `APPROVE` 
 
 ```mermaid
 sequenceDiagram
-    participant CH as 通訊頻道<br/>(LINE/Slack/Telegram)
+    participant CH as "通訊頻道<br/>(LINE/Slack/Telegram)"
     participant IS as InteractionService
     participant VS as VerificationService
     participant IC as IntentClassifier
     participant PR as Pending Request
 
-    CH->>IS: handle_text_response(user_id, text)
+    CH->>IS:"handle_text_response(user_id, text)"
     IS->>IS: 解析內部 user_id
-    IS->>VS: verify_any_reply(user_id, text)
-    VS-->>IS: false (非驗證訊息)
+    IS->>VS:"verify_any_reply(user_id, text)"
+    VS-->>IS: false (非驗證訊息)"
     IS->>IS: 查找待審核請求
-    IS->>IC: classify(text)
+    IS->>IC:"classify(text)"
     IC-->>IS: "APPROVE" / "REJECT" / "UNKNOWN"
     
     alt APPROVE 或 REJECT
-        IS->>PR: handle_response(request_id, intent)
+        IS->>PR:"handle_response(request_id, intent)"
     else UNKNOWN
         IS->>CH: 發送確認訊息
     end

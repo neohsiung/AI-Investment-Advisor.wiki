@@ -54,25 +54,25 @@ In the Google OAuth Callback flow, when the URL contains the `?code=XYZ` paramet
 sequenceDiagram
     participant B as Browser
     participant S as Streamlit Thread
-    participant C as CookieManager (iframe)
+    participant C as "CookieManager (iframe)"
 
-    Note over B, S: ❌ Buggy Flow (Rerun Abort)
+    Note over B, S:"❌ Buggy Flow (Rerun Abort)"
     B->>S: Access Page
     S->>S: Render Login UI & stx.CookieManager
-    S->>S: Fetch Cookie (Returns None/Init)
-    S-->>S: st.rerun() throws Exception
+    S->>S:"Fetch Cookie (Returns None/Init)"
+    S-->>S: st.rerun() throws Exception"
     Note over S: Page Thread Killed!<br/>UI NEVER sent to browser!
     S-xB: Data Drop
     
-    Note over B, C: ✅ Fixed Flow (Wait & Stop)
+    Note over B, C:"✅ Fixed Flow (Wait & Stop)"
     B->>S: Access Page
     S->>S: Render Login UI & stx.CookieManager
     S->>S: state = "LOADING"
-    S->>S: st.stop()
+    S->>S:"st.stop()"
     S->>B: Flush UI DOM to Browser
     B->>C: Mount iframe & Run React JS
     C->>B: Read Cookie
-    C->>S: Send Cookie (Triggers auto re-run)
+    C->>S:"Send Cookie (Triggers auto re-run)"
 ```
 
 ---

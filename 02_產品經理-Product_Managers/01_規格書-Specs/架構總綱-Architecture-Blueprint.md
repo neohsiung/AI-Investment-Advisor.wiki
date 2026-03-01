@@ -42,21 +42,21 @@
 #### 2.1 系統容器視角 (Container Diagram)
 ```mermaid
 graph TD
-    UI["Dashboard (Streamlit)"] -->|SQL| DB[(Postgres DB)]
-    UI -->|HTTP| MCP_Serv["MCP Microservice (FastAPI)"]
-    Sch["Scheduler (Daemon)"] -->|Trigger| Agents["Agent Swarm (7 Agents + Council)"]
-    Agents -->|Direct Call| Local["Local Skills (Registry)"]
+    UI[""Dashboard (Streamlit")"] -->"|SQL| DB[""(Postgres DB")]
+    UI -->"|HTTP| MCP_Serv["""MCP Microservice (FastAPI")"]
+    Sch[""Scheduler (Daemon")"] -->"|Trigger| Agents["""Agent Swarm (7 Agents + Council")"]
+    Agents -->"|Direct Call| Local["""Local Skills (Registry")"]
     Agents -->|HTTP| MCP_Serv
-    MCP_Serv -->|Financial Data| APIs[Polygon/FMP/FRED/Tavily]
+    MCP_Serv -->"|Financial Data| APIs[Polygon/FMP/FRED/Tavily]"
     Local -->|Search/Compute| APIs
 
     subgraph "Multi-Broker"
-        BF[BrokerFactory] --> ET[Etoro] & FU[Futu] & IK[IBKR]
+        BF[BrokerFactory] -->"ET[Etoro] & FU[Futu] & IK[IBKR]"
     end
 
     Agents -->|Orders| BF
     subgraph "Delivery"
-        NS[NotificationService] --> LNA[LINE Adapter] & MA[Email Adapter] & WA[Web Adapter]
+        NS[NotificationService] -->"LNA[LINE Adapter] & MA[Email Adapter] & WA[Web Adapter]"
     end
 
     Agents -->|Results| NS

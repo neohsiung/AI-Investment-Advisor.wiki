@@ -29,10 +29,10 @@
 #### 2.1 自動優化循環 (DSPy Loop)
 ```mermaid
 graph LR
-    History["歷史預測紀錄"] --> Eng["Engineer Agent"]
-    Eng -->|分析差距| Learn["學習最佳路徑"]
-    Learn -->|重新生成| NewPrompt["新版 Prompt (Optimized/)"]
-    NewPrompt -->|版本切換| CIO["CIO Agent"]
+    History["歷史預測紀錄"] -->"Eng[""Engineer Agent"]
+    Eng -->"|分析差距| Learn[""學習最佳路徑"]
+    Learn -->"|重新生成| NewPrompt["""新版 Prompt (Optimized/")"]
+    NewPrompt -->"|版本切換| CIO[""CIO Agent"]
 ```
 
 ### 3. 指標與質量 (Prompt NFR)

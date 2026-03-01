@@ -43,7 +43,7 @@ graph TB
 
     subgraph 持久化 Persistence
         SS[SettingsService]
-        DB[(PostgreSQL<br>settings 表)]
+        DB["(PostgreSQL<br>settings 表")]
     end
 
     NEWS --> TA
@@ -76,10 +76,10 @@ graph TB
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/agents/thematic.py`](src/agents/thematic.py) |
+| **檔案** | [`src/agents/thematic.py`](thematic.py) |
 | **繼承** | `BaseAgent` |
 | **名稱** | `Thematic Optimization` |
-| **提示詞** | [`prompts/thematic_agent.txt`](prompts/thematic_agent.txt) |
+| **提示詞** | [`prompts/thematic_agent.txt`](thematic_agent.txt) |
 | **快取 TTL** | 24 小時 |
 | **預設 Tier** | `smart` |
 
@@ -93,21 +93,21 @@ ThematicAgent 負責根據突發新聞和市場事件，動態更新產業主題
 sequenceDiagram
     participant Caller as 呼叫者
     participant TA as ThematicAgent
-    participant LLM as LLM (Smart Tier)
+    participant LLM as "LLM (Smart Tier)"
     participant SS as SettingsService
     participant DB as PostgreSQL
 
-    Caller->>TA: run(context)
+    Caller->>TA:"run(context)"
     Note over TA: context = {event_text, theme_key, current_state}
     
-    TA->>TA: render_system_prompt(prompt_data)
-    TA->>LLM: call_llm(messages, temperature=0.2, json_mode)
+    TA->>TA:"render_system_prompt(prompt_data)"
+    TA->>LLM:"call_llm(messages, temperature=0.2, json_mode)"
     LLM-->>TA: JSON Response
     
     alt theme_key == "supply_chain_knowledge_graph"
-        TA->>SS: save_setting(theme_key, updated_graph)
+        TA->>SS:"save_setting(theme_key, updated_graph)"
     else ticker list (ai_energy, physical_ai, etc.)
-        TA->>SS: save_setting(theme_key, updated_tickers)
+        TA->>SS:"save_setting(theme_key, updated_tickers)"
     end
     
     SS->>DB: Upsert setting
@@ -160,7 +160,7 @@ sequenceDiagram
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/services/supply_chain_service.py`](src/services/supply_chain_service.py) |
+| **檔案** | [`src/services/supply_chain_service.py`](supply_chain_service.py) |
 | **依賴** | `SettingsService` |
 | **持久化鍵** | `supply_chain_knowledge_graph` |
 
@@ -187,15 +187,15 @@ sequenceDiagram
 flowchart TD
     START[載入知識圖譜] --> CHECK{settings 中<br>有已儲存的圖譜?}
     
-    CHECK -->|是| LOAD[載入已儲存圖譜]
+    CHECK -->"|是| LOAD[載入已儲存圖譜]"
     CHECK -->|否| BOOTSTRAP{使用者有<br>活躍持倉?}
     
-    BOOTSTRAP -->|是| AGENT[呼叫 ThematicAgent<br>從持倉自動建構圖譜]
-    BOOTSTRAP -->|否| DEFAULT[使用預設 MAG7 圖譜]
+    BOOTSTRAP -->"|是| AGENT[呼叫 ThematicAgent<br>從持倉自動建構圖譜]"
+    BOOTSTRAP -->"|否| DEFAULT[使用預設 MAG7 圖譜]"
     
-    AGENT --> SAVE[儲存至 settings]
+    AGENT -->"SAVE[儲存至 settings]"
     DEFAULT --> SAVE
-    SAVE --> READY[圖譜就緒]
+    SAVE -->"READY[圖譜就緒]"
     LOAD --> READY
 ```
 
@@ -239,7 +239,7 @@ flowchart TD
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **提示詞** | [`prompts/narrative_drift_agent.txt`](prompts/narrative_drift_agent.txt) |
+| **提示詞** | [`prompts/narrative_drift_agent.txt`](narrative_drift_agent.txt) |
 | **角色** | System 2 Auditor（系統二審計員） |
 | **觸發時機** | 週報生成流程中 |
 
@@ -252,10 +252,10 @@ sequenceDiagram
     participant LLM as LLM
     participant Memory as MemoryService
 
-    WR->>Memory: 取得上週週報共識 (past_consensus)
+    WR->>Memory:"取得上週週報共識 (past_consensus)"
     Memory-->>WR: T-1 週報摘要
     
-    WR->>WR: 收集本週實際市場數據 (market_data)
+    WR->>WR:"收集本週實際市場數據 (market_data)"
     
     WR->>NDA: 分析偏離度
     NDA->>LLM: 比較 past_consensus vs market_data

@@ -73,7 +73,7 @@ graph TB
 
 ### 1. SkillLoader — Skill 載入器
 
-**檔案位置**：[`src/agents/skills/skill_loader.py`](src/agents/skills/skill_loader.py)
+**檔案位置**：[`src/agents/skills/skill_loader.py`](skill_loader.py)
 
 負責掃描 `src/agents/skills/` 目錄，解析所有 `SKILL.md` 檔案並建立 `Skill` 資料物件。
 
@@ -101,17 +101,17 @@ class Skill:
 
 ```mermaid
 flowchart TD
-    START[load_skills] --> WALK[os.walk 遞迴掃描]
+    START[load_skills] -->"WALK[os.walk 遞迴掃描]"
     WALK --> FIND{找到 SKILL.md?}
-    FIND -->|是| PARSE[_parse_skill_file]
-    FIND -->|否| NEXT[繼續掃描]
-    PARSE --> YAML[解析 YAML Frontmatter]
+    FIND -->"|是| PARSE[_parse_skill_file]"
+    FIND -->"|否| NEXT[繼續掃描]"
+    PARSE -->"YAML[解析 YAML Frontmatter]"
     YAML --> CHECK_NAME{有 name 欄位?}
-    CHECK_NAME -->|否| SKIP[跳過]
+    CHECK_NAME -->"|否| SKIP[跳過]"
     CHECK_NAME -->|是| CHECK_OS{OS 限制檢查}
     CHECK_OS -->|不符合| SKIP
-    CHECK_OS -->|符合| CREATE[建立 Skill 物件]
-    CREATE --> REGISTER[加入 self.skills]
+    CHECK_OS -->"|符合| CREATE[建立 Skill 物件]"
+    CREATE -->"REGISTER[加入 self.skills]"
     REGISTER --> NEXT
     NEXT --> WALK
 ```
@@ -120,7 +120,7 @@ flowchart TD
 
 ### 2. SkillRegistry — Skill 註冊中心
 
-**檔案位置**：[`src/agents/skills/registry.py`](src/agents/skills/registry.py)
+**檔案位置**：[`src/agents/skills/registry.py`](registry.py)
 
 負責將 Skill 定義與實際的 Python 函式綁定，並註冊到 Agent 的 `McpServer`。
 
@@ -157,14 +157,14 @@ sequenceDiagram
     participant SL as SkillLoader
     participant MCP as McpServer
 
-    Agent->>SL: load_skills()
-    SL-->>Agent: Dict[name, Skill]
-    Agent->>SR: bind_skills_to_agent(agent)
+    Agent->>SL:"load_skills()"
+    SL-->>Agent: Dict[name, Skill]"
+    Agent->>SR:"bind_skills_to_agent(agent)"
     
     loop 每個已載入的 Skill
-        SR->>SR: 查找 SKILL_IMPLEMENTATIONS[name]
+        SR->>SR:"查找 SKILL_IMPLEMENTATIONS[name]"
         alt 有實作
-            SR->>MCP: register_tool(McpTool)
+            SR->>MCP:"register_tool(McpTool)"
             Note over MCP: 工具已可用
         else 無實作
             Note over SR: 跳過（僅有定義無實作）

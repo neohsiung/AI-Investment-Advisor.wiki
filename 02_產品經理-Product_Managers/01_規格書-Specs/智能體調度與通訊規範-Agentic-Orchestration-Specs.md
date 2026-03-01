@@ -65,13 +65,13 @@ Agent 遵循 **Think-Act-Observe** 模式。
 
 ```mermaid
 graph TD
-    TP[TaskPlanningService] -->|DAG Decomposition| SO[SwarmOrchestrator]
-    SO --> CIO[CIO Agent]
-    CIO -->|Fractal Debate| Council[Council Agent]
-    SO -->|Parallel Dispatch| Experts[Fundamental, Macro, Sentiment...]
-    Experts -->|Think-Act-Observe| HR[Hybrid Tool Router]
-    HR -->|Local| Local[SkillRegistry]
-    HR -->|Remote| MCP[mcp_service]
+    TP[TaskPlanningService] -->"|DAG Decomposition| SO[SwarmOrchestrator]"
+    SO -->"CIO[CIO Agent]"
+    CIO -->"|Fractal Debate| Council[Council Agent]"
+    SO -->"|Parallel Dispatch| Experts[Fundamental, Macro, Sentiment...]"
+    Experts -->"|Think-Act-Observe| HR[Hybrid Tool Router]"
+    HR -->"|Local| Local[SkillRegistry]"
+    HR -->"|Remote| MCP[mcp_service]"
 ```
 
 ### 4. 預期效益與成果 (Expected Outcomes)

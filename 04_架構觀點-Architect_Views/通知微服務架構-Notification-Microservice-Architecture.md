@@ -25,7 +25,7 @@ graph TB
     end
 
     subgraph 通知微服務 Notification Microservice
-        API[FastAPI App<br>:8001]
+        API[FastAPI App<br>:"8001]"
         NS[NotificationService]
         NF[InterestBasedFilter]
         CF[ChannelFactory]
@@ -81,10 +81,10 @@ graph TB
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **入口檔案** | [`services/notification/src/app/main.py`](services/notification/src/app/main.py) |
+| **入口檔案** | [`services/notification/src/app/main.py`](main.py) |
 | **框架** | FastAPI |
 | **預設埠** | `8001` |
-| **容器化** | [`services/notification/Dockerfile`](services/notification/Dockerfile) |
+| **容器化** | [`services/notification/Dockerfile`](Dockerfile) |
 | **基礎映像** | `python:3.11-slim-bookworm` |
 
 ### 2. 生命週期管理 (Lifespan)
@@ -142,7 +142,7 @@ async def lifespan(app: FastAPI):
 
 ### NotificationService — 通知協調器
 
-位於 [`src/services/notification_service.py`](src/services/notification_service.py)。
+位於 [`src/services/notification_service.py`](notification_service.py)。
 
 **職責**：
 - 協調多管道適配器的並行通知發送
@@ -159,19 +159,19 @@ sequenceDiagram
     participant UR as UserRepository
     participant Adapter as Channel Adapter
 
-    API->>NS: notify_all(title, content, user_id, channels, category)
+    API->>NS:"notify_all(title, content, user_id, channels, category)"
     
     loop 每個已註冊的 Adapter
-        NS->>NS: 1. Channel Filter (channels 參數匹配)
-        NS->>Filter: 2. should_notify(adapter, category)
+        NS->>NS:"1. Channel Filter (channels 參數匹配)"
+        NS->>Filter:"2. should_notify(adapter, category)"
         Filter-->>NS: true/false
-        NS->>UR: 3. _resolve_channel_id(user_id, adapter_type)
+        NS->>UR:"3. _resolve_channel_id(user_id, adapter_type)"
         UR-->>NS: channel-specific identifier
     end
     
-    NS->>Adapter: asyncio.gather(*tasks) 並行發送
+    NS->>Adapter:"asyncio.gather(*tasks) 並行發送"
     Adapter-->>NS: results
-    NS-->>API: {adapter_name: (success, message)}
+    NS-->>API: {adapter_name: (success, message)}"
 ```
 
 **身分解析邏輯** (`_resolve_channel_id`):
@@ -194,7 +194,7 @@ def create_with_settings(settings_service, user_id=None):
 
 ### InterestBasedFilter — 興趣過濾器
 
-位於 [`src/services/notification_filters.py`](src/services/notification_filters.py)。
+位於 [`src/services/notification_filters.py`](notification_filters.py)。
 
 **過濾邏輯**：
 
@@ -216,7 +216,7 @@ def create_with_settings(settings_service, user_id=None):
 
 ### EmailNotifier — 傳統 Email 發送器
 
-位於 [`src/notifier.py`](src/notifier.py)。
+位於 [`src/notifier.py`](notifier.py)。
 
 **職責**：
 - 直接透過 SMTP 發送 HTML 格式的投資報告
@@ -255,13 +255,13 @@ def create_with_settings(settings_service, user_id=None):
 ```mermaid
 graph LR
     subgraph K8s Cluster
-        Main[主應用 Pod<br>:8501]
-        Notif[通知微服務 Pod<br>:8001]
+        Main[主應用 Pod<br>:"8501]"
+        Notif[通知微服務 Pod<br>:"8001]"
         Sched[排程器 Pod]
     end
 
-    PG[(PostgreSQL)]
-    Redis[(Redis)]
+    PG["(PostgreSQL")]
+    Redis["(Redis")]
 
     Main -->|HTTP| Notif
     Sched -->|HTTP| Notif

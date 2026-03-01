@@ -36,18 +36,18 @@
 
 ```mermaid
 sequenceDiagram
-    participant Core as Core Microservices (mcp, scheduler)
+    participant Core as "Core Microservices (mcp, scheduler)"
     participant Notif as Notification Service
     participant OTel as OpenTelemetry Collector
-    participant Ext as External APIs (LINE, SMTP)
+    participant Ext as "External APIs (LINE, SMTP)"
 
-    Core->>Notif: HTTP POST /api/v1/notify (Async)
+    Core->>Notif:"HTTP POST /api/v1/notify (Async)"
     Notif-->>Core: 202 Accepted
     Core->>OTel: Export Traces & Metrics
     
     Notif->>Ext: Dispatch Notification
     Ext-->>Notif: 200 OK
-    Notif->>OTel: Export Span (Success/Fail)
+    Notif->>OTel:"Export Span (Success/Fail)"
 ```
 
 ---

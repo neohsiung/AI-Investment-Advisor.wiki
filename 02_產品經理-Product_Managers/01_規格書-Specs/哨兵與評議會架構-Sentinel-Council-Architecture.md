@@ -104,24 +104,24 @@
 
 ```mermaid
 flowchart TD
-    Start[Event: High VIX or Panic News] --> Cond1{is_extreme == True?}
+    Start[Event:"High VIX or Panic News] --> Cond1{is_extreme == True?}"
     Cond1 -- Yes --> Cond2{Decision contains<br/>'liquidate', 'hedge', 'panic'?}
-    Cond1 -- No --> Normal[Wake Council for Debate]
+    Cond1 --"No --> Normal[Wake Council for Debate]"
     
-    Cond2 -- Yes --> Trigger[Fire _trigger_emergency_protocol]
+    Cond2 --"Yes --> Trigger[Fire _trigger_emergency_protocol]"
     Cond2 -- No --> Normal
     
-    Trigger --> Fetch[Fetch Active Tickers]
-    Fetch --> Loop[For each Ticker]
+    Trigger -->"Fetch[Fetch Active Tickers]"
+    Fetch -->"Loop[For each Ticker]"
     
-    Loop --> Sell["AutomatedTradingService<br/>Evaluate SELL (Confidence = emergency_score)"]
-    Loop --> Hedge["Suggest BUY SQQQ (Confidence = hedge_score)"]
+    Loop -->"Sell["""AutomatedTradingService<br/>Evaluate SELL (Confidence = emergency_score")"]
+    Loop -->"Hedge["""Suggest BUY SQQQ (Confidence = hedge_score")"]
     
     ATS["AutomatedTradingService"]
     Sell --> ATS
     Hedge --> ATS
     ATS -->|"Emergency Liquidation / Hedge"| Broker["BrokerFactory"]
-    ATS --> Notify[Omni-Channel Alert: Emergency Liquidation]
+    ATS -->"Notify[Omni-Channel Alert: Emergency Liquidation]"
 ```
 
 #### 2.1.4 擴展性與負載監控 (Scalability & Load Monitoring — v4.3.0)
@@ -141,13 +141,13 @@ sequenceDiagram
     participant MDS as MarketDataService
     participant P as Providers
 
-    S->>Sen: process_tick()
-    Sen->>TR: get_user_tickers(all_users)
+    S->>Sen:"process_tick()"
+    Sen->>TR:"get_user_tickers(all_users)"
     TR-->>Sen: set of unique tickers
-    Sen->>MDS: get_current_prices(ticker_list)
-    MDS->>P: Batch Fetch (e.g. FMP Quote)
+    Sen->>MDS:"get_current_prices(ticker_list)"
+    MDS->>P:"Batch Fetch (e.g. FMP Quote)"
     P-->>MDS: price map
-    Sen->>MDS: get_ohlcv_batch(ticker_list)
+    Sen->>MDS:"get_ohlcv_batch(ticker_list)"
     MDS->>P: Concurrent Fetches 
     P-->>MDS: OHLCV map
     Sen->>Sen: Evaluate Anomalies for each User
@@ -201,12 +201,12 @@ sequenceDiagram
 
 ```mermaid
 graph LR
-    S["SentinelService.process_tick()"] --> D1["VIX Check"]
-    S --> D2["Position Moves"]
-    S --> D3["Breaking News"]
-    S --> D4["Macro Shifts"]
-    S --> D5["Readwise Insights"]
-    D3 -->|"load active"| DB[("risk_keywords DB")]
+    S[""SentinelService.process_tick(")"] -->"D1[""VIX Check"]
+    S -->"D2[""Position Moves"]
+    S -->"D3[""Breaking News"]
+    S -->"D4[""Macro Shifts"]
+    S -->"D5[""Readwise Insights"]
+    D3 -->|"load active"| DB["("risk_keywords DB"")]
     D3 -->|"record_hit()"| DB
     D1 & D2 & D3 & D4 & D5 -->|"triggers"| AGG{"Aggregate"}
     AGG -->|"≥1 trigger"| COUNCIL["CouncilService"]

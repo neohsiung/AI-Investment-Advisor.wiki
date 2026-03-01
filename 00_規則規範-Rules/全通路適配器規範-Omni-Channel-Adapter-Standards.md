@@ -21,11 +21,11 @@
 
 ```mermaid
 graph LR
-    Core[Core Services] --> NS[NotificationService]
-    NS --> Adapter1[LineBotAdapter]
-    NS --> Adapter2[EmailAdapter]
-    NS --> Adapter3[WebAdapter]
-    NS --> AdapterN[Future Adapters...]
+    Core[Core Services] -->"NS[NotificationService]"
+    NS -->"Adapter1[LineBotAdapter]"
+    NS -->"Adapter2[EmailAdapter]"
+    NS -->"Adapter3[WebAdapter]"
+    NS -->"AdapterN[Future Adapters...]"
 ```
 
 ### 2.1 介面定義 (`IChannelAdapter`)

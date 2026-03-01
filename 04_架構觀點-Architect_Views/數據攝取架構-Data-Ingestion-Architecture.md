@@ -58,7 +58,7 @@ graph TB
 
     subgraph 持久化 Persistence
         TR[TransactionRepository]
-        DB[(PostgreSQL)]
+        DB["(PostgreSQL")]
     end
 
     subgraph 外部 API
@@ -110,7 +110,7 @@ graph TB
 
 ### 1.1 攝取器工廠 (IngestorFactory)
 
-位於 [`src/data/ingestors/factory.py`](src/data/ingestors/factory.py)。
+位於 [`src/data/ingestors/factory.py`](factory.py)。
 
 | 項目 | 說明 |
 | :--- | :--- |
@@ -130,7 +130,7 @@ class IngestorFactory:
 
 ### 1.2 基礎攝取器 (BaseIngestor)
 
-位於 [`src/data/ingestors/base.py`](src/data/ingestors/base.py)。
+位於 [`src/data/ingestors/base.py`](base.py)。
 
 ```python
 class BaseIngestor(ABC):
@@ -146,7 +146,7 @@ class BaseIngestor(ABC):
 
 ## 2. 策略實作 (Ingestion Strategies)
 
-位於 [`src/data/ingestors/strategies.py`](src/data/ingestors/strategies.py)。
+位於 [`src/data/ingestors/strategies.py`](strategies.py)。
 
 ### 2.1 SimpleIngestor — 標準化模板匯入
 
@@ -214,14 +214,14 @@ class BaseIngestor(ABC):
 
 ```mermaid
 flowchart LR
-    A[CSV 上傳] --> B[DataFrame 解析]
-    B --> C[欄位正規化]
-    C --> D[資料驗證]
+    A[CSV 上傳] -->"B[DataFrame 解析]"
+    B -->"C[欄位正規化]"
+    C -->"D[資料驗證]"
     D --> E{驗證通過?}
-    E -->|是| F[原子批次寫入]
-    E -->|否| G[拋出 ValueError]
-    F --> H[Commit]
-    G --> I[Rollback]
+    E -->"|是| F[原子批次寫入]"
+    E -->"|否| G[拋出 ValueError]"
+    F -->"H[Commit]"
+    G -->"I[Rollback]"
 ```
 
 1. **Validation**: 檢查資料完整性（必填欄位、數值格式）
@@ -232,7 +232,7 @@ flowchart LR
 
 ## 4. Legacy TradeIngestor
 
-位於 [`src/data/ingestor.py`](src/data/ingestor.py)。
+位於 [`src/data/ingestor.py`](ingestor.py)。
 
 | 項目 | 說明 |
 | :--- | :--- |
@@ -248,7 +248,7 @@ flowchart LR
 
 ### 5.1 基礎介面 (MarketDataProvider)
 
-位於 [`src/data/providers/base.py`](src/data/providers/base.py)。
+位於 [`src/data/providers/base.py`](base.py)。
 
 ```python
 class MarketDataProvider(ABC):
@@ -260,13 +260,13 @@ class MarketDataProvider(ABC):
 
 | 提供者 | 檔案 | API Key | 費用 | 即時數據 | 歷史數據 | 新聞 | 基本面 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **PolygonProvider** | [`polygon_provider.py`](src/data/providers/polygon_provider.py) | ✅ `POLYGON_API_KEY` | 付費 | ✅ **(1st Priority)** | ✅ | ✅ | ✅ |
-| **TiingoProvider** | [`tiingo_provider.py`](src/data/providers/tiingo_provider.py) | ✅ `TIINGO_API_KEY` | 付費 | ✅ **(2nd Priority)** | ✅ | ✅ | ✅ |
-| **FinnhubProvider** | [`finnhub_provider.py`](src/data/providers/finnhub_provider.py) | ✅ `FINNHUB_API_KEY` | 付費 | ✅ **(3rd Priority)** | ✅ | ✅ | ✅ |
-| **FMPProvider** | [`fmp_provider.py`](src/data/providers/fmp_provider.py) | ✅ `FMP_API_KEY` | 付費 | ✅ **(4th Priority)** | ✅ | ✅ | ✅ |
-| **AlphaVantageProvider** | [`alpha_vantage_provider.py`](src/data/providers/alpha_vantage_provider.py) | ✅ `ALPHA_VANTAGE_API_KEY` | 付費 | ✅ **(5th Priority)** | ✅ | ✅ | ✅ |
-| **YFinanceProvider** | [`yfinance_provider.py`](src/data/providers/yfinance_provider.py) | ❌ | 免費 | 延遲 **(6th Priority)** | ✅ | ✅ | ✅ |
-| **FredProvider** | [`fred_provider.py`](src/data/providers/fred_provider.py) | ✅ `FRED_API_KEY` | 免費 | ❌ | ✅ (Macro) | ❌ | ✅ (Macro) |
+| **PolygonProvider** | [`polygon_provider.py`](polygon_provider.py) | ✅ `POLYGON_API_KEY` | 付費 | ✅ **(1st Priority)** | ✅ | ✅ | ✅ |
+| **TiingoProvider** | [`tiingo_provider.py`](tiingo_provider.py) | ✅ `TIINGO_API_KEY` | 付費 | ✅ **(2nd Priority)** | ✅ | ✅ | ✅ |
+| **FinnhubProvider** | [`finnhub_provider.py`](finnhub_provider.py) | ✅ `FINNHUB_API_KEY` | 付費 | ✅ **(3rd Priority)** | ✅ | ✅ | ✅ |
+| **FMPProvider** | [`fmp_provider.py`](fmp_provider.py) | ✅ `FMP_API_KEY` | 付費 | ✅ **(4th Priority)** | ✅ | ✅ | ✅ |
+| **AlphaVantageProvider** | [`alpha_vantage_provider.py`](alpha_vantage_provider.py) | ✅ `ALPHA_VANTAGE_API_KEY` | 付費 | ✅ **(5th Priority)** | ✅ | ✅ | ✅ |
+| **YFinanceProvider** | [`yfinance_provider.py`](yfinance_provider.py) | ❌ | 免費 | 延遲 **(6th Priority)** | ✅ | ✅ | ✅ |
+| **FredProvider** | [`fred_provider.py`](fred_provider.py) | ✅ `FRED_API_KEY` | 免費 | ❌ | ✅ (Macro) | ❌ | ✅ (Macro) |
 
 ### 5.3 自動跳轉與備援機制 (Failover Strategy)
 
