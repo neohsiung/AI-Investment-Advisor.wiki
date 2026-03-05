@@ -94,9 +94,8 @@ graph TB
 ```python
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # 1. 載入 SettingsService（從中央資料庫讀取設定）
-    # 2. 透過 NotificationService.create_with_settings() 建立完整服務
-    # 3. 初始化所有管道適配器
+    # 1. 初始化 OpenTelemetry 與 Logging 追蹤
+    # (已移除全域 NotificationService 實例，改為每個 request 在背景任務中獨立解析與發送)
     yield
 ```
 
