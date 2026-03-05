@@ -3,6 +3,8 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-03-05 | v1.4 | **Rule #10 & #1 & #12**: 全面參數化 SQL Interval。修正 `IMemoryRepository` 路徑至 `domain/interfaces.py`。 | Antigravity |
+| 2026-03-05 | v1.3 | **Keyword Discovery**: `RiskKeywordRepository` 新增 `add_if_not_exists`、`get_count`、`prune_lowest` 方法。`source` 欄位追蹤關鍵字來源。 | Antigravity |
 | 2026-02-28 | v1.2 | **QMD Retrieval Engine (Phase 2)**: Added BM25 text rank, temporal decay, and simulated MMR deduping to `VectorRepository`. | Agent |
 | 2026-02-28 | v1.1 | **Audit Update**: `prompt_history` 加入 `user_id` 欄位以支援多使用者審計 | Antigravity |
 | 2026-02-21 | v1.0 | 初版：完整記錄 17 個 Repository 的介面、實作與職責 | Antigravity |
@@ -144,7 +146,7 @@ graph TB
 | **檔案** | [`src/repositories/data_repository.py`](data_repository.py) |
 | **介面** | `IDataRepository` |
 | **實作** | `AlchemyDataRepository` |
-| **職責** | 提供 Dashboard 資料表預覽功能，含白名單驗證 |
+| **職責** | 提供 Dashboard 資料表預覽功能，含白名單驗證。依據 **Rule #10** 使用參數化 SQL 處理時間區間。 |
 
 **核心方法**：
 - `get_table_preview(table_name, user_id, limit)` — 取得資料表預覽（白名單：`transactions`, `daily_snapshots`, `cash_flows`, `positions`, `reports`, `settings`, `prompt_history`）
@@ -195,7 +197,7 @@ graph TB
 | 項目 | 說明 |
 | :--- | :--- |
 | **檔案** | [`src/repositories/memory_repository.py`](memory_repository.py) |
-| **介面** | `IMemoryRepository`（定義於 `memory_service.py`） |
+| **介面** | `IMemoryRepository`（定義於 `src/domain/interfaces.py`，遵循 **Rule #1**） |
 | **實作** | `AlchemyMemoryRepository` |
 | **資料表** | `reports` |
 | **職責** | 儲存與檢索報告記憶項目（SQL 版本） |
@@ -269,9 +271,12 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **職責** | 風險關鍵字的 CRUD 操作與命中追蹤 |
 
 **核心方法**：
-- `seed_defaults()` — 插入預設關鍵字（含中英文，涵蓋 legal/financial/operational/geopolitical/market 類別）
+- `seed_defaults()` — 插入預設關鍵字（含中英文，涵蓋 8 大類別，UPSERT 模式）
 - `get_all(active_only)` / `get_by_category(category)` — 查詢關鍵字
 - `add(keyword, weight, category)` — 新增關鍵字
+- `add_if_not_exists(keyword, weight, category, source)` — UPSERT 單一關鍵字，含來源追蹤
+- `get_count(active_only)` — 取得有效關鍵字總數
+- `prune_lowest(target_count, protected_source)` — 刪除最低權重關鍵字至目標數
 - `update_weight(kw_id, new_weight)` / `toggle_active(kw_id, is_active)` — 更新
 - `record_hit(kw_id)` — 記錄命中
 - `get_stale_keywords(days_threshold)` / `get_top_keywords(limit)` — 分析
@@ -440,7 +445,7 @@ The Repository Layer implements the **Repository Pattern** as defined in ADR-002
 | `RedisMemoryRepository` | `MemoryService` (K8s mode) |
 | `PromptRepository` | `RefinementService` |
 | `ReportRepository` | `ReportingService` |
-| `RiskKeywordRepository` | `SentinelService` |
+| `RiskKeywordRepository` | `RiskKeywordService`, `SentinelService` |
 | `SentinelRepository` | `SentinelService` |
 | `SettingsRepository` | `SettingsService` |
 | `SnapshotRepository` | `PerformanceService` |

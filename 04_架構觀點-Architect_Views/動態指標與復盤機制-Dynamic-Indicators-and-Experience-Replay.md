@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-03-05 | v1.3 | **Rule #8 Compliance**: Added `EvaluationService` dynamic thresholding. | Antigravity |
 | 2026-02-21 | v1.2 | Added Real-time Accuracy Analytics and Performance Tracking logic. | Neo |
 | 2026-02-18 | v1.1 | Standardized structure and added English translations. | Neo |
 | 2026-02-14 | v1.0 | Initial Release: Based on Rule #8. | Neo |
@@ -16,10 +17,11 @@
 
 ### 1. 技術架構 (Technical Architecture)
 
-#### 1.1 統計校準引擎 (Statistical Calibration Engine)
-`SentinelService` 在初始化與運行時，會自動調用 `_calibrate_thresholds()` 方法。該方法從歷史數據中計算分位數 (Quantiles) 作為監控基準：
-- **VIX High**: 過去 252 天（1 年）的 90% 分位數。
-- **VIX Extreme**: 過去 252 天的 97.5% 分位數。
+#### 1.1 統計校準與評估引擎 (Calibration & Evaluation)
+- **SentinelService**: 在初始化與運行時，會自動調用 `_calibrate_thresholds()` 方法。該方法從歷史數據中計算分位數 (Quantiles) 作為監控基準：
+  - **VIX High**: 過去 252 天（1 年）的 90% 分位數。
+  - **VIX Extreme**: 過去 252 天的 97.5% 分位數。
+- **EvaluationService**: 透過 `SettingsService` 動態獲取 `flat_market_threshold`。若無設定，則回退至預設值 `0.005` (0.5%)。支援建構子注入以覆蓋預設閾值。 ✓
 - **自適應 Sigma**: 使用標準差 (Standard Deviation) 計算 Z-Score，偵測異常波動。
 
 #### 1.2 復盤優化機制 (Experience Replay)

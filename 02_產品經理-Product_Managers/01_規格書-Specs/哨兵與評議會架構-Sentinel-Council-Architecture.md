@@ -6,6 +6,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-03-05 | v5.2.0 | **Dynamic Keyword Discovery**: 3-source auto-expansion (Reports/LLM, Webhook/TF-IDF, Community Trends/ApeWisdom+Finnhub+pytrends) with max 1000 cap and auto-pruning. `RiskKeywordService` DI refactor. | Antigravity |
 | 2026-03-01 | v5.1.0 | **Readwise Integration**: Integrating Readwise API to auto-fetch highlights and funnel into Sentinel's event loop. | Antigravity |
 | 2026-02-27 | v5.0.0 | **Dynamic Scoring**: Emergency liquidation and auto-hedging scores are now retrieved from settings. | Antigravity |
 | 2026-02-22 | v3.9.0 | **Batch Logic Iteration**: Added Optimized Monitoring Flow (Batch Fetching) diagram and refined scalability descriptions. | Neo |
@@ -76,19 +77,49 @@
 
 突發新聞維度 (Dimension 3) 使用 DB 驅動的加權關鍵字評分機制，取代硬編碼清單：
 
-*   **架構**: `RiskKeyword` 領域實體 → `risk_keywords` 資料表 → `RiskKeywordRepository` CRUD。
+*   **架構**: `RiskKeyword` 領域實體 → `risk_keywords` 資料表 → `RiskKeywordRepository` CRUD → `RiskKeywordService` (DI 注入至 SentinelService)。
 *   **評分算法**: 每篇搜尋結果匹配所有 active 關鍵字 → 加總 `weight` → 若 `total_score ≥ 0.6` 則觸發警報。
 *   **命中追蹤**: 觸發時自動 `record_hit()` → 累積 `hit_count` + `last_hit_date`，供復盤分析用。
 *   **復盤機制**: Settings UI 提供 Top 10 命中排行 + 90 天未觸發候選清除名單，支援批次停用。
-*   **預設種子**: 30+ 預設關鍵字，涵蓋 5 大風險類別：
+*   **預設種子**: 160+ 預設關鍵字，涵蓋 8 大風險類別：
 
 | 類別 | 範例 | 預設權重 |
 | :--- | :--- | :--- |
 | ⚖️ 法律 (Legal) | lawsuit, sec investigation, fraud | 0.85 – 0.9 |
 | 💰 財務 (Financial) | bankruptcy, credit downgrade, default | 0.75 – 0.9 |
 | 🏭 營運 (Operational) | recall, data breach, ceo resignation | 0.6 – 0.75 |
-| 🌍 地緣政治 (Geopolitical) | sanctions, tariff, trade war | 0.65 – 0.75 |
+| 🌍 地緣政治 (Geopolitical) | sanctions, tariff, trade war, 伊朗 | 0.65 – 0.75 |
 | 📉 市場 (Market) | crash, margin call, delisted | 0.6 – 0.9 |
+| 🏦 總經 (Macro) | 降息, rate cut, cpi, unemployment | 0.5 – 0.75 |
+| 💬 情緒 (Sentiment) | panic, fomo, capitulation, 恐慌 | 0.5 – 0.7 |
+| 🔧 板塊 (Sector) | ai chip, ev, semiconductor, 半導體 | 0.5 – 0.65 |
+
+##### 2.1.1a 動態關鍵字探索 (Dynamic Keyword Discovery — v5.2.0)
+
+系統支援從 3 個來源自動探索新關鍵字，每週日自動執行：
+
+```mermaid
+graph LR
+    A["SchedulerService (Sunday 12:00)"] --> B["RiskKeywordService.discover_and_refine"]
+    B --> C["Source A: Reports → LLM"]
+    B --> D["Source B: event_logs → TF-IDF"]
+    B --> E["Source C: ApeWisdom + Finnhub + pytrends"]
+    C & D & E --> F["Dedup + UPSERT"]
+    F --> G{"Count > 1000?"}
+    G -- Yes --> H["Prune lowest-weight"]
+    G -- No --> I["Refine weights"]
+    H --> I
+```
+
+| Source | 方法 | 成本 |
+| :--- | :--- | :--- |
+| **Reports** | 過去 7 天報告 → `gpt-4o-mini` batch | ~$0.005/week |
+| **Webhook** | `event_logs` → local TF-IDF (n-gram) | $0 |
+| **Community** | ApeWisdom (Reddit) + Finnhub + pytrends | $0 |
+
+*   **上限**: 最多 1000 個動態關鍵字，超過則自動砍最低權重非種子關鍵字。
+*   **動態閾值**: 預設目標 200，可透過 `SettingsService` (`keyword_target_count`, `keyword_max_count`) 調整。
+*   **來源追蹤**: `source` 欄位記錄關鍵字來源 (`seed` / `report` / `webhook` / `trends`)。
 
 #### 2.1.2 智能緩衝機制 (Smart Buffering — v3.8.2)
 為了避免短時間內多維度觸發導致的通知轟炸 (Notification Fatigue)，系統引入了緩衝聚合機制：
@@ -296,10 +327,11 @@ Inspired by Daniel Kahneman's *Thinking, Fast and Slow*, the system is divided i
 | Readwise Insights | `_poll_single_source("readwise")` | ReadwiseHighlights | `requires_action=True` |
 
 #### 2.1 Weighted Risk Keyword System
-- **Storage**: `risk_keywords` table with `keyword`, `weight` (0-1), `category`, `hit_count`, `is_active`.
+- **Storage**: `risk_keywords` table with `keyword`, `weight` (0-1), `category`, `hit_count`, `is_active`, `source`.
 - **Scoring**: Sum of matched keyword weights per search result. Triggers if `total_score ≥ 0.6`.
 - **Hit Tracking**: `record_hit()` on trigger → analytics (Top 10 / Stale 90-day) in Settings UI.
-- **Seed**: 30+ default keywords across 5 categories (Legal, Financial, Operational, Geopolitical, Market).
+- **Seed**: 160+ default keywords across 8 categories (Legal, Financial, Operational, Geopolitical, Market, Macro, Sentiment, Sector).
+- **Dynamic Discovery (v5.2.0)**: 3-source auto-expansion (Reports/LLM, Webhook/TF-IDF, ApeWisdom+Finnhub+pytrends). Max cap: 1000. Weekly auto-pruning.
 - **Management**: Settings tab (10th) → add/edit weight/toggle/delete + review analytics.
 
 ### 3. Data Flow
