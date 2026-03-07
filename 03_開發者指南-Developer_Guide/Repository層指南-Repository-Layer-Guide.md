@@ -1,8 +1,10 @@
 # Repository 層完整指南 (Repository Layer Guide)
 
 ### 版本紀錄 (Version History)
+
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-03-07 | v1.5 | **Verification Updates**: `VerificationRepository` 新增 `get_any_pending_verification` 與 `get_pending_verification`。 | Antigravity |
 | 2026-03-05 | v1.4 | **Rule #10 & #1 & #12**: 全面參數化 SQL Interval。修正 `IMemoryRepository` 路徑至 `domain/interfaces.py`。 | Antigravity |
 | 2026-03-05 | v1.3 | **Keyword Discovery**: `RiskKeywordRepository` 新增 `add_if_not_exists`、`get_count`、`prune_lowest` 方法。`source` 欄位追蹤關鍵字來源。 | Antigravity |
 | 2026-02-28 | v1.2 | **QMD Retrieval Engine (Phase 2)**: Added BM25 text rank, temporal decay, and simulated MMR deduping to `VectorRepository`. | Agent |
@@ -97,6 +99,7 @@ graph TB
 ### BaseRepository 基礎類別
 
 位於 [`src/data/database.py`](database.py:17)，提供：
+
 - **Engine 管理**：透過全域 Engine Cache 避免重複建立連線
 - **Session 管理**：使用 `scoped_session` 提供執行緒安全的 ORM Session
 - **JSONB 工具**：`_get_json_extract()` 提供 PostgreSQL JSONB 路徑提取
@@ -117,6 +120,7 @@ graph TB
 | **職責** | 追蹤代理人權重、成功/失敗次數、平均延遲 |
 
 **核心方法**：
+
 - `get_agent_weight(agent_name, default)` — 取得代理人目前權重
 - `update_performance(agent_name, tier, success, latency, weight_delta)` — 更新績效指標（Upsert）
 - `get_top_agents(tier, limit)` — 依權重排序取得高績效代理人
@@ -134,6 +138,7 @@ graph TB
 | **職責** | 儲存代理人執行上下文的最後已知狀態，用於冪等性檢查 |
 
 **核心方法**：
+
 - `get_state(agent_id)` — 取得 `(last_input_hash, last_output)` 元組
 - `save_state(agent_id, agent_name, input_hash, output)` — Upsert 執行狀態
 
@@ -149,6 +154,7 @@ graph TB
 | **職責** | 提供 Dashboard 資料表預覽功能，含白名單驗證。依據 **Rule #10** 使用參數化 SQL 處理時間區間。 |
 
 **核心方法**：
+
 - `get_table_preview(table_name, user_id, limit)` — 取得資料表預覽（白名單：`transactions`, `daily_snapshots`, `cash_flows`, `positions`, `reports`, `settings`, `prompt_history`）
 
 ---
@@ -164,6 +170,7 @@ graph TB
 | **職責** | 儲存經驗訓練範例與 HR 360 同儕審查 |
 
 **核心方法**：
+
 - `save(example: FeedbackExample)` — 儲存回饋範例
 - `get_training_examples(agent_name, min_score, limit)` — 取得訓練範例
 - `add_review(reviewer, reviewee, score, comment)` — 新增同儕審查
@@ -183,6 +190,7 @@ graph TB
 | **職責** | 從外部 API 獲取即時價格、歷史數據、新聞與基本面資訊 |
 
 **核心方法**：
+
 - `fetch_current_prices(tickers)` — 批次取得最新收盤價
 - `fetch_history(ticker, period, days)` — 取得歷史 OHLCV 數據
 - `fetch_news(ticker, limit)` — 取得標的新聞
@@ -203,6 +211,7 @@ graph TB
 | **職責** | 儲存與檢索報告記憶項目（SQL 版本） |
 
 **核心方法**：
+
 - `get_recent_reports(user_id, report_type, limit)` — 取得近期報告
 - `save_report(item: ReportMemoryItem)` — 儲存報告記憶
 
@@ -219,10 +228,12 @@ graph TB
 | **職責** | 適用於 K8s 微服務環境的共享代理人記憶 |
 
 **核心方法**：
+
 - `save_report(item)` — 使用 Hash 儲存內容，Sorted Set 建立時間索引（90 天 TTL）
 - `get_recent_reports(user_id, report_type, limit)` — 使用 `ZREVRANGE` 取得最新報告
 
 **Redis Key 結構**：
+
 ```
 memory:report:{user_id}:{report_type}:content:{date}  → Hash (報告內容)
 memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索引)
@@ -241,6 +252,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **職責** | 記錄代理人提示詞的變更歷史（審計追蹤） |
 
 **核心方法**：
+
 - `log_change(agent_name, reason, old_prompt, new_prompt, diff, user_id)` — 記錄提示詞變更（含 `user_id` 審計）
 
 ---
@@ -256,6 +268,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **職責** | 取得使用者的最新報告（DataFrame 格式） |
 
 **核心方法**：
+
 - `get_latest_reports(user_id, limit)` — 取得最新報告（含 `TIMESTAMPTZ` 支援）
 
 ---
@@ -271,6 +284,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **職責** | 風險關鍵字的 CRUD 操作與命中追蹤 |
 
 **核心方法**：
+
 - `seed_defaults()` — 插入預設關鍵字（含中英文，涵蓋 8 大類別，UPSERT 模式）
 - `get_all(active_only)` / `get_by_category(category)` — 查詢關鍵字
 - `add(keyword, weight, category)` — 新增關鍵字
@@ -294,6 +308,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **職責** | 管理動態閾值、重複警報檢測、警報記錄 |
 
 **核心方法**：
+
 - `get_all_thresholds()` / `update_threshold(key, value, reviewer, rationale)` — 閾值管理
 - `seed_defaults(defaults)` — 種子預設閾值
 - `is_duplicate_alert(title, content, hours, signal_id)` — 重複警報檢測（JSONB 優化）
@@ -313,6 +328,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **職責** | 使用者與全域設定的 CRUD |
 
 **核心方法**：
+
 - `get(user_id, key, default)` / `set(user_id, key, value)` — 單一設定讀寫
 - `get_all(user_id)` — 取得使用者所有設定
 - `get_global()` — 取得全域設定（`user_id` 為 NULL 或 `'system'`）
@@ -331,6 +347,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **職責** | 儲存與查詢每日投資組合快照（NLV、現金、PnL、槓桿） |
 
 **核心方法**：
+
 - `get_history_by_user(user_id)` — 取得所有快照（DataFrame）
 - `get_latest_by_user(user_id)` — 取得最新快照
 - `save_snapshot(user_id, date, nlv, cash_balance, invested_capital, pnl, total_tnv, leverage_ratio)` — Upsert 快照（含 `inf`/`nan` 清理）
@@ -348,6 +365,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **職責** | 交易記錄的完整 CRUD、持倉計算、現金流與槓桿管理 |
 
 **核心方法**：
+
 - `get_all_by_user(user_id)` / `get_all_by_user_df(user_id)` — 取得交易記錄
 - `get_active_tickers(user_id)` — 取得持有中的標的
 - `add(user_id, ticker, date, action, quantity, price, fees, leverage)` — 新增交易
@@ -371,6 +389,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **職責** | 使用者管理與多身分連結（Email、LINE、Telegram 等） |
 
 **核心方法**：
+
 - `get_by_id(user_id)` — 依 UUID 查詢使用者
 - `get_by_identity(provider, identifier)` — 透過任何身分解析使用者（JOIN `user_identities`）
 - `link_identity(user_id, provider, identifier, is_primary)` — 連結新身分
@@ -390,6 +409,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **職責** | 向量嵌入的儲存與相似度搜尋（PGVector 專用） |
 
 **核心方法**：
+
 - `add_memory(user_id, category, content, embedding, metadata)` — 新增記憶嵌入
 - `search_memory(user_id, embedding, query_text, top_k, threshold)` — **QMD 混合搜尋**：結合向量相似度 (`<=>` Cosine) 與 全文檢索 (`ts_rank` BM25)，使用公式 `(0.7 * Vector + 0.3 * BM25) * Temporal Decay` 並加入重複性過濾 (Simulated MMR)。
 - `add_council_minute(user_id, session_id, topic, participants, consensus, transcript, embedding)` — 記錄議會會議
@@ -410,10 +430,11 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **職責** | 管理頻道驗證流程（建立、查詢、狀態更新） |
 
 **核心方法**：
+
 - `create_verification(user_id, channel, channel_user_id, code, expires_at)` — 建立驗證記錄
 - `get_by_code(channel, code)` — 依代碼查詢待處理驗證
-- `get_pending_verification(user_id, channel)` — 取得未過期的待處理驗證
-- `get_any_pending_verification(user_id)` — 取得任何頻道的待處理驗證
+- `get_pending_verification(user_id, channel)` — 取得特定頻道未過期的待處理驗證 (v1.5)
+- `get_any_pending_verification(user_id)` — 取得任何頻道未過期的待處理驗證 (v1.5)
 - `update_status(verification_id, status, error_message)` — 更新驗證狀態
 
 ---
@@ -455,6 +476,7 @@ The Repository Layer implements the **Repository Pattern** as defined in ADR-002
 | `VerificationRepository` | `VerificationService` |
 
 ## 🔗 相關文件 (Related Documents)
+
 - **設計模式**: [[設計模式-存儲庫-Repository-Pattern]]
 - **服務層**: [[服務層開發指南-Service-Layer-Blueprints]]
 - **資料模型**: [[資料與領域模型-Data-Domain-Models]]

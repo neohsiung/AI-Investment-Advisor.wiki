@@ -1,8 +1,10 @@
 # 通知微服務架構 (Notification Microservice Architecture)
 
 ### 版本紀錄 (Version History)
+
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-03-07 | v1.1 | **Verification Loop**: 建立 VerificationService 挑戰應答流程，更新 InteractionService 路由邏輯。 | Antigravity |
 | 2026-02-21 | v1.0 | 初版：完整記錄通知微服務架構、API 端點、過濾邏輯與通訊方式 | Antigravity |
 
 ---
@@ -129,6 +131,7 @@ async def lifespan(app: FastAPI):
 | `actions` | `List[Dict]` | ❌ | `null` | 互動按鈕 |
 
 **Response** (HTTP 202 Accepted):
+
 ```json
 {"status": "accepted", "message": "Notification queued for delivery."}
 ```
@@ -144,6 +147,7 @@ async def lifespan(app: FastAPI):
 位於 [`src/services/notification_service.py`](notification_service.py)。
 
 **職責**：
+
 - 協調多管道適配器的並行通知發送
 - 身分解析（UUID → 管道特定 ID）
 - 管道過濾與興趣匹配
@@ -171,9 +175,18 @@ sequenceDiagram
     NS->>Adapter:"asyncio.gather(*tasks) 並行發送"
     Adapter-->>NS: results
     NS-->>API: {adapter_name: (success, message)}"
+
+    Note over Adapter,NS: 雙向互動流程 (Two-way Interaction Loop)
+    Adapter->>NS: "handle_text_response(adapter, user_id, text)"
+    NS->>IS: "路由至 InteractionService"
+    IS->>VS: "若無匹配 Request，委派至 VerificationService"
+    VS->>UR: "verify_reply(user_id, text, channel)"
+    UR-->>VS: verified
+    VS->>NS: "發送成功確認通知"
 ```
 
 **身分解析邏輯** (`_resolve_channel_id`):
+
 1. 若 `user_id` 為 `"broadcast"` 或空值 → 直接使用
 2. 判斷是否為 UUID 格式
 3. 若為 Email → 透過 `UserRepository.get_by_identity("email", ...)` 查詢 UUID
@@ -181,12 +194,29 @@ sequenceDiagram
 5. 匹配 `adapter_type` 對應的 `provider` 身分
 
 **工廠方法** (`create_with_settings`):
+
 ```python
 @staticmethod
 def create_with_settings(settings_service, user_id=None):
     adapters = ChannelFactory.create_adapters(settings)
     noti_filter = InterestBasedFilter(settings_service)
     return NotificationService(adapters=adapters, notification_filter=noti_filter)
+
+---
+
+### VerificationService — 驗證服務
+
+位於 [`src/services/verification_service.py`](verification_service.py)。
+
+**職責**：
+- 執行「挑戰-應答 (Challenge-Response)」驗證流程。
+- 管理驗證碼發送與過期邏輯。
+- 支援多管道（LINE、Telegram 等）的身分綁定驗證。
+
+**關鍵方法**：
+- `initiate_verification(user_id, channel)`：發送 "OK" 挑戰訊息。
+- `verify_reply(user_id, text, channel)`：驗證使用者回覆並更新狀態。
+- `verify_any_reply(user_id, text)`：全局自動匹配待處理驗證。
 ```
 
 ---
@@ -208,6 +238,7 @@ def create_with_settings(settings_service, user_id=None):
 **預設值**：`"sentinel,report,approval"`
 
 **範例**：
+
 - `channel_email_interests = "sentinel,report"` → Email 只接收哨兵警報和報告
 - `channel_line_interests = "sentinel,approval"` → LINE 接收哨兵警報和審批請求
 
@@ -218,16 +249,19 @@ def create_with_settings(settings_service, user_id=None):
 位於 [`src/notifier.py`](notifier.py)。
 
 **職責**：
+
 - 直接透過 SMTP 發送 HTML 格式的投資報告
 - 支援 Markdown → HTML 轉換（含專業 CSS 樣式）
 - 使用 `aiosmtplib` 非同步發送
 
 **安全機制**：
+
 - 封鎖域名清單（`blocked_domains`）
 - 封鎖 Email 清單（`blocked_emails`）
 - 支援 TLS (port 465) 和 STARTTLS (port 587)
 
 **配置來源**：
+
 | 參數 | 環境變數 | 預設值 |
 | :--- | :--- | :--- |
 | SMTP Server | `SMTP_HOST` | `smtp.gmail.com` |
@@ -292,6 +326,7 @@ The Notification Microservice is a standalone FastAPI service extracted from the
 The monolith communicates with the notification microservice via HTTP REST (`POST /api/v1/notify`). The microservice shares the same PostgreSQL database for settings and user identity resolution, following the **Shared Database** pattern appropriate for the current migration phase.
 
 ## 🔗 相關文件 (Related Documents)
+
 - **全通路規範**: [[全通路適配器規範-Omni-Channel-Adapter-Standards]]
 - **互動頻道設定**: [[互動頻道設定-Channel-Setup]]
 - **系統全景圖**: [[系統全景圖-System-Landscape]]
