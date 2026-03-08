@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-03-08 | v1.6 | **Security & Multi-Account**: 全面落實 **Rule #10 (Safe-SQL-Only)**，消除 SQL 注入風險。`SnapshotRepository` 支援 `account_id` 隔離與正規化。 | Antigravity |
 | 2026-03-07 | v1.5 | **Verification Updates**: `VerificationRepository` 新增 `get_any_pending_verification` 與 `get_pending_verification`。 | Antigravity |
 | 2026-03-05 | v1.4 | **Rule #10 & #1 & #12**: 全面參數化 SQL Interval。修正 `IMemoryRepository` 路徑至 `domain/interfaces.py`。 | Antigravity |
 | 2026-03-05 | v1.3 | **Keyword Discovery**: `RiskKeywordRepository` 新增 `add_if_not_exists`、`get_count`、`prune_lowest` 方法。`source` 欄位追蹤關鍵字來源。 | Antigravity |
@@ -348,9 +349,9 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 **核心方法**：
 
-- `get_history_by_user(user_id, account_id)` — 取得所有快照（DataFrame），支援多帳號隔離。
-- `get_latest_by_user(user_id, account_id)` — 取得最新快照，支援多帳號隔離。
-- `save_snapshot(user_id, date, nlv, cash_balance, invested_capital, pnl, total_tnv, leverage_ratio, conviction_level, time_horizon, account_id)` — Upsert 快照（含 `inf`/`nan` 清理與帳號標識）
+- `get_history_by_user(user_id, account_id)` — 取得所有快照（DataFrame），支援多帳號隔離與 **Rule #10** 安全查詢。
+- `get_latest_by_user(user_id, account_id)` — 取得最新快照，支援多帳號隔離與 **Rule #10** 安全查詢。
+- `save_snapshot(user_id, date, nlv, cash_balance, invested_capital, pnl, total_tnv, leverage_ratio, conviction_level, time_horizon, account_id)` — Upsert 快照（含 `inf`/`nan` 清理與帳號標識）。`account_id` 若為 `None` 會自動正規化為 `""`。
 
 ---
 
@@ -362,7 +363,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 | **介面** | `ITransactionRepository` |
 | **實作** | `AlchemyTransactionRepository` |
 | **資料表** | `transactions`, `daily_snapshots`, `cash_flows` |
-| **職責** | 交易記錄的完整 CRUD、持倉計算、現金流與槓桿管理 |
+| **職責** | 交易記錄的完整 CRUD、持倉計算、現金流與槓桿管理。遵循 **Rule #10**，所有 SQL 查詢均使用參數化與靜態字面量。 |
 
 **核心方法**：
 
