@@ -6,7 +6,7 @@
 
 ---
 
-## 🏗️ 1. 雙軌數據流架構 (Dual-Track Data Flow architecture) 
+## 🏗️ 1. 雙軌數據流架構 (Dual-Track Data Flow architecture)
 
 為解決 API 呼叫成本與即時性的矛盾，Sentinel 採用雙軌模式攝取大數據：
 
@@ -21,11 +21,12 @@ graph TD
     
     subgraph "Track 1:"Active Polling (Scheduled)""
         P_FRED[FRED]:::polling
+        P_FD[FinancialData.Net]:::polling
         P_AV[Alpha Vantage]:::polling
         P_Readwise[Readwise]:::polling
         P_Crypto[Crypto Metrics]:::polling
         
-        P_FRED & P_AV & P_Readwise & P_Crypto -->"|Interval Tick| CS[SentinelService._check_active_sources]"
+        P_FRED & P_FD & P_AV & P_Readwise & P_Crypto -->"|Interval Tick| CS[SentinelService._check_active_sources]"
     end
     
     subgraph "Track 2:"Event-Driven Webhooks (Real-time)""
@@ -53,29 +54,38 @@ graph TD
 以下整理不同層級的數據源，從 UI 上的分類一路對應到 Python 的負責模組。所有開關皆透由前台 `Settings` 控制，底層鍵值規則為 `source_{id}_enabled` 與 `source_{id}_api_key`。
 
 ### 📊 總體經濟 (Macro - P0)
+
 用於捕捉市場體制切換 (Regime Shift) 的基石。
+
 | Data Source | UI ID | Trigger Type | Implementation Logic | Target Module |
 | :--- | :--- | :--- | :--- | :--- |
 | **FRED** | `fred` | Polling | `_check_macro_shifts()` 抓取 10年公債、通膨數據。 | `FredProvider` |
 | **Alpha Vantage** | `alpha_vantage` | Polling | `_poll_single_source()` 驗證聯通與新聞。 | `MarketDataService` |
 
 ### 📈 市場行情與實盤傳輸 (Market & Execution - P1)
+
 高頻、低延遲的報價與下單通道。
+
 | Data Source | UI ID | Trigger Type | Implementation Logic | Target Module |
 | :--- | :--- | :--- | :--- | :--- |
-| **Futu (富途)** | `futu` | Legacy | [DEPRECATED] v5.0 移除 `futu-api` 依賴以進行 OTel 升級。 | N/A |
-| **Polygon.io** | `polygon` | Live | 高頻逐筆抓取，補充 VIX 計算 | `MarketDataService` |
-| **Alpaca** | `alpaca` | Live | API-First 自動下單通道 | BrokerFactory / ATS |
+| **Futu (富途)** | `futu` | Legacy | [DEPRECATED] v5.0 移除 `futu-api` 依賴。 | N/A |
+| **Polygon.io** | `polygon` | Live | [官網](https://polygon.io/) | `MarketDataService` |
+| **FinancialData.Net** | `financialdata` | Polling | [官網](https://financialdata.net/) | `FinancialDataProvider` |
+| **Alpaca** | `alpaca` | Live | [官網](https://app.alpaca.markets/) | BrokerFactory / ATS |
 
 ### 🏢 財報與個股基本面 (Fundamental - P0)
+
 Council Agent 進行估值與護城河辯論的彈藥存儲。
+
 | Data Source | UI ID | Trigger Type | Implementation Logic | Target Module |
 | :--- | :--- | :--- | :--- | :--- |
 | **FMP** | `fmp` | Polling | Fundamental 提問深掘，獲取 DCF 模型。 | `FmpProvider` |
 | **Yahoo Finance** | `yahoo_finance` | Polling | 無密鑰快速歷史資料回測 | `MarketDataService` |
 
 ### 📰 情感與即時新聞 (Sentiment & News - P2)
+
 用於加權關鍵字異常偵測與輿論壓力測試。
+
 | Data Source | UI ID | Trigger Type | Implementation Logic | Target Module |
 | :--- | :--- | :--- | :--- | :--- |
 | **Finnhub** | `finnhub` | Polling | 抓取 AI 情緒聚合分數。 | `MarketDataService` |
@@ -84,7 +94,9 @@ Council Agent 進行估值與護城河辯論的彈藥存儲。
 | **Readwise** | `readwise` | Polling | `_poll_single_source("readwise")`，非同步調用 LLM 過濾畫線，產生 Insight。 | `ReadwiseService` |
 
 ### ⛓️ 加密與鏈上監控 (Crypto & On-chain)
+
 早期預警市場資金板塊輪動。
+
 | Data Source | UI ID | Trigger Type | Implementation Logic | Target Module |
 | :--- | :--- | :--- | :--- | :--- |
 | **CryptoPanic** | `cryptopanic` | Polling | 抓取幣圈恐慌指數。 | `SentinelService/_poll_single_source` |
@@ -92,7 +104,9 @@ Council Agent 進行估值與護城河辯論的彈藥存儲。
 | **Whale Alert** | `whale_alert` | Polling | 捕獲鏈上異動。 | `SentinelService/_poll_single_source` |
 
 ### ⚡ 事件驅動 Webhooks (Event-Driven Triggers)
+
 低成本、被動攔截外部推播的擴充槽。此類別不在 UI 中填寫 API Key，而是填寫接收用的 `Webhook Secret`。
+
 | Trigger Event | UI ID | Trigger Type | Handling Method | Escalation |
 | :--- | :--- | :--- | :--- | :--- |
 | **TradingView Alert** | `webhook_tradingview` | Webhook | 由 MCP 接收，注入 `process_event(source='tv')` | 直接拉起 ATS，或交回 Council 辯論 |
@@ -107,8 +121,10 @@ Council Agent 進行估值與護城河辯論的彈藥存儲。
 若要新增或除錯一個新的數據源，需理解以下三個代碼斷點：
 
 ### 1️⃣ 統一設定註冊 (Central Registry `data_source_matrix_config.py`)
+
 **This is the Single Source of Truth**. 新增任何數據源，只需在 `src/config/data_source_matrix_config.py` 的 `DATA_SOURCE_GROUPS` 中定義：
 這是不二法門 (Single Source of Truth)。新增任何數據源，只需在此處定義：
+
 ```python
 {
     "id": "new_source_id",
@@ -118,19 +134,23 @@ Council Agent 進行估值與護城河辯論的彈藥存儲。
     "type": "polling" # 'polling' or 'webhook'
 }
 ```
+
 UI (`data_sources_tab.py`) 會自動讀取並生成 Switch 元件，開啟時寫入 `source_{new_source_id}_enabled = "true"` 到 Settings Storage。
 
 ### 2️⃣ Sentinel 自動輪詢綁定 (`sentinel_service.py`)
-`SentinelService._check_active_sources()` 已不再寫死 (hardcoded) 列表，而是動態呼叫 `get_pollable_sources()` 抓取啟用的數據源。開發者僅需在 `_poll_single_source()` 撰寫呼叫邏輯。
+
+`SentinelService._check_active_sources()` 採用動態載入。開發者需確保 API 金鑰遵循系統統一命名規範：`source_{id}_{field}`。
+
 ```python
 async def _poll_single_source(self, sid: str, settings: Dict[str, str]):
-    if sid == "new_source_id":
-        api_key = settings.get("source_new_source_id_api_key")
-        # Implement Data Fetch Logic
-        # 實作 Data Fetch 邏輯...
-        if anomaly_detected: 
-            return {"text": "異常描述", "id": "new_source_anomaly"}
+    # 統一使用小寫 snake_case 鍵名讀取
+    api_key = settings.get(f"source_{sid}_api_key") 
+    
+    if sid == "financialdata":
+        # 呼叫 FinancialDataProvider...
+        pass
 ```
 
 ### 3️⃣ Webhook 被動攔截 (`mcp_service/` & `sentinel_service.py`)
+
 不透過 Polling，而是由外部打入 `/webhook/{source}` 端點。MCP Server 驗證 Secret 後，將 JSON payload 直接塞進 `SentinelService.process_event(event)`。Sentinel 會強制中斷睡眠，提煉警語 (`msg`, `ticker`) 並執行 `_escalate()`。

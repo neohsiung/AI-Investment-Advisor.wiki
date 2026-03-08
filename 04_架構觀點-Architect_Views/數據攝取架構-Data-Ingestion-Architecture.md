@@ -1,8 +1,10 @@
 # 數據攝取架構 (Data Ingestion Architecture)
 
 ### 版本紀錄 (Version History)
+
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-03-08 | v2.3 | 整合 FinancialDataProvider 並落實標準化金鑰命名 | Antigravity |
 | 2026-02-27 | v2.2 | 標準化 Fred, Finnhub, AlphaVantage 提供者介面 | Antigravity |
 | 2026-02-27 | v2.1 | 整合 Polygon WebSocket 串流與 OTel 自動追蹤裝飾器 | Antigravity |
 | 2026-02-21 | v2.0 | 新增 EtoroIngestor、Data Providers 層、策略模式完整圖表 | Antigravity |
@@ -50,6 +52,7 @@ graph TB
         FINP[FinnhubProvider]
         FREDP[FredProvider]
         AVP[AlphaVantageProvider]
+        FINDP[FinancialDataProvider]
     end
 
     subgraph 即時數據 Real-time
@@ -102,6 +105,7 @@ graph TB
     FINP --> FIN_API
     FREDP --> FRED_API
     AVP --> AV_API
+    FINDP --> FD_API[FinancialData.Net API]
 ```
 
 ---
@@ -160,6 +164,7 @@ class BaseIngestor(ABC):
 **支援的 Action 類型**：`BUY`, `SELL`, `DIVIDEND`, `DEPOSIT`, `WITHDRAW`
 
 **額外功能**：
+
 - 自動將 `DEPOSIT`/`WITHDRAW` 同步至 `cash_flows` 表
 - 將 `leverage` 等額外資訊儲存至 `raw_data` JSON 欄位
 
@@ -202,6 +207,7 @@ class BaseIngestor(ABC):
 | 含 `DIVIDEND` | `DIVIDEND` |
 
 **特殊功能**：
+
 - 自動計算 `price = amount / quantity`
 - 支援 eToro 的 `Leverage` 欄位提取
 - 完整原始行資料儲存至 `raw_data` JSON 欄位
@@ -265,20 +271,21 @@ class MarketDataProvider(ABC):
 | **FinnhubProvider** | [`finnhub_provider.py`](finnhub_provider.py) | ✅ `FINNHUB_API_KEY` | 付費 | ✅ **(3rd Priority)** | ✅ | ✅ | ✅ |
 | **FMPProvider** | [`fmp_provider.py`](fmp_provider.py) | ✅ `FMP_API_KEY` | 付費 | ✅ **(4th Priority)** | ✅ | ✅ | ✅ |
 | **AlphaVantageProvider** | [`alpha_vantage_provider.py`](alpha_vantage_provider.py) | ✅ `ALPHA_VANTAGE_API_KEY` | 付費 | ✅ **(5th Priority)** | ✅ | ✅ | ✅ |
-| **YFinanceProvider** | [`yfinance_provider.py`](yfinance_provider.py) | ❌ | 免費 | 延遲 **(6th Priority)** | ✅ | ✅ | ✅ |
-| **FredProvider** | [`fred_provider.py`](fred_provider.py) | ✅ `FRED_API_KEY` | 免費 | ❌ | ✅ (Macro) | ❌ | ✅ (Macro) |
+| **YFinanceProvider** | [`yfinance_provider.py`](yfinance_provider.py) | ❌ | 免費 | 延遲 (**Priority 7**) | ✅ | ✅ | ✅ |
+| **FredProvider** | [`fred_provider.py`](fred_provider.py) | ✅ `source_fred_api_key` | 免費 | ❌ | ✅ (Macro) | ❌ | ✅ (Macro) |
+| **FinancialDataProvider**| [`financialdata_provider.py`](financialdata_provider.py) | ✅ `source_financialdata_api_key` | 付費 | ✅ (**Priority 5**) | ✅ | ❌ | ✅ |
 
 ### 5.3 自動跳轉與備援機制 (Failover Strategy)
 
 系統採用 **MarketDataService** 作為統一入口，當主數據源失效或限額時，會依序自動降級：
 
-1.  **Tier 1: Polygon.io** (高精度、即時)
-2.  **Tier 2: Tiingo** (精確資料、低延遲)
-3.  **Tier 3: Finnhub** (即時、新聞強項)
-4.  **Tier 4: FMP** (穩定備援)
-5.  **Tier 5: AlphaVantage** (豐富指標)
-6.  **Tier 6: YFinance** (免費源，v4.2.3 加強了 Request Header 以應對 blocking)
-7.  **Tier 7: Internet Search Fallback** (終極備援：透過 Tavily/DuckDuckGo 直接抓取網路公開報價)
+1. **Tier 1: Polygon.io** (高精度、即時)
+2. **Tier 2: Tiingo** (精確資料、低延遲)
+3. **Tier 3: Finnhub** (即時、新聞強項)
+4. **Tier 4: FMP** (穩定備援)
+5. **Tier 5: AlphaVantage** (豐富指標)
+6. **Tier 6: YFinance** (免費源，v4.2.3 加強了 Request Header 以應對 blocking)
+7. **Tier 7: Internet Search Fallback** (終極備援：透過 Tavily/DuckDuckGo 直接抓取網路公開報價)
 
 ### 5.4 FMPProvider
 
@@ -304,8 +311,8 @@ class MarketDataProvider(ABC):
 
 ```
 1. 建構子明確傳入 (api_key 參數)
-2. 資料庫設定 (SettingsService → source_{provider}_api_key)
-3. 環境變數 (FMP_API_KEY / POLYGON_API_KEY)
+2. 資料庫標準化設定 (SettingsService → source_{provider}_api_key)
+3. 環境變數 (僅限開發環境)
 ```
 
 ---
@@ -317,6 +324,7 @@ class MarketDataProvider(ABC):
 ### 1. Strategy Pattern
 
 We utilize the **Strategy Pattern** to handle diverse data formats from various brokers.
+
 - **Factory**: `IngestorFactory` simplifies the creation of specialized parsers.
 - **Strategies**: Specific logic for Robinhood, IBKR, eToro, and Simple CSV is encapsulated in `strategies.py`.
 
@@ -332,6 +340,7 @@ We utilize the **Strategy Pattern** to handle diverse data formats from various 
 ### 3. Data Providers
 
 The system supports three market data providers through a unified `MarketDataProvider` interface:
+
 - **YFinanceProvider**: Free, acts as legacy/backup solution
 - **FMPProvider**: Premium provider with stable quote API and batch support
 - **PolygonProvider**: Premium provider with snapshot API and multi-level fallback
@@ -343,6 +352,7 @@ All paid providers support a three-tier API key resolution: explicit parameter �
 Ingestion is performed in atomic batches. If any single record fails validation or insertion, the entire batch is rolled back to maintain database integrity.
 
 ## 🔗 相關文件 (Bidirectional Links)
+
 - **資料模型**: [[資料與領域模型-Data-Domain-Models]]
 - **Repository 層**: [[Repository層指南-Repository-Layer-Guide]]
 - **服務層**: [[服務層開發指南-Service-Layer-Blueprints]]
