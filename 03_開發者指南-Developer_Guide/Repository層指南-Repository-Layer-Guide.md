@@ -348,9 +348,9 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 **核心方法**：
 
-- `get_history_by_user(user_id)` — 取得所有快照（DataFrame）
-- `get_latest_by_user(user_id)` — 取得最新快照
-- `save_snapshot(user_id, date, nlv, cash_balance, invested_capital, pnl, total_tnv, leverage_ratio)` — Upsert 快照（含 `inf`/`nan` 清理）
+- `get_history_by_user(user_id, account_id)` — 取得所有快照（DataFrame），支援多帳號隔離。
+- `get_latest_by_user(user_id, account_id)` — 取得最新快照，支援多帳號隔離。
+- `save_snapshot(user_id, date, nlv, cash_balance, invested_capital, pnl, total_tnv, leverage_ratio, conviction_level, time_horizon, account_id)` — Upsert 快照（含 `inf`/`nan` 清理與帳號標識）
 
 ---
 
