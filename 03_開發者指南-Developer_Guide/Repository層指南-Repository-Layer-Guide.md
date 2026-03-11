@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-03-11 | v1.7 | **B2C Multi-Tenant**: `SettingsRepository` 新增 API Key 使用者映射功能。`UserRepository` 強化 C 端註冊與身分連結。 | Antigravity |
 | 2026-03-08 | v1.6 | **Security & Multi-Account**: 全面落實 **Rule #10 (Safe-SQL-Only)**，消除 SQL 注入風險。`SnapshotRepository` 支援 `account_id` 隔離與正規化。 | Antigravity |
 | 2026-03-07 | v1.5 | **Verification Updates**: `VerificationRepository` 新增 `get_any_pending_verification` 與 `get_pending_verification`。 | Antigravity |
 | 2026-03-05 | v1.4 | **Rule #10 & #1 & #12**: 全面參數化 SQL Interval。修正 `IMemoryRepository` 路徑至 `domain/interfaces.py`。 | Antigravity |
@@ -331,6 +332,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 **核心方法**：
 
 - `get(user_id, key, default)` / `set(user_id, key, value)` — 單一設定讀寫
+- `find_user_by_webhook_secret(secret)` — **[v1.7]** 核心動態路由：透過 Webhook API Key 找出對應的使用者 UUID。
 - `get_all(user_id)` — 取得使用者所有設定
 - `get_global()` — 取得全域設定（`user_id` 為 NULL 或 `'system'`）
 - `get_by_prefix(prefix)` — 依前綴查詢設定
