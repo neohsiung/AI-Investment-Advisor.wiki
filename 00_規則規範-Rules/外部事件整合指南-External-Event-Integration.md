@@ -29,8 +29,8 @@
 
 #### 2.1 標頭驗證 (Header Authentication)
 所有傳入請求**必須**包含自定義密鑰：
-- **Header Key**: `X-Webhook-Secret`
-- **值**: 需與 `.env` 中的 `WEBHOOK_SECRET` 匹配。
+- **Header Key**: `X-API-Key`
+- **值**: 需與 `Settings` 標籤頁中生成的 API Key 匹配（或資料庫中的 `webhook_api_key`）。
 
 #### 2.2 IP 白名單 (IP Whitelisting)
 在生產環境中，建議在網關層 (Nginx/Cloudflare) 限制僅允許來源伺服器的 IP 範圍（如 TradingView 或 IFTTT 的出口 IP）。
@@ -57,7 +57,7 @@
 - **範例**:
   ```bash
   curl -X POST https://your-domain.ngrok-free.dev/webhook/test \
-    -H "X-Webhook-Secret: YOUR_SECRET" \
+    -H "X-API-Key: YOUR_API_KEY" \
     -H "Content-Type: application/json" \
     -d '{"ticker": "AAPL", "msg": "Official Test"}'
   ```
@@ -72,8 +72,8 @@ This document specifies the technical requirements for inbound webhooks, focusin
 
 ### 1. Interface Specs
 - **Method**: `POST`
-- **Endpoint**: `/webhook/{source}`
-- **Auth**: Mandatory `X-Webhook-Secret` header.
+- **Endpoint**: `/webhook/{source}` (Generic: `/api/v1/webhook/{source}`)
+- **Auth**: Mandatory `X-API-Key` header.
 
 ### 2. Security Compliance
 - **No Hardcoding**: All URLs must be managed via environment variables.

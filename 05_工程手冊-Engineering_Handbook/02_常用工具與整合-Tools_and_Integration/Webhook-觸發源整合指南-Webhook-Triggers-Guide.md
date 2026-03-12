@@ -2,7 +2,7 @@
 
 本指南推薦 15 個適用於「AI 投資顧問」的高價值、低成本甚至免費的 Webhook 觸發來源。這些觸發源直接作為系統被動接收 (Inbound) 事件的來源，大幅降低 API 輪詢成本，並提升 Agent 對市場劇變的即時反應能力。
 
-所有 Webhook 目標端點皆應設為 `https://<YOUR_ADVISOR_DOMAIN>/callback/{source_id}?secret=<YOUR_SECRET>`。
+所有 Webhook 目標端點皆應設為 `https://<YOUR_ADVISOR_DOMAIN>/webhook/{source_id}`，並於 Header 中加入 `X-API-Key: <YOUR_API_KEY>`。
 
 ---
 
@@ -12,7 +12,7 @@
 - **價值**: 100% 自訂技術指標、趨勢線突破警報。將技術分析判斷外包給 TradingView 引擎，Agent 僅負責接手基本面決策。
 - **設定**: 
   1. 建立警報 (Alert) 並勾選 Webhook URL。
-  2. URL 填寫：`https://.../callback/tradingview?secret=xxx`
+  2. URL 填寫：`https://.../webhook/tradingview` (並於 Header 加入 `X-API-Key`)
   3. 訊息設定 (JSON)：`{"ticker": "{{ticker}}", "price": "{{close}}", "event": "MACD_Cross"}`
 
 ### 2. Polygon.io WebSocket (秒級即時行情)
@@ -95,7 +95,7 @@
 - **設定步驟**:
   1. 在 n8n 中導入最新的 `n8n_workflow_template.json`。
   2. 確保 `Fetch RSS Sources` 節點指向 `http://investment_advisor_mcp:8000/webhook/rss-sources`。
-  3. 配置 `X-Webhook-Secret` Header 進行安全驗證。
+  3. 配置 `X-API-Key` Header 進行安全驗證。
 
 ### 17. Make.com (原 Integromat)
 - **價值**: 月額度高 (1,000 次)，適合複雜邏輯。
