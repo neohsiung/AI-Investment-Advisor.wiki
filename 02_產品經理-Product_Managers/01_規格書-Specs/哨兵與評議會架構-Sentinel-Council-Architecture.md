@@ -6,13 +6,6 @@
 
 ### 版本資訊 (Version History)
 
-| v5.4.0 | 2026-03-13 | 更新 | **全域優先級評估 (Universal Prioritization)**: 所有事件（含 Webhook）強制通過 AI 優先級判定。引入 **[CONVINCING_ACTION]** 結構化 JSON 行動指令與信心分數標準。 |
-| v5.3.0 | 2026-03-12 | 更新 | **Sentinel 緩衝機制重構**: 由單一 15m 視窗轉為 P1-P5 多級緩衝 (Priority-Based Buffering)。 |
-| v5.2.0 | 2026-03-05 | 穩定 | **Dynamic Keyword Discovery**: 3-source auto-expansion (Reports/LLM, Webhook/TF-IDF, Trends) with max 1000 cap. |
-| v5.1.0 | 2026-03-01 | 穩定 | **Readwise Integration**: Integrating Readwise API to Sentinel's event loop. |
-| v5.0.0 | 2026-02-27 | 穩定 | **Dynamic Scoring**: Emergency scores retrieved from settings. |
-| v4.3.0 | 2026-02-21 | 穩定 | **Scalability**: Implemented Ticker Aggregation and Batch Fetching. |
-| v3.8.2 | 2026-02-16 | 穩定 | Smart Buffering (15m Aggregation Window). |
 | v3.8 | 2026-02-15 | 初始 | Event-Driven (Webhooks) + Adaptive Compute. |
 
 ---
@@ -137,15 +130,20 @@ graph LR
 4.  **專家驗證**: 對於 P1/P2 事件，`SentinelAgent` 會主動諮詢相關專門 Agent 進行權限加持與二度確認，確保警報具備足夠的專業深度。
 
 #### 2.1.3 結構化行動指令 (Actionable Council Results)
-評議會 (Council) 的最終決策不再僅是純文字摘要，而是必須包含一個 `[CONVINCING_ACTION]` 結構化 JSON 區塊。**任何**評議會討論的結果，只要信心達成標準，皆可直接觸發交易與現金水位調整。
+The final decision of the Council is no longer just a plain text summary; it must be extracted through the **ActionExtractorAgent** into a structured `[CONVINCING_ACTION]` JSON block. This ensures unstructured discussion results are precisely converted into instructions readable by the trading system. / 評議會 (Council) 的最終決策不再僅是純文字摘要，而是必須透過 **ActionExtractorAgent** 提取出 `[CONVINCING_ACTION]` 結構化 JSON 區塊。這確保了非結構化的討論結果能精準轉化為交易系統可讀的指令。
 
+- **核心組件 (Core Component)**: `ActionExtractorAgent` (Located in `src/agents/action_extractor.py`). / `ActionExtractorAgent` (位於 `src/agents/action_extractor.py`)。
+- **流程 (Workflow)**:
+    1. **Text Parsing**: Reads the Council consensus text. / 讀取評議會共識文字。
+    2. **Entity Extraction**: Identifies Ticker, Action (BUY/SELL/HOLD), Quantity, Confidence. / 識別 Ticker, Action (BUY/SELL/HOLD), Quantity, Confidence。
+    3. **Schema Validation**: Ensures output matches the `AutomatedTradingService` JSON specification. / 確保輸出符合 `AutomatedTradingService` 的 JSON 規格。
 - **信心標準 (Confidence Standard)**:
-    - **Score 9-10**: 信心極高。依據「信心把握度標準」，系統可自動執行操作（需 Settings 開啟 Auto-Pilot）。
-    - **Score 3-8**: 具備價值。發送至用戶端等待一鍵核准執行。
-    - **Score 1-2**: 觀察性建議。僅記錄不觸發交易提示。
+    - **Score 9-10**: Extremely high confidence. Based on the "Confidence Performance Standard," the system can automatically execute operations (requires Auto-Pilot enabled in Settings). / 信心極高。依據「信心把握度標準」，系統可自動執行操作（需 Settings 開啟 Auto-Pilot）。
+    - **Score 3-8**: Valuable. Sent to the client for one-click approval. / 具備價值。發送至用戶端等待一鍵核准執行。
+    - **Score 1-2**: Observational suggestions. Recorded only, doesn't trigger trade alerts. / 觀察性建議。僅記錄不觸發交易提示。
 - **涵蓋範圍 (Operation Scope)**:
-    - **持倉操作 (Positions)**: 特定標的 (Ticker) 的買入、賣出、減碼或停損。
-    - **現金管理 (Portfolio/Cash)**: 全局現金水位 (CASH) 的增加或減少（如升息預期導致的減碼）、全域對沖 (SQQQ/VIX) 或 緊急清償 (Liquidate)。
+    - **持倉操作 (Positions)**: BUY, SELL, TRIM, or STOP-LOSS for specific Tickers. / 特定標的 (Ticker) 的買入、賣出、減碼或停損。
+    - **現金管理 (Portfolio/Cash)**: Increasing or decreasing overall cash levels (CASH), global hedging (SQQQ/VIX), or emergency liquidation. / 全局現金水位 (CASH) 的增加或減少（如升息預期導致的減碼）、全域對沖 (SQQQ/VIX) 或 緊急清償 (Liquidate)。
 
 #### 2.1.4 終極防禦協議 (Auto-Hedging & Emergency Liquidation — v4.0)
 結合 Webhook 與 `AutomatedTradingService`，實現無人值守的主動防禦。當市場崩潰時，哨兵不需等待評議會緩慢辯論。其觸發的執行評分 (Confidence Score) 現在已從硬編碼改為動態讀取使用者設定 (`emergency_liquidation_score` 與 `auto_hedge_score`)。
@@ -254,9 +252,9 @@ graph LR
     SA -->|"P1-P5"| BUFFER["_trigger_buffer"]
     BUFFER -->|"deadline reached"| SEND
     SEND -->|"Context"| COUNCIL["CouncilService"]
-    COUNCIL -->|"Decision + [CONVINCING_ACTION]"| EXT["Signal Extraction"]
-    EXT -->|"Confidence ≥ Threshold"| ATS["AutomatedTradingService"]
-    EXT -->|"Report"| LINE["LINE Push"]
+    COUNCIL -->|"Unstructured Text"| ACT["ActionExtractorAgent"]
+    ACT -->|"JSON Orders + [CONVINCING_ACTION]"| ATS["AutomatedTradingService"]
+    ACT -->|"Report"| LINE["LINE Push"]
     ATS -->|"Order"| BROKER["BrokerFactory"]
 ```
 
