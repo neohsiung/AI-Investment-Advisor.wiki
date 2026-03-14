@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-03-12 | v5.0 | **Universal Prioritization**: Integrated `SentinelAgent` as the entry gate for all triggers, enforcing AI-driven classification and priority assessment (P1-P5) before Council review. | Antigravity |
 | 2026-02-28 | v4.3 | **Context Safety & WAL Protocol**: Implemented `_check_context_window` and `_perform_silent_flush` into `BaseAgent` to handle extreme long-context overflow safely without memory loss. | Agent |
 | 2026-02-27 | v4.2 | **Graceful Degradation Fix**: Enforced strict `asyncio.Task.cancel()` and `await` on pre-empted Swift/Adv tier tasks to prevent orphaned event loops in non-async testing environments. | Neo |
 | 2026-02-21 | v4.1 | **Thematic & Narrative Drift Agents**: Added ThematicAgent at system level and Narrative Drift Agent (System 2 auditor for CIO narrative accuracy). | Neo |
@@ -23,7 +24,8 @@
 
 ```mermaid
 graph TD
-    user((User/Webhook)) -->"|Triggers| CIO[CIO Agent]"
+    user((User/Webhook)) -->"|Triggers| SENT[Sentinel Agent]"
+    SENT -->|Classification & Priority| CIO[CIO Agent]
     CIO -->|Broadcast| ORCH{Swarm Orchestrator}
     
     subgraph "Milestone 5: RoleSwarm Clusters"
@@ -67,7 +69,7 @@ graph TD
     
     ENG -->|Generate Alpha Code & Backtest| SETTINGS
     
-    CIO -->"|R.P.A.| DECISION[Final Decision]"
+    CIO -->"|R.P.A. -> [CONVINCING_ACTION]| DECISION[Final Decision]"
 ```
 
 ### 1. 代理人建構 (Agent Construction)
