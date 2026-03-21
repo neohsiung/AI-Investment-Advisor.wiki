@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-03-21 | v2.3 | 新增 `strategic_envisioning`、`attacker_lens_validation`、`alpha_judgment_synthesis` 等分析與驗證框架 Runtime Skills | Antigravity |
 | 2026-03-21 | v2.2 | 新增 `get_historical_report` Runtime Skill：以支援更深度的戰略回顧分析 | Antigravity |
 | 2026-03-21 | v2.1 | 新增 `position_sizing` Runtime Skill：Portfolio-Aware 交易量計算 | Antigravity |
 | 2026-03-20 | v2.0 | Phase 3 重構：3-Tier Progressive Disclosure SkillLoader、動態 SkillRegistry 類別、metadata.json 標準 | Antigravity |
@@ -267,6 +268,36 @@ Assistant: <tool_code>tool_name(param="value")</tool_code>
 | **OS 限制** | Linux, macOS |
 | **參數** | `user_id: str`, `report_type: str`, `weeks_ago: int` |
 | **回傳** | 過去特定週數的投資報告文字內容 |
+
+### `strategic_envisioning` — 遠見與推演分析框架
+
+| 屬性 | 值 |
+| :--- | :--- |
+| **目錄** | `src/agents/skills/strategic_envisioning/` |
+| **描述** | 獲取遠見與推演分析框架，評估公司未來上行空間或推演重大事件發展時使用 |
+| **OS 限制** | Linux, macOS |
+| **參數** | 無 |
+| **回傳** | 遠見與推演分析框架指引 (Markdown string) |
+
+### `attacker_lens_validation` — 攻擊者視角與極端防禦框架
+
+| 屬性 | 值 |
+| :--- | :--- |
+| **目錄** | `src/agents/skills/attacker_lens_validation/` |
+| **描述** | 獲取風險驗證框架，專門尋找現有論述漏洞、檢測泡沫與評估極端風險時使用 |
+| **OS 限制** | Linux, macOS |
+| **參數** | 無 |
+| **回傳** | 攻擊者視角分析框架指引 (Markdown string) |
+
+### `alpha_judgment_synthesis` — 觀點淬鍊與 Alpha 決斷框架
+
+| 屬性 | 值 |
+| :--- | :--- |
+| **目錄** | `src/agents/skills/alpha_judgment_synthesis/` |
+| **描述** | 獲取觀點淬鍊邏輯框架，綜合不同報告並做出最終主觀投資判斷與表態時使用 |
+| **OS 限制** | Linux, macOS |
+| **參數** | 無 |
+| **回傳** | Alpha 觀點判斷框架指引 (Markdown string) |
 
 ---
 
