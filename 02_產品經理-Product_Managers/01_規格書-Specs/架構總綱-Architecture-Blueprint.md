@@ -44,7 +44,7 @@
 graph TD
     UI["Dashboard (Streamlit")] --> DB[Postgres DB]
     UI --> MCP_Serv["MCP Microservice (FastAPI")]
-    Sch["Scheduler (Daemon")] --> Agents["Agent Swarm (7 Agents + Council)"]
+    Sch["Scheduler (Daemon")] --> Agents["Agent Swarm (7 Agents + Council)]"]
     Agents --> Local["Local Skills (Registry")]
     Agents --> MCP_Serv
     MCP_Serv --> APIs[Polygon/FMP/FRED/Tavily]

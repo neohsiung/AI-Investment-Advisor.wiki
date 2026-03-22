@@ -411,11 +411,11 @@ The **Agent Skills System** (OpenClaw Skill System) is a declarative tool extens
 
 ```mermaid
 flowchart TD
-    A["1. mkdir src/agents/skills/my_skill/"] --> B[2. 撰寫 metadata.json]
+    A["1. mkdir src/agents/skills/my_skill/]"] --> B[2. 撰寫 metadata.json]
     B --> C[3. 撰寫 SKILL.md]
-    C --> D["4. registry.py 新增 impl + register"]
+    C --> D["4. registry.py 新增 impl + register]"]
     D --> E[5. SkillLoader 驗證]
-    E --> F["6. 寫測試 + pytest"]
+    E --> F["6. 寫測試 + pytest]"]
 ```
 
 ### Step 1: 建立目錄

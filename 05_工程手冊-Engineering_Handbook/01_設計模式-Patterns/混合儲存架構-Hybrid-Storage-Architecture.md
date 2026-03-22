@@ -12,10 +12,10 @@
 graph TD
     A[Application Services] --> B{Storage Strategy}
     
-    B -->|User, Settings, Logs| C["ORM Admin Layer<br/>SQLAlchemy ORM"]
-    B -->|Market Data, Vectors, Analytics| D["Performance Layer<br/>Raw SQL / Core"]
+    B -->|User, Settings, Logs| C["ORM Admin Layer<br/>SQLAlchemy ORM]"]
+    B -->|Market Data, Vectors, Analytics| D["Performance Layer<br/>Raw SQL / Core]"]
     
-    C --> E["SQLite / PostgreSQL"]
+    C --> E["SQLite / PostgreSQL]"]
     D --> E
     
     classDef orm fill:#e1f5fe,stroke:#01579b,stroke-width:2px;

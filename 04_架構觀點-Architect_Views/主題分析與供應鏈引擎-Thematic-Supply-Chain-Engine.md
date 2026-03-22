@@ -24,15 +24,15 @@ graph TB
     end
 
     subgraph 主題分析引擎 Thematic Engine
-        TA["ThematicAgent<br>src/agents/thematic.py"]
-        PROMPT["thematic_agent.txt<br>系統提示詞"]
-        LLM["LLM Router<br>Smart/Flash Tier"]
+        TA["ThematicAgent<br>src/agents/thematic.py]"]
+        PROMPT["thematic_agent.txt<br>系統提示詞]"]
+        LLM["LLM Router<br>Smart/Flash Tier]"]
     end
 
     subgraph 供應鏈服務 Supply Chain Service
-        SCS["SupplyChainService<br>src/services/supply_chain_service.py"]
-        KG["Knowledge Graph<br>知識圖譜"]
-        SP["Shortage Premium<br>短缺溢價計算"]
+        SCS["SupplyChainService<br>src/services/supply_chain_service.py]"]
+        KG["Knowledge Graph<br>知識圖譜]"]
+        SP["Shortage Premium<br>短缺溢價計算]"]
     end
 
     subgraph 敘事偏離分析 Narrative Drift
@@ -185,12 +185,12 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    START[載入知識圖譜] --> CHECK{"settings 中<br>有已儲存的圖譜?"}
+    START[載入知識圖譜] --> CHECK{"settings 中<br>有已儲存的圖譜?}"}
     
     CHECK --> |是| LOAD[載入已儲存圖譜]
-    CHECK -->|否| BOOTSTRAP{"使用者有<br>活躍持倉?"}
+    CHECK -->|否| BOOTSTRAP{"使用者有<br>活躍持倉?}"}
     
-    BOOTSTRAP --> |是| AGENT["呼叫 ThematicAgent<br>從持倉自動建構圖譜"]
+    BOOTSTRAP --> |是| AGENT["呼叫 ThematicAgent<br>從持倉自動建構圖譜]"]
     BOOTSTRAP --> |否| DEFAULT[使用預設 MAG7 圖譜]
     
     AGENT --> SAVE[儲存至 settings]

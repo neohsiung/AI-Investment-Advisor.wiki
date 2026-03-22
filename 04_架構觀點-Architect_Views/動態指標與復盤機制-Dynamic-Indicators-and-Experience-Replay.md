@@ -35,7 +35,7 @@ graph TD
     
     D(SentinelService) -->|記錄觸發事件| E["(event_logs")]
     
-    C --> F("ExperienceReplayService<br/>每週復盤優化")
+    C --> F("ExperienceReplayService<br/>每週復盤優化)")
     E --> F
     
     F -->|敘事漂移偵測| G[核對 Conviction 與 Horizon]

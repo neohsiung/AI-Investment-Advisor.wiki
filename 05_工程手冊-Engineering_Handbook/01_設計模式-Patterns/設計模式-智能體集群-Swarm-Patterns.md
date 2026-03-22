@@ -41,12 +41,12 @@
 
 ```mermaid
 flowchart LR
-    Start("[Trigger: Schedule/HR Request"]) -->"Setup[Initialize Gen = 0]
+    Start("[Trigger: Schedule/HR Request"]) --> Setup[Initialize Gen = 0"]
     
     subgraph "Evolutionary Loop (SystemEngineerAgent)"
-        Setup --> Gen["Generate Code<br/>Mutate Baseline"]
-        Gen --> BT["BacktestRunner<br/>Execute Code vs History"]
-        BT --> Eval{"Sharpe > Best?"}
+        Setup --> Gen["Generate Code<br/>Mutate Baseline]"]
+        Gen --> BT["BacktestRunner<br/>Execute Code vs History]"]
+        BT --> Eval{"Sharpe > Best?}"}
         Eval --"Yes --> Save[Save as Best Model]"
         Eval --"No --> Next[Next Population/Generation]"
         Save --> Next

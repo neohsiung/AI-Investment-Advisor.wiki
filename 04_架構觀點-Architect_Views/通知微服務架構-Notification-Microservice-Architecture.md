@@ -24,7 +24,7 @@ graph TB
         WF[WorkflowService]
         Sent[SentinelService]
         CS[CouncilService]
-        Notifier["EmailNotifier<br>src/notifier.py"]
+        Notifier["EmailNotifier<br>src/notifier.py]"]
     end
 
     subgraph 通知微服務 Notification Microservice

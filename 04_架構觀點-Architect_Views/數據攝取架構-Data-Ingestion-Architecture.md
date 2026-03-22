@@ -30,8 +30,8 @@ graph TB
     end
 
     subgraph 攝取層 Ingestion Layer
-        TI["TradeIngestor<br>src/data/ingestor.py<br>Legacy"]
-        IF["IngestorFactory<br>src/data/ingestors/factory.py"]
+        TI["TradeIngestor<br>src/data/ingestor.py<br>Legacy]"]
+        IF["IngestorFactory<br>src/data/ingestors/factory.py]"]
         
         subgraph 策略實作 Strategies
             SI[SimpleIngestor]
@@ -40,11 +40,11 @@ graph TB
             EI[EtoroIngestor]
         end
         
-        BI["BaseIngestor<br>src/data/ingestors/base.py"]
+        BI["BaseIngestor<br>src/data/ingestors/base.py]"]
     end
 
     subgraph 市場數據提供者 Data Providers
-        MDP["MarketDataProvider<br>base.py"]
+        MDP["MarketDataProvider<br>base.py]"]
         YFP[YFinanceProvider]
         FMPP[FMPProvider]
         POLYP[PolygonProvider]
@@ -56,7 +56,7 @@ graph TB
     end
 
     subgraph 即時數據 Real-time
-        PWS["PolygonStreamClient<br>WebSocket"]
+        PWS["PolygonStreamClient<br>WebSocket]"]
     end
 
     subgraph 持久化 Persistence
@@ -281,13 +281,13 @@ class MarketDataProvider(ABC):
 
 ```mermaid
 graph TD
-    S[MarketDataService] --> P1("1. Polygon.io<br/>高精度即時")
-    P1 -.Failover.-> P2("2. Tiingo<br/>精確低延遲")
-    P2 -.Failover.-> P3("3. Finnhub<br/>即時")
-    P3 -.Failover.-> P4("4. FMP<br/>穩定備援")
-    P4 -.Failover.-> P5("5. AlphaVantage<br/>豐富指標")
-    P5 -.Failover.-> P6("6. YFinance<br/>免費源")
-    P6 -.Failover.-> P7("7. Web Search<br/>終極備援")
+    S[MarketDataService] --> P1("1. Polygon.io<br/>高精度即時)")
+    P1 -.Failover.-> P2("2. Tiingo<br/>精確低延遲)")
+    P2 -.Failover.-> P3("3. Finnhub<br/>即時)")
+    P3 -.Failover.-> P4("4. FMP<br/>穩定備援)")
+    P4 -.Failover.-> P5("5. AlphaVantage<br/>豐富指標)")
+    P5 -.Failover.-> P6("6. YFinance<br/>免費源)")
+    P6 -.Failover.-> P7("7. Web Search<br/>終極備援)")
 ```
 
 1. **Tier 1: Polygon.io** (高精度、即時)

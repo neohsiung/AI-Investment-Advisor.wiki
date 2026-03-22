@@ -22,7 +22,7 @@ Welcome to the AI Investment Advisor knowledge portal—a high-stakes agent swar
 
 ```mermaid
 mindmap
-  root("(Knowledge Portal"))
+  root("(Knowledge Portal)"))
     ProductManager
       Evolutionary Roadmap
       Core System Specs

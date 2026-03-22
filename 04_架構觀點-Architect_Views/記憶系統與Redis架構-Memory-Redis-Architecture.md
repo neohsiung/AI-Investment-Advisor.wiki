@@ -35,7 +35,7 @@ graph TD
     subgraph Hot [🚀 Hot Memory - Cache Tier]
         Redis["(Redis")]
         ScopeH[ResponseCache, Session State]
-        TTLH["TTL: 24h - 7d"]
+        TTLH["TTL: 24h - 7d]"]
     end
     
     subgraph Warm [🧠 Warm Memory - Persistent Tier]

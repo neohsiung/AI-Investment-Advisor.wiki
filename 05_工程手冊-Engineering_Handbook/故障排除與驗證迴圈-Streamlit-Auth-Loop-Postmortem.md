@@ -76,7 +76,7 @@ S->>S: state = "LOADING"
     C->>B: Read Cookie
     C->>S:"Send Cookie (Triggers auto re-run)"
 
-    Note over B, S: "🚀 Ultimate Fix: FastAPI Auth Hub (v1.2)
+    Note over B, S: "🚀 Ultimate Fix: FastAPI Auth Hub ("v1.2")
     B->>S: "Click "Login with Google" (<a> tag)"
     S->>F: "Redirect to FastAPI (port 8000)"
     F->>F: Complete Google OAuth Flow

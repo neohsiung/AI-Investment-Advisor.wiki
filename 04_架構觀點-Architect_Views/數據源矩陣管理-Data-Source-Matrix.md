@@ -17,9 +17,9 @@ graph TD
     classDef webhook fill:#fff3cd,stroke:#ff8f00,stroke-width:2px;
     classDef sentinel fill:#e1bee7,stroke:#5e35b1,stroke-width:2px;
 
-    UI["🖥️ Dashboard: Settings > Data Sources"]:::ui
+    UI["🖥️ Dashboard: Settings > Data Sources]"]:::ui
     
-    subgraph "Track 1: Active Polling (Scheduled)
+    subgraph "Track 1: Active Polling ("Scheduled")
         P_FRED[FRED]:::polling
         P_FD[FinancialData.Net]:::polling
         P_AV[Alpha Vantage]:::polling
@@ -29,7 +29,7 @@ graph TD
         P_FRED & P_FD & P_AV & P_Readwise & P_Crypto --> |Interval Tick| CS[SentinelService._check_active_sources]
     end
     
-    subgraph "Track 2: Event-Driven Webhooks (Real-time)
+    subgraph "Track 2: Event-Driven Webhooks ("Real-time")
         W_TV[TradingView]:::webhook
         W_Zapier[Zapier / SEC]:::webhook
         W_Github[GitHub Ops]:::webhook
@@ -41,7 +41,7 @@ graph TD
     UI -.->|Saves Enabled State & Keys| DB["(Settings Storage")]
     CS -.->|Reads Keys| DB
     
-    CS --> SENTINEL("(🦅 Sentinel Core Engine")):::sentinel
+    CS --> SENTINEL("(🦅 Sentinel Core Engine)")):::sentinel
     MCP --> |process_event()| SENTINEL
     
     SENTINEL --> |Aggregate & Escalate| COUNCIL_ATS[Council Or ATS Auto-Hedge]
