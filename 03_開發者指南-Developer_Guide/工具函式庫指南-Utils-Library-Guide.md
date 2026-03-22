@@ -297,7 +297,7 @@ cache:response:{agent_name}:{sha256(agent_name:prompt)}
 ```mermaid
 graph LR
     DB[資料庫 Settings] --> |優先| ENV[環境變數 TIMEZONE]
-    ENV --> |備援| DEFAULT[Asia/Taipei (預設)]
+    ENV --> |備援| DEFAULT["Asia/Taipei (預設")]
 ```
 
 ---

@@ -19,12 +19,12 @@ Deploy the system to Google Cloud Platform (GCP) Cloud Run for a highly availabl
 graph LR
     subgraph GitHub
         Code[Source Code] -->|Manual Trigger| Actions(GitHub Actions)
-        Secrets[(Secrets)] -.-> Actions
+        Secrets["(Secrets")] -.-> Actions
     end
 
     subgraph GCP Environment
         Actions -->|Deploy| CR(Cloud Run Apps)
-        CR -->|Connects to| SQL[(Cloud SQL pgvector)]
+        CR -->|Connects to| SQL["(Cloud SQL pgvector")]
     end
 ```
 
@@ -96,12 +96,12 @@ The following secrets are automatically injected into Cloud Run by `ci-cd.yml`. 
 graph LR
     subgraph GitHub
         Code[Source Code] -->|Manual Trigger| Actions(GitHub Actions)
-        Secrets[(Secrets)] -.-> Actions
+        Secrets["(Secrets")] -.-> Actions
     end
 
     subgraph GCP Environment
         Actions -->|Deploy| CR(Cloud Run Apps)
-        CR -->|Connects to| SQL[(Cloud SQL pgvector)]
+        CR -->|Connects to| SQL["(Cloud SQL pgvector")]
     end
 ```
 

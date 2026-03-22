@@ -18,7 +18,7 @@
 graph TD
     subgraph 外部機制 (External Details)
         UI[UI / Dashboard]
-        DB[(PostgreSQL / Redis)]
+        DB["(PostgreSQL / Redis")]
         API[External APIs]
     end
     
@@ -93,7 +93,7 @@ graph LR
     S -->|Logic Debate| Vote
     A -->|Deep Insight| Vote
     
-    Vote --> Result((Final Decision))
+    Vote --> Result("(Final Decision"))
 ```
 
 - **編排層 (Orchestrator)**: `CIOAgent` 負責任務拆解與資源調配，具備狀態記憶。

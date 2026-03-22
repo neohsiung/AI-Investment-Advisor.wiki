@@ -30,10 +30,10 @@
 
 ```mermaid
 graph TD
-    A(Agent 發出訊號) --> B{PerformanceService<br/>即時準確度分析}
-    B -->|記錄價格與ROI| C[(recommendations)]
+    A("Agent 發出訊號) --> B{PerformanceService<br/>即時準確度分析"}
+    B -->|記錄價格與ROI| C["(recommendations")]
     
-    D(SentinelService) -->|記錄觸發事件| E[(event_logs)]
+    D(SentinelService) -->|記錄觸發事件| E["(event_logs")]
     
     C --> F(ExperienceReplayService<br/>每週復盤優化)
     E --> F
@@ -42,7 +42,7 @@ graph TD
     F -->|噪訊抑制| H[自動調高高頻觸發門檻]
     F -->|現金優化| I[微調動態現金比例]
     
-    H --> J[(sentinel_thresholds)]
+    H --> J["(sentinel_thresholds")]
 ```
 
 - **敘事漂移偵測 (Narrative Drift Detection)**: 比對每日記錄的 `conviction_level` (信心) 與 `time_horizon` (持有期限)，偵測 System 1 (情動) 是否偏離了初始的投資主題 (Signal)。

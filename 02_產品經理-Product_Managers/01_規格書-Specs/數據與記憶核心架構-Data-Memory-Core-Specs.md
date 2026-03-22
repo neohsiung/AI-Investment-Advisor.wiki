@@ -51,8 +51,8 @@ graph LR
 
 ```mermaid
 graph TD
-    M(Memory Request) -->|High Freq Context| H[(Short-term<br/>Redis Hot Cache)]
-    M -->|Archive / Semantic| C[(Long-term<br/>PostgreSQL pgvector)]
+    M(Memory Request) -->|High Freq Context| H["(Short-term<br/>Redis Hot Cache")]
+    M -->|Archive / Semantic| C["(Long-term<br/>PostgreSQL pgvector")]
     
     C -.Conflict Detection.-> H
 ```

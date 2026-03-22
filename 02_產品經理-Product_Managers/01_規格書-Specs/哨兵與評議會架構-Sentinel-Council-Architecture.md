@@ -262,8 +262,8 @@ sequenceDiagram
 
 ```mermaid
 graph LR
-    S[SentinelService.process_tick()] -->|"triggers"| SA["SentinelAgent (Priority & Routing)"]
-    SA -->|"P0/Critical"| SEND[_do_send_alert()]
+    S["SentinelService.process_tick(")] -->|"triggers"| SA["SentinelAgent (Priority & Routing)"]
+    SA -->|"P0/Critical"| SEND["_do_send_alert(")]
     SA -->|"P1-P5"| BUFFER[_trigger_buffer]
     BUFFER -->|"deadline reached"| SEND
     SEND -->|"Context"| COUNCIL[CouncilService]

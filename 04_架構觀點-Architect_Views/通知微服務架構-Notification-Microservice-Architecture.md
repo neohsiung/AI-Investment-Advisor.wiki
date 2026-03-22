@@ -302,8 +302,8 @@ graph LR
         Sched[排程器 Pod]
     end
 
-    PG[(PostgreSQL)]
-    Redis[(Redis)]
+    PG["(PostgreSQL")]
+    Redis["(Redis")]
 
     Main -->|HTTP| Notif
     Sched -->|HTTP| Notif

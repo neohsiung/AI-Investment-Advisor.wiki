@@ -25,7 +25,7 @@
 
 ```mermaid
 graph TD
-    user((User/Webhook)) -->|Triggers| SENT[Sentinel Agent]
+    user("(User/Webhook")) -->|Triggers| SENT[Sentinel Agent]
     SENT -->|Classification & Priority| CIO[CIO Agent]
     CIO -->|Broadcast| ORCH{Swarm Orchestrator}
     

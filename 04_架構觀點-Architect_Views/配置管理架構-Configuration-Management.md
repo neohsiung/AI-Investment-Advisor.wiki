@@ -62,7 +62,7 @@ Services prioritize DB settings upon initialization, falling back to Environment
 
 ```mermaid
 graph LR
-    A(Service Init) --> B{DB Settings}
+    A("Service Init) --> B{DB Settings"}
     B -- Found --> E(Apply Config)
     B -- Not Found --> C{Environment Variables}
     C -- Found --> E

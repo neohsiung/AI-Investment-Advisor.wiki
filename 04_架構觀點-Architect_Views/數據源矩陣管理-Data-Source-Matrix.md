@@ -38,10 +38,10 @@ graph TD
         W_TV & W_Zapier & W_Github & W_IFTTT --> |FastAPI Endpoint| MCP[MCP Server / webhook]
     end
     
-    UI -.->|Saves Enabled State & Keys| DB[(Settings Storage)]
+    UI -.->|Saves Enabled State & Keys| DB["(Settings Storage")]
     CS -.->|Reads Keys| DB
     
-    CS --> SENTINEL((🦅 Sentinel Core Engine)):::sentinel
+    CS --> SENTINEL("(🦅 Sentinel Core Engine")):::sentinel
     MCP --> |process_event()| SENTINEL
     
     SENTINEL --> |Aggregate & Escalate| COUNCIL_ATS[Council Or ATS Auto-Hedge]

@@ -33,19 +33,19 @@ v4.6 延續三層式記憶架構：Hot (Redis)、Warm (PostgreSQL) 與 Cold (原
 ```mermaid
 graph TD
     subgraph Hot [🚀 Hot Memory - Cache Tier]
-        Redis[(Redis)]
+        Redis["(Redis")]
         ScopeH[ResponseCache, Session State]
         TTLH[TTL: 24h - 7d]
     end
     
     subgraph Warm [🧠 Warm Memory - Persistent Tier]
-        PG[(PostgreSQL + pgvector)]
+        PG["(PostgreSQL + pgvector")]
         ScopeW[RAG, Reranking, Preferences]
         TTLW[Permanent]
     end
     
     subgraph Cold [❄️ Cold Memory - Source Tier]
-        CSV[(Raw Files / CSV)]
+        CSV["(Raw Files / CSV")]
         ScopeC[Ingestion Sources]
     end
 

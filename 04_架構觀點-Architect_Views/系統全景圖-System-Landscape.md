@@ -45,14 +45,14 @@ graph TD
     UI["Dashboard (Streamlit)<br/>services/dashboard"] -->|SQL| DB["PostgreSQL + pgvector"]
     UI -->|HTTP| MCP_Serv["MCP Microservice<br/>services/mcp_server"]
     Sch["Scheduler (Daemon)<br/>services/scheduler"] -->|Trigger| Agents["Agent Swarm (Clusters & Council)"]
-    Agents -->|Direct Call| Local[Local Skills (Registry)]
+    Agents -->|Direct Call| Local["Local Skills (Registry")]
     Agents -->|HTTP| MCP_Serv
     MCP_Serv -->|Financial Data| APIs[Polygon/FMP/FRED/Tavily]
     Local -->|Search/Compute| APIs
 
     subgraph "Milestone 5: Trading & Defense
         ATS[AutomatedTradingService]
-        WHS[WebhookService (FastAPI)]
+        WHS["WebhookService (FastAPI")]
     end
 
     subgraph "Multi-Broker"
@@ -117,7 +117,7 @@ graph TD
 graph LR
     subgraph Self-Hosted Infrastructure["Local Docker Compose / Cloud Run"]
         Ing["Traefik / Nginx Ingress"] --> Dashboard["services/dashboard"]
-        Dashboard --> DB[Postgres (pgvector)]
+        Dashboard --> DB["Postgres (pgvector")]
         Dashboard --> Redis[Redis Cache]
         
         Scheduler["services/scheduler"] -->|Trigger| Agents[Core Agents]
@@ -133,7 +133,7 @@ graph LR
     
     subgraph Observability[SigNoz APM Stack]
         OTel --> ClickHouse[ClickHouse]
-        ClickHouse --> SigNozUI[SigNoz Dashboard (Port 8080)]
+        ClickHouse --> SigNozUI["SigNoz Dashboard (Port 8080")]
     end
     
     DB --> Storage[Persistence Storage]
@@ -148,7 +148,7 @@ graph LR
 ```mermaid
 graph LR
     Ext["External Alerts (TradingView/LINE)"] -->|"Webhook (POST)"| Ngrok[Ngrok Tunnel]
-    Ngrok -->|"Forward"| WHS[WebhookService (Port 8000)]
+    Ngrok -->|"Forward"| WHS["WebhookService (Port 8000")]
     WHS -->|"Verify Signature"| Routing[Router Dispatch]
     Routing -->|"Signal Trigger"| Sentinel[SentinelService]
     Sentinel -->|"CRITICAL DANGER"| ATS[AutomatedTradingService]

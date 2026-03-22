@@ -42,10 +42,10 @@
 #### 2.1 系統容器視角 (Container Diagram)
 ```mermaid
 graph TD
-    UI[Dashboard (Streamlit)] --> DB[Postgres DB]
-    UI --> MCP_Serv[MCP Microservice (FastAPI)]
-    Sch[Scheduler (Daemon)] --> Agents["Agent Swarm (7 Agents + Council)"]
-    Agents --> Local[Local Skills (Registry)]
+    UI["Dashboard (Streamlit")] --> DB[Postgres DB]
+    UI --> MCP_Serv["MCP Microservice (FastAPI")]
+    Sch["Scheduler (Daemon")] --> Agents["Agent Swarm (7 Agents + Council)"]
+    Agents --> Local["Local Skills (Registry")]
     Agents --> MCP_Serv
     MCP_Serv --> APIs[Polygon/FMP/FRED/Tavily]
     Local --> APIs

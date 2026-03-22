@@ -22,7 +22,7 @@ The system uses the **Adapter Pattern** and **Abstract Factory** to isolate busi
 
 ```mermaid
 graph TD
-    User((User)) --> DB[PostgreSQL]
+    User("(User")) --> DB[PostgreSQL]
     Workflow[Workflow Service] --> Factory[BrokerFactory]
     Scheduler[Scheduler Service] --> Factory
     

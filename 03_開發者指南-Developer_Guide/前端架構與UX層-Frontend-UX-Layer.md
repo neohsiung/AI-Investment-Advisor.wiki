@@ -20,10 +20,10 @@
 
 ```mermaid
 graph TD
-    Page[UI View Layer (Streamlit Pages)] --> Service[Service Layer (Orchestration)]
-    Service --> Repo[Repository Layer (Data Access)]
+    Page["UI View Layer (Streamlit Pages")] --> Service["Service Layer (Orchestration")]
+    Service --> Repo["Repository Layer (Data Access")]
     Service --> Ext["External APIs / Agents"]
-    Service --> Calc[Domain Logic (Calculators)]
+    Service --> Calc["Domain Logic (Calculators")]
 ```
 
 #### 1.1 職責定義 (Roles & Responsibilities)
@@ -44,9 +44,9 @@ graph TD
 
 ```mermaid
 graph LR
-    Init[__init__()] --> Config[set_page_config()]
-    Config --> Auth[check_auth()]
-    Auth --> Run[run()]
+    Init["__init__(")] --> Config["set_page_config(")]
+    Config --> Auth["check_auth(")]
+    Auth --> Run["run(")]
     Run --> Render["render() — 子類覆寫"]
 ```
 

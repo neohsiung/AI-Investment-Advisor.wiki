@@ -61,7 +61,7 @@ graph TB
 
     subgraph 持久化 Persistence
         TR[TransactionRepository]
-        DB[(PostgreSQL)]
+        DB["(PostgreSQL")]
     end
 
     subgraph 外部 API
