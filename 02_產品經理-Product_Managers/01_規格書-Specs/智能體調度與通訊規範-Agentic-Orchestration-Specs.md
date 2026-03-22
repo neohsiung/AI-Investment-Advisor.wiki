@@ -48,18 +48,18 @@ sequenceDiagram
     
     A->>R: Goal / Prompt
     loop Think-Act-Observe
-        R->>R: Think (Evaluate needed tools)
-        R->>H: Act (Dispatch CALL instruction)
+        R->>R: "Think (Evaluate needed tools)"
+        R->>H: "Act (Dispatch CALL instruction)"
         
         alt is Local Skill
             H->>L: Execute Python Logic directly
-            L-->>R: Return JSON result (Fast)
+            L-->>R: "Return JSON result (Fast)"
         else is Remote MCP
             H->>M: Send JSON-RPC over stdio
             M-->>R: Return Provider Data
         end
         
-        R->>A: Observe (Analyze and synthesize result)
+        R->>A: "Observe (Analyze and synthesize result)"
     end
 ```
 

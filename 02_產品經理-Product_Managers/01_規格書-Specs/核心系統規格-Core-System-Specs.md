@@ -79,7 +79,7 @@ sequenceDiagram
         Agents->>MCP:"調用搜尋 (Tavily) / 數據 (FMP/FRED/Polygon)"
         MCP-->>Agents: 返回搜尋結果/技術指標/財報
     end
-    Agents-->>CIO: 返回分項報告 (Markdown)
+    Agents-->>CIO: "返回分項報告 (Markdown)"
     CIO->>CIO: 交叉驗證與權重分配
     CIO-->>User: 返回最終 CIO 戰略建議
 ```

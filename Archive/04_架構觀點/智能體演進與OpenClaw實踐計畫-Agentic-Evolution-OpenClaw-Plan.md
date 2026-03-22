@@ -43,14 +43,14 @@ flowchart TD
     
     %% 主進程
     subgraph Agentic Orchestrator [Agent System (Temporal Workflow + Gateway)]
-        Gateway <--> SessionManager[Session Manager & Lane FIFO]
+        Gateway <--> SessionManager["Session Manager & Lane FIFO"]
         Heartbeat["Selective Heartbeat \n(Critical Agents Only")] -.->|Silent Turn| SessionManager
     end
 
     %% 智能體與記憶庫交互
     subgraph Multi Agent Swarm [9 Independent Agents]
-        SessionManager <-->"ReAct[Agent 1: Captain]
-        SessionManager <-->"ReAct2[Agent 2: Sentinel...]
+        SessionManager <--> ReAct[Agent 1: Captain"]
+        SessionManager <--> ReAct2[Agent 2: Sentinel..."]
         SessionManager <--> ReAct9[Agent N]
     end
     

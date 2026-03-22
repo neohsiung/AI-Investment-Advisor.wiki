@@ -50,7 +50,7 @@ graph TD
     MCP_Serv -->|Financial Data| APIs[Polygon/FMP/FRED/Tavily]
     Local -->|Search/Compute| APIs
 
-    subgraph "Milestone 5: Trading & Defense
+subgraph "Milestone 5: Trading & Defense"
         ATS[AutomatedTradingService]
         WHS["WebhookService (FastAPI")]
     end
@@ -86,12 +86,12 @@ graph TD
 
 ```mermaid
 graph TD
-    L1(L1: 存取層 Access<br/>ChannelAdapter) --> L2
-    L2(L2: 控制層 Control<br/>LaneManager) --> L3
-    L3(L3: 認知層 Cognitive<br/>AgentRuntime) --> L4
-    L4(L4: 記憶層 Memory<br/>VectorRepository) --> L5
-    L5(L5: 互動層 Interactive<br/>A2A Protocol) --> L6
-    L6(L6: 策略層 Strategic<br/>StrategyEngine)
+    L1("L1: 存取層 Access<br/>ChannelAdapter") --> L2
+    L2("L2: 控制層 Control<br/>LaneManager") --> L3
+    L3("L3: 認知層 Cognitive<br/>AgentRuntime") --> L4
+    L4("L4: 記憶層 Memory<br/>VectorRepository") --> L5
+    L5("L5: 互動層 Interactive<br/>A2A Protocol") --> L6
+    L6("L6: 策略層 Strategic<br/>StrategyEngine")
     
     style L1 fill:#f9f,stroke:#333
     style L6 fill:#bbf,stroke:#333

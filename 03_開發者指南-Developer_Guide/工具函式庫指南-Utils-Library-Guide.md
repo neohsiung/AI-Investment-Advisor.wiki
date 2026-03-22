@@ -94,7 +94,7 @@ stateDiagram-v2
     Google_Auth --> FastAPI_Callback: 獲取 Token & Set-Cookie
     FastAPI_Callback --> AUTHENTICATED: 導向 port 8501
     AUTHENTICATED --> Resolve_UUID: 查詢/建立使用者
-    Resolve_UUID --> "[*]: 回傳 user dict
+Resolve_UUID --> "[*]: 回傳 user dict"
 ```
 
 #### 回傳值
@@ -158,7 +158,7 @@ flowchart LR
     D[Manual Toggle] -->|priority| C
     C --> E[ThemeService]
     F[light.json / dark.json] --> E
-    E --> G[:root CSS vars]
+    E --> G[":root CSS vars"]
 ```
 
 - 22 個 Design Tokens：語意色彩（success/warning/danger/info + bg 變體）、陰影、漸層
@@ -214,13 +214,13 @@ sequenceDiagram
     participant Auth as auth_guard
     participant UI as ui.py
 
-    Page->>Base:run()
-    Base->>Base:setup_page()
-    Base->>Auth:handle_auth()
+    Page->>Base:"run()"
+    Base->>Base:"setup_page()"
+    Base->>Auth:"handle_auth()"
     Auth-->>Base: user dict
-    Base->>UI:render_sidebar(user)
-    Base->>Base:render_header()
-    Base->>Page:render() [抽象方法]
+    Base->>UI:"render_sidebar(user)"
+    Base->>Base:"render_header()"
+    Base->>Page:"render() [抽象方法]"
 ```
 
 ---

@@ -56,14 +56,14 @@ sequenceDiagram
     participant Council as "Council (Map-Reduce)"
     participant Synthesis as "CIO (Report Synthesis)"
     
-    Planner->>Router: 生成 ExecutionPlan & 複雜度評分
+    Planner->>Router: "生成 ExecutionPlan & 複雜度評分"
     Router-->>Macro: 分配 Fast/Smart 算力
-    Workflow->>Workflow: 取得即時宏觀指標 (Macro Data)
+    Workflow->>Workflow: "取得即時宏觀指標 (Macro Data)"
     Macro->>Sector: 傳遞週期配置
     Sector->>Council: 指定關注板塊
     Council-->>Workflow: 聚合個股掃描結論
     Workflow->>Synthesis: 注入宏觀數據與初步分析
-    Synthesis->>Synthesis: 執行多層次深度辯論 (Progressive Debate)
+    Synthesis->>Synthesis: "執行多層次深度辯論 (Progressive Debate)"
     Synthesis-->>Workflow: 產出帶有辯論紀錄的總結報告
 ```
 

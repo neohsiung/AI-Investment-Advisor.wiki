@@ -34,11 +34,11 @@ graph TB
         IS[InteractionService]
         IC[IntentClassifier]
         AF[AgentFactory]
-        SA[SentimentAgent<br/>fast tier]
+        SA["SentimentAgent<br/>fast tier"]
     end
 
     subgraph Domain
-        IIC[IIntentClassifier<br/>Interface]
+        IIC["IIntentClassifier<br/>Interface"]
     end
 
     LINE -->|webhook text| IS
@@ -164,10 +164,10 @@ sequenceDiagram
     CH->>IS:"handle_text_response(user_id, text)"
     IS->>IS: 解析內部 user_id
     IS->>VS:"verify_any_reply(user_id, text)"
-    VS-->>IS: false (非驗證訊息)
+    VS-->>IS: "false (非驗證訊息)"
     IS->>IS: 查找待審核請求
     IS->>IC:"classify(text)"
-    IC-->>IS: "APPROVE" / "REJECT" / "UNKNOWN
+IC-->>IS: "APPROVE" / "REJECT" / "UNKNOWN"
     
     alt APPROVE 或 REJECT
         IS->>PR:"handle_response(request_id, intent)"

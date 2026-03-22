@@ -79,7 +79,7 @@ sequenceDiagram
     participant Remote as MCP Microservice
     participant Logic as Business Service
 
-    Agent->>Agent: Parse 'CALL:' from LLM
+    Agent->>Agent: "Parse 'CALL:' from LLM"
     alt Is Local Skill?
         Agent->>Local:"execute(tool_name, args)"
         Local->>Logic:"Direct Call (Fast)"
@@ -87,7 +87,7 @@ sequenceDiagram
         Agent->>Remote: POST /tools/call/
         Remote->>Logic:"Distributed Call (Scalable)"
     end
-    Logic-->>Agent: JSON Result -> Observations
+    Logic-->>Agent: "JSON Result -> Observations"
 ```
 
 ### 4. 交付與通知協定 (Delivery & Notification Protocols)

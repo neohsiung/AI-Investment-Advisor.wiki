@@ -164,8 +164,8 @@ The final decision of the Council is no longer just a plain text summary; it mus
 
 ```mermaid
 flowchart TD
-    Start[Event: High VIX or Panic News] --> Cond1{is_extreme == True?}
-    Cond1 -- Yes --> Cond2{Decision contains<br/>'liquidate', 'hedge', 'panic'?}
+    Start["Event: High VIX or Panic News"] --> Cond1{is_extreme == True?}
+    Cond1 -- Yes --> Cond2{"Decision contains<br/>'liquidate', 'hedge', 'panic'?"}
     Cond1 -- No --> Normal[Wake Council for Debate]
     
     Cond2 -- Yes --> Trigger[Fire _trigger_emergency_protocol]

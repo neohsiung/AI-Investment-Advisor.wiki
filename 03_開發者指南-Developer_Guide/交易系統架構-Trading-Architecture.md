@@ -26,7 +26,7 @@ graph TD
     Workflow[Workflow Service] --> Factory[BrokerFactory]
     Scheduler[Scheduler Service] --> Factory
     
-    subgraph "Milestone 5: Automated Trading & Defense
+subgraph "Milestone 5: Automated Trading & Defense"
         ATS[AutomatedTradingService]
     end
     

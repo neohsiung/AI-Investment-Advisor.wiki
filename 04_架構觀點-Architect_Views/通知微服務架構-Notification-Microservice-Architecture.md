@@ -24,7 +24,7 @@ graph TB
         WF[WorkflowService]
         Sent[SentinelService]
         CS[CouncilService]
-        Notifier[EmailNotifier<br>src/notifier.py]
+        Notifier["EmailNotifier<br>src/notifier.py"]
     end
 
     subgraph 通知微服務 Notification Microservice
@@ -175,15 +175,15 @@ sequenceDiagram
     
     NS->>Adapter:"asyncio.gather(*tasks) 並行發送"
     Adapter-->>NS: results
-    NS-->>API: {adapter_name: (success, message)}
+    NS-->>API: "{adapter_name: (success, message)}"
 
     Note over Adapter,NS: 雙向互動流程 (Two-way Interaction Loop)
-    Adapter->>NS: "handle_text_response(adapter, user_id, text)
-    NS->>IS: "路由至 InteractionService
-    IS->>VS: "若無匹配 Request，委派至 VerificationService
-    VS->>UR: "verify_reply(user_id, text, channel)
+    Adapter->>NS:" "handle_text_response(adapter, user_id, text)"
+NS->>IS: "路由至 InteractionService"
+IS->>VS: "若無匹配 Request，委派至 VerificationService"
+    VS->>UR:" "verify_reply(user_id, text, channel)"
     UR-->>VS: verified
-    VS->>NS: "發送成功確認通知
+VS->>NS: "發送成功確認通知"
 ```
 
 **身分解析邏輯** (`_resolve_channel_id`):

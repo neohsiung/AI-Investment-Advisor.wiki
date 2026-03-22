@@ -35,7 +35,7 @@ graph TD
     subgraph Hot [🚀 Hot Memory - Cache Tier]
         Redis["(Redis")]
         ScopeH[ResponseCache, Session State]
-        TTLH[TTL: 24h - 7d]
+        TTLH["TTL: 24h - 7d"]
     end
     
     subgraph Warm [🧠 Warm Memory - Persistent Tier]
@@ -104,7 +104,7 @@ sequenceDiagram
     alt Approaching 80% or <4000 tokens left
         MS->>GW: Trigger Reserve Floor
         GW->>A: Silent Pre-Compaction Flush Prompt
-        A->>DB: Save critical state & keywords
+        A->>DB: "Save critical state & keywords"
         A-->>GW: Return NO_REPLY
         GW->>MS: Archive older 80% to DB
         MS->>MS: Retain recent 20% raw history

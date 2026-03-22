@@ -167,7 +167,7 @@ sequenceDiagram
     participant MCP as McpServer
 
     Agent->>SL:"load_skills()"
-    SL-->>Agent: Dict[name, Skill]
+    SL-->>Agent: "Dict[name, Skill]"
     Agent->>SR:"bind_skills_to_agent(agent)"
     
     loop 每個已載入的 Skill

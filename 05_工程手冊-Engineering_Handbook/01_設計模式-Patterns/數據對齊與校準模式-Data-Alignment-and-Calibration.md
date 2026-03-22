@@ -33,9 +33,9 @@ sequenceDiagram
     participant R as TransactionRepository
     participant M as MarketDataService
 
-    D->>R: 獲取持倉資料 (Holdings)
-    D->>M: 獲取實時市價 (Current Prices)
-    D->>A: 計算指標 (calculate_metrics)
+    D->>R: "獲取持倉資料 (Holdings)"
+    D->>M: "獲取實時市價 (Current Prices)"
+    D->>A: "計算指標 (calculate_metrics)"
     
     loop 對於每個 Ticker
         A->>A: 檢查是否符合 Anchor 命名規範
@@ -46,7 +46,7 @@ sequenceDiagram
         end
     end
     
-    A-->>D: 返回對齊後的指標 (NLV, Gross, etc.)
+    A-->>D: "返回對齊後的指標 (NLV, Gross, etc.)"
 ```
 
 ## 損益定義標準化 (PnL Standardization)

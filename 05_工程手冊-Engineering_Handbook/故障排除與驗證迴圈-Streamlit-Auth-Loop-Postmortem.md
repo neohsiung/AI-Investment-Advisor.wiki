@@ -60,29 +60,29 @@ sequenceDiagram
 
     Note over B, S:"❌ Buggy Flow (Rerun Abort)"
     B->>S: Access Page
-    S->>S: Render Login UI & stx.CookieManager
+    S->>S: "Render Login UI & stx.CookieManager"
     S->>S:"Fetch Cookie (Returns None/Init)"
-    S-->>S: st.rerun() throws Exception
+    S-->>S: "st.rerun() throws Exception"
     Note over S: Page Thread Killed!<br/>UI NEVER sent to browser!
     S-xB: Data Drop
     
     Note over B, C:"✅ Fixed Flow (Wait & Stop)"
     B->>S: Access Page
-    S->>S: Render Login UI & stx.CookieManager
-    S->>S: state = "LOADING
+    S->>S: "Render Login UI & stx.CookieManager"
+S->>S: state = "LOADING"
     S->>S:"st.stop()"
     S->>B: Flush UI DOM to Browser
-    B->>C: Mount iframe & Run React JS
+    B->>C: "Mount iframe & Run React JS"
     C->>B: Read Cookie
     C->>S:"Send Cookie (Triggers auto re-run)"
 
     Note over B, S: "🚀 Ultimate Fix: FastAPI Auth Hub (v1.2)
-    B->>S: Click "Login with Google" (<a> tag)
-    S->>F: Redirect to FastAPI (port 8000)
+    B->>S: "Click "Login with Google" (<a> tag)"
+    S->>F: "Redirect to FastAPI (port 8000)"
     F->>F: Complete Google OAuth Flow
-    F->>B: Set-Cookie (HTTP 302 Redirect)
-    B->>S: Back to Dashboard (port 8501)
-    S->>S: st.context.cookies.get() [Sync/Reliable]
+    F->>B: "Set-Cookie (HTTP 302 Redirect)"
+    B->>S: "Back to Dashboard (port 8501)"
+    S->>S: "st.context.cookies.get() [Sync/Reliable]"
     S->>B: Render Dashboard
 ```
 
