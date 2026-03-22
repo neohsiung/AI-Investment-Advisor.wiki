@@ -25,11 +25,11 @@
 
 ```mermaid
 graph TD
-    user((User/Webhook)) -->"|Triggers| SENT[Sentinel Agent]"
+    user((User/Webhook)) -->|Triggers| SENT[Sentinel Agent]
     SENT -->|Classification & Priority| CIO[CIO Agent]
     CIO -->|Broadcast| ORCH{Swarm Orchestrator}
     
-    subgraph "Milestone 5: RoleSwarm Clusters"
+    subgraph "Milestone 5: RoleSwarm Clusters
         subgraph "Sentiment Swarm"
             SENT_FAST[News Scanner]
             SENT_ADV[Social Pulse]
@@ -65,13 +65,13 @@ graph TD
     CIO <-->|Validate| RISK
     CIO <-->|Fractal Debate| COUNCIL{Council}
     
-    THEMATIC -->"|Update Theme Lists & Supply Chain| SETTINGS[""(Settings/DB")]
+    THEMATIC -->|Update Theme Lists & Supply Chain| SETTINGS["Settings/DB"]
     NARRATIVE -->|Narrative Delta & Corrections| CIO
     
     ENG -->|Generate Alpha Code & Backtest| SETTINGS
     
-    DECISION[Final Decision] -->|"Extract Trades"| ACT_EXT[ActionExtractor Agent]
-    ACT_EXT -->|"Structured Orders"| ATS[Automated Trading Service]
+    DECISION[Final Decision] -->|Extract Trades| ACT_EXT[ActionExtractor Agent]
+    ACT_EXT -->|Structured Orders| ATS[Automated Trading Service]
 ```
 
 ### 1. 代理人建構 (Agent Construction)
@@ -122,19 +122,19 @@ sequenceDiagram
     participant SmartTier as "🧠 Smart Tier (Analyst)"
     participant AdvTier as "🚀 Advanced Tier (Modeler)"
     
-    Orchestrator->>FastTier:"Dispatch (asyncio.gather)"
-    Orchestrator->>SmartTier:"Dispatch (asyncio.gather)"
-    Orchestrator->>AdvTier:"Dispatch (asyncio.gather)"
+    Orchestrator->>FastTier: "Dispatch (asyncio.gather)
+    Orchestrator->>SmartTier: "Dispatch (asyncio.gather)
+    Orchestrator->>AdvTier: "Dispatch (asyncio.gather)
     
-    FastTier-->>Orchestrator: Return Results (e.g. 1s)"
+    FastTier-->>Orchestrator: Return Results (e.g. 1s)
     
     alt Graceful Degradation (CRITICAL DANGER)
-        Orchestrator->>SmartTier:"Preempt (Cancel Task)"
-        Orchestrator->>AdvTier:"Preempt (Cancel Task)"
+        Orchestrator->>SmartTier: "Preempt (Cancel Task)
+        Orchestrator->>AdvTier: "Preempt (Cancel Task)
         Orchestrator-->>CIO: Emergency Stop Signal
     else Normal Processing
-        SmartTier-->>Orchestrator: Return Results (e.g. 3s)"
-        AdvTier-->>Orchestrator: Return Results (e.g. 5s)"
+        SmartTier-->>Orchestrator: Return Results (e.g. 3s)
+        AdvTier-->>Orchestrator: Return Results (e.g. 5s)
         Orchestrator->>Orchestrator: Fusion Strategy Array
         Orchestrator-->>CIO: Aggregated Deep Analysis
     end

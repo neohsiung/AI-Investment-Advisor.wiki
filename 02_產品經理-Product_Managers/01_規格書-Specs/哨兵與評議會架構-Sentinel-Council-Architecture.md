@@ -103,14 +103,14 @@
 
 ```mermaid
 graph LR
-    A["SchedulerService (Sunday 12:00)"] --> B["RiskKeywordService.discover_and_refine"]
+    A["SchedulerService (Sunday 12:00)"] --> B[RiskKeywordService.discover_and_refine]
     B --> C["Source A: Reports → LLM"]
     B --> D["Source B: event_logs → TF-IDF"]
     B --> E["Source C: ApeWisdom + Finnhub + pytrends"]
     C & D & E --> F["Dedup + UPSERT"]
     F --> G{"Count > 1000?"}
-    G -- Yes --> H["Prune lowest-weight"]
-    G -- No --> I["Refine weights"]
+    G -- Yes --> H[Prune lowest-weight]
+    G -- No --> I[Refine weights]
     H --> I
 ```
 
@@ -164,24 +164,24 @@ The final decision of the Council is no longer just a plain text summary; it mus
 
 ```mermaid
 flowchart TD
-    Start[Event:"High VIX or Panic News] --> Cond1{is_extreme == True?}"
+    Start[Event: High VIX or Panic News] --> Cond1{is_extreme == True?}
     Cond1 -- Yes --> Cond2{Decision contains<br/>'liquidate', 'hedge', 'panic'?}
-    Cond1 --"No --> Normal[Wake Council for Debate]"
+    Cond1 -- No --> Normal[Wake Council for Debate]
     
-    Cond2 --"Yes --> Trigger[Fire _trigger_emergency_protocol]"
+    Cond2 -- Yes --> Trigger[Fire _trigger_emergency_protocol]
     Cond2 -- No --> Normal
     
-    Trigger -->"Fetch[Fetch Active Tickers]"
-    Fetch -->"Loop[For each Ticker]"
+    Trigger --> Fetch[Fetch Active Tickers]
+    Fetch --> Loop[For each Ticker]
     
-    Loop -->"Sell["""AutomatedTradingService<br/>Evaluate SELL (Confidence = emergency_score")"]
-    Loop -->"Hedge["""Suggest BUY SQQQ (Confidence = hedge_score")"]
+    Loop --> Sell["AutomatedTradingService<br/>Evaluate SELL (Confidence = emergency_score)"]
+    Loop --> Hedge["Suggest BUY SQQQ (Confidence = hedge_score)"]
     
-    ATS["AutomatedTradingService"]
+    ATS[AutomatedTradingService]
     Sell --> ATS
     Hedge --> ATS
-    ATS -->|"Emergency Liquidation / Hedge"| Broker["BrokerFactory"]
-    ATS -->"Notify[Omni-Channel Alert: Emergency Liquidation]"
+    ATS -->|"Emergency Liquidation / Hedge"| Broker[BrokerFactory]
+    ATS --> Notify["Omni-Channel Alert: Emergency Liquidation"]
 ```
 
 ##### 2.1.4 擴展性與負載監控 (Scalability & Load Monitoring — v4.3.0)
@@ -262,15 +262,15 @@ sequenceDiagram
 
 ```mermaid
 graph LR
-    S["SentinelService.process_tick()"] -->|"triggers"| SA["SentinelAgent (Priority & Routing)"]
-    SA -->|"P0/Critical"| SEND["_do_send_alert()"]
-    SA -->|"P1-P5"| BUFFER["_trigger_buffer"]
+    S[SentinelService.process_tick()] -->|"triggers"| SA["SentinelAgent (Priority & Routing)"]
+    SA -->|"P0/Critical"| SEND[_do_send_alert()]
+    SA -->|"P1-P5"| BUFFER[_trigger_buffer]
     BUFFER -->|"deadline reached"| SEND
-    SEND -->|"Context"| COUNCIL["CouncilService"]
-    COUNCIL -->|"Unstructured Text"| ACT["ActionExtractorAgent"]
-    ACT -->|"JSON Orders + [CONVINCING_ACTION]"| ATS["AutomatedTradingService"]
-    ACT -->|"Report"| LINE["LINE Push"]
-    ATS -->|"Order"| BROKER["BrokerFactory"]
+    SEND -->|"Context"| COUNCIL[CouncilService]
+    COUNCIL -->|"Unstructured Text"| ACT[ActionExtractorAgent]
+    ACT -->|"JSON Orders + [CONVINCING_ACTION]"| ATS[AutomatedTradingService]
+    ACT -->|"Report"| LINE[LINE Push]
+    ATS -->|"Order"| BROKER[BrokerFactory]
 ```
 
 1.  **多維偵測**: `SentinelService.process_tick()` 並行執行 5 維度檢測。

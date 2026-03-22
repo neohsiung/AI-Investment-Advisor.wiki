@@ -70,12 +70,12 @@ sequenceDiagram
     S->>M: Fetch 252d Historical Data
     M-->>S: OHLCV / Volatility
     S->>S: Calculate Percentile-based Thresholds
-    S->>R:"update_threshold(key, value,""System-Stats", rationale)
+    S->>R: update_threshold(key, value, "System-Stats", rationale)
     
     Note over ER: Weekly Scheduled Optimization
-    ER->>D:"Query event_logs (Last 7 Days)"
+    ER->>D: "Query event_logs (Last 7 Days)
     ER->>ER: Analyze Alert Density & Noise
-    ER->>R:"update_threshold(key, optimized_val,""ExperienceReplay", rationale)
+    ER->>R: update_threshold(key, optimized_val, "ExperienceReplay", rationale)
 ```
 
 ### 3. 設定與管理 (Configuration)

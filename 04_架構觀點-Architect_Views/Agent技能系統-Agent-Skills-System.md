@@ -108,17 +108,17 @@ class Skill:
 
 ```mermaid
 flowchart TD
-    START[load_skills] -->"WALK[os.walk 遞迴掃描]"
+    START[load_skills] --> WALK[os.walk 遞迴掃描]
     WALK --> FIND{找到 SKILL.md?}
-    FIND -->"|是| PARSE[_parse_skill_file]"
-    FIND -->"|否| NEXT[繼續掃描]"
-    PARSE -->"YAML[解析 YAML Frontmatter]"
+    FIND --> |是| PARSE[_parse_skill_file]
+    FIND --> |否| NEXT[繼續掃描]
+    PARSE --> YAML[解析 YAML Frontmatter]
     YAML --> CHECK_NAME{有 name 欄位?}
-    CHECK_NAME -->"|否| SKIP[跳過]"
+    CHECK_NAME --> |否| SKIP[跳過]
     CHECK_NAME -->|是| CHECK_OS{OS 限制檢查}
     CHECK_OS -->|不符合| SKIP
-    CHECK_OS -->"|符合| CREATE[建立 Skill 物件]"
-    CREATE -->"REGISTER[加入 self.skills]"
+    CHECK_OS --> |符合| CREATE[建立 Skill 物件]
+    CREATE --> REGISTER[加入 self.skills]
     REGISTER --> NEXT
     NEXT --> WALK
 ```
@@ -167,7 +167,7 @@ sequenceDiagram
     participant MCP as McpServer
 
     Agent->>SL:"load_skills()"
-    SL-->>Agent: Dict[name, Skill]"
+    SL-->>Agent: Dict[name, Skill]
     Agent->>SR:"bind_skills_to_agent(agent)"
     
     loop 每個已載入的 Skill
@@ -411,10 +411,10 @@ The **Agent Skills System** (OpenClaw Skill System) is a declarative tool extens
 
 ```mermaid
 flowchart TD
-    A["1. mkdir src/agents/skills/my_skill/"] --> B["2. 撰寫 metadata.json"]
-    B --> C["3. 撰寫 SKILL.md"]
+    A["1. mkdir src/agents/skills/my_skill/"] --> B[2. 撰寫 metadata.json]
+    B --> C[3. 撰寫 SKILL.md]
     C --> D["4. registry.py 新增 impl + register"]
-    D --> E["5. SkillLoader 驗證"]
+    D --> E[5. SkillLoader 驗證]
     E --> F["6. 寫測試 + pytest"]
 ```
 

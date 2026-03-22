@@ -42,24 +42,24 @@
 #### 2.1 系統容器視角 (Container Diagram)
 ```mermaid
 graph TD
-    UI[""Dashboard (Streamlit")"] -->"|SQL| DB[""(Postgres DB")]
-    UI -->"|HTTP| MCP_Serv["""MCP Microservice (FastAPI")"]
-    Sch[""Scheduler (Daemon")"] -->"|Trigger| Agents["""Agent Swarm (7 Agents + Council")"]
-    Agents -->"|Direct Call| Local["""Local Skills (Registry")"]
-    Agents -->|HTTP| MCP_Serv
-    MCP_Serv -->"|Financial Data| APIs[Polygon/FMP/FRED/Tavily]"
-    Local -->|Search/Compute| APIs
+    UI[Dashboard (Streamlit)] --> DB[Postgres DB]
+    UI --> MCP_Serv[MCP Microservice (FastAPI)]
+    Sch[Scheduler (Daemon)] --> Agents["Agent Swarm (7 Agents + Council)"]
+    Agents --> Local[Local Skills (Registry)]
+    Agents --> MCP_Serv
+    MCP_Serv --> APIs[Polygon/FMP/FRED/Tavily]
+    Local --> APIs
 
     subgraph "Multi-Broker"
-        BF[BrokerFactory] -->"ET[Etoro] & FU[Futu] & IK[IBKR]"
+        BF[BrokerFactory] --> ET[Etoro] & FU[Futu] & IK[IBKR]
     end
 
-    Agents -->|Orders| BF
+    Agents --> BF
     subgraph "Delivery"
-        NS[NotificationService] -->"LNA[LINE Adapter] & MA[Email Adapter] & WA[Web Adapter]"
+        NS[NotificationService] --> LNA[LINE Adapter] & MA[Email Adapter] & WA[Web Adapter]
     end
 
-    Agents -->|Results| NS
+    Agents --> NS
 ```
 
 #### 2.2 六層智能作業系統模型 (6-Layer Agentic OS)

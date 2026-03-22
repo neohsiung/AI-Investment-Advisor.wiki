@@ -42,14 +42,14 @@
 ```mermaid
 graph TD
     A[代碼提交 Code Commit] --> B{資安掃描 Scan}
-    B -->"| Bandit | C[SAST 靜態檢查]"
-    B -->"| Safety | D[依賴項漏洞檢查]"
-    B -->"| Pip-audit | E[OSV 資料庫對比]"
+    B --> | Bandit | C[SAST 靜態檢查]
+    B --> | Safety | D[依賴項漏洞檢查]
+    B --> | Pip-audit | E[OSV 資料庫對比]
     C --> F{通過審核?}
     D --> F
     E --> F
-    F -->"| Yes | G[映像檔建置 Image Build]"
-    F -->"| No | H[修補漏洞 Fix/Patch]"
+    F --> | Yes | G[映像檔建置 Image Build]
+    F --> | No | H[修補漏洞 Fix/Patch]
     H --> A
 ```
 

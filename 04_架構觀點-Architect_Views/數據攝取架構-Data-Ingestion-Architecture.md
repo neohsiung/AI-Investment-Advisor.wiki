@@ -61,7 +61,7 @@ graph TB
 
     subgraph 持久化 Persistence
         TR[TransactionRepository]
-        DB["(PostgreSQL")]
+        DB[(PostgreSQL)]
     end
 
     subgraph 外部 API
@@ -220,14 +220,14 @@ class BaseIngestor(ABC):
 
 ```mermaid
 flowchart LR
-    A[CSV 上傳] -->"B[DataFrame 解析]"
-    B -->"C[欄位正規化]"
-    C -->"D[資料驗證]"
+    A[CSV 上傳] --> B[DataFrame 解析]
+    B --> C[欄位正規化]
+    C --> D[資料驗證]
     D --> E{驗證通過?}
-    E -->"|是| F[原子批次寫入]"
-    E -->"|否| G[拋出 ValueError]"
-    F -->"H[Commit]"
-    G -->"I[Rollback]"
+    E --> |是| F[原子批次寫入]
+    E --> |否| G[拋出 ValueError]
+    F --> H[Commit]
+    G --> I[Rollback]
 ```
 
 1. **Validation**: 檢查資料完整性（必填欄位、數值格式）

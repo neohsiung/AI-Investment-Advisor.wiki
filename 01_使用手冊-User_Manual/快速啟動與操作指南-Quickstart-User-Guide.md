@@ -24,14 +24,14 @@
 系統支持手動輸入、CSV 匯入與 API 自動同步，並交由 Agent Swarm 進行決策與代碼演化。
 ```mermaid
 graph LR
-    User[使用者/Webhook] -->"|訊號/輸入| DM[系統入口]"
-    DM -->"|分析| Swarm[Agent Swarm Clusters]"
+    User["使用者/Webhook"] -->|訊號/輸入| DM[系統入口]
+    DM -->|分析| Swarm[Agent Swarm Clusters]
     Swarm -->|交易提案| ATS{AutomatedTradingService}
-    ATS -->"|Confidence >= Threshold| Exec[自動下單]"
-    ATS -->"|Confidence < Threshold| Appr[等待人工審批]"
+    ATS -->|Confidence >= Threshold| Exec[自動下單]
+    ATS -->|Confidence < Threshold| Appr[等待人工審批]
     
     subgraph "Evolution Loop"
-        Swarm -->"|績效回饋| Eng[SystemEngineerAgent]"
+        Swarm -->|績效回饋| Eng[SystemEngineerAgent]
         Eng -->|Alpha 基因演算| Swarm
     end
 ```
@@ -180,7 +180,7 @@ sequenceDiagram
     participant SEN as SentinelService
     participant ATS as AutoTradingService
     
-    TV->>WHS:"POST /webhook/tradingview (Payload: BUY/SELL)"
+    TV->>WHS:"POST /webhook/tradingview (Payload: BUY/SELL)
     WHS->>WHS: Verify Security Token
     
     WHS->>SEN:"_trigger_emergency_protocol(event)"

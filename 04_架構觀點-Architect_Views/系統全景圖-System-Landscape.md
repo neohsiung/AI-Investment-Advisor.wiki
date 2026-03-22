@@ -42,21 +42,21 @@
 
 ```mermaid
 graph TD
-    UI[""Dashboard (Streamlit")<br/>services/dashboard"] -->"|SQL| DB[""(PostgreSQL + pgvector")]
-    UI -->"|HTTP| MCP_Serv[""MCP Microservice<br/>services/mcp_server"]
-    Sch[""Scheduler (Daemon")<br/>services/scheduler"] -->"|Trigger| Agents["""Agent Swarm (Clusters & Council")"]
-    Agents -->"|Direct Call| Local["""Local Skills (Registry")"]
+    UI["Dashboard (Streamlit)<br/>services/dashboard"] -->|SQL| DB["PostgreSQL + pgvector"]
+    UI -->|HTTP| MCP_Serv["MCP Microservice<br/>services/mcp_server"]
+    Sch["Scheduler (Daemon)<br/>services/scheduler"] -->|Trigger| Agents["Agent Swarm (Clusters & Council)"]
+    Agents -->|Direct Call| Local[Local Skills (Registry)]
     Agents -->|HTTP| MCP_Serv
-    MCP_Serv -->"|Financial Data| APIs[Polygon/FMP/FRED/Tavily]"
+    MCP_Serv -->|Financial Data| APIs[Polygon/FMP/FRED/Tavily]
     Local -->|Search/Compute| APIs
 
-    subgraph "Milestone 5: Trading & Defense"
+    subgraph "Milestone 5: Trading & Defense
         ATS[AutomatedTradingService]
-        WHS["WebhookService (FastAPI")]
+        WHS[WebhookService (FastAPI)]
     end
 
     subgraph "Multi-Broker"
-        BF[BrokerFactory] -->"ET[Etoro] & IK[IBKR]"
+        BF[BrokerFactory] --> ET[Etoro] & IK[IBKR]
     end
 
     Agents -->|Auto-Hedge/Orders| ATS
@@ -64,7 +64,7 @@ graph TD
     WHS -->|Trigger| Agents
     
     subgraph "Standalone Notification Microservice"
-        NS[""NotificationService (FastAPI")<br/>services/notification"] -->"LNA[LINE Adapter] & MA[Email Adapter] & WA[Web Adapter]"
+        NS["NotificationService (FastAPI)<br/>services/notification"] --> LNA[LINE Adapter] & MA[Email Adapter] & WA[Web Adapter]
     end
 
     Agents -->|HTTP /notify| NS
@@ -116,27 +116,27 @@ graph TD
 ```mermaid
 graph LR
     subgraph Self-Hosted Infrastructure["Local Docker Compose / Cloud Run"]
-        Ing["Traefik / Nginx Ingress"] -->"Dashboard[""services/dashboard"]
-        Dashboard -->"DB["""Postgres (pgvector")"]
-        Dashboard -->"Redis[""Redis Cache"]
+        Ing["Traefik / Nginx Ingress"] --> Dashboard["services/dashboard"]
+        Dashboard --> DB[Postgres (pgvector)]
+        Dashboard --> Redis[Redis Cache]
         
-        Scheduler["services/scheduler"] -->"|Trigger| Agents[""Core Agents"]
-        Scheduler -->"|Notify| Notif[""services/notification"]
+        Scheduler["services/scheduler"] -->|Trigger| Agents[Core Agents]
+        Scheduler -->|Notify| Notif["services/notification"]
         
-        MCP_Serv["services/mcp_server"] -->"|Data| APIs[Polygon/FMP]"
+        MCP_Serv["services/mcp_server"] -->|Data| APIs[Polygon/FMP]
         
-        Dashboard -.->|OTLP| OTel["OTel Collector"]
+        Dashboard -.->|OTLP| OTel[OTel Collector]
         Scheduler -.->|OTLP| OTel
         MCP_Serv -.->|OTLP| OTel
         Notif -.->|OTLP| OTel
     end
     
-    subgraph Observability["SigNoz APM Stack"]
-        OTel -->"ClickHouse[""(ClickHouse")]
-        ClickHouse -->"SigNozUI["""SigNoz Dashboard (Port 8080")"]
+    subgraph Observability[SigNoz APM Stack]
+        OTel --> ClickHouse[ClickHouse]
+        ClickHouse --> SigNozUI[SigNoz Dashboard (Port 8080)]
     end
     
-    DB -->"Storage[""Persistence Storage"]
+    DB --> Storage[Persistence Storage]
 ```
 
 #### 3.2 外部事件與 Webhook 架構 (External Event & Webhook Architecture)
@@ -147,12 +147,12 @@ graph LR
 
 ```mermaid
 graph LR
-    Ext[""External Alerts (TradingView/LINE")"] -->|"Webhook (POST)"| Ngrok["Ngrok Tunnel"]
-    Ngrok -->|"Forward"| WHS[""WebhookService (Port 8000")"]
-    WHS -->|"Verify Signature"| Routing["Router Dispatch"]
-    Routing -->|"Signal Trigger"| Sentinel["SentinelService"]
-    Sentinel -->|"CRITICAL DANGER"| ATS["AutomatedTradingService"]
-    ATS -->|"Emergency Liquidation / Hedge"| Broker["BrokerFactory"]
+    Ext["External Alerts (TradingView/LINE)"] -->|"Webhook (POST)"| Ngrok[Ngrok Tunnel]
+    Ngrok -->|"Forward"| WHS[WebhookService (Port 8000)]
+    WHS -->|"Verify Signature"| Routing[Router Dispatch]
+    Routing -->|"Signal Trigger"| Sentinel[SentinelService]
+    Sentinel -->|"CRITICAL DANGER"| ATS[AutomatedTradingService]
+    ATS -->|"Emergency Liquidation / Hedge"| Broker[BrokerFactory]
 ```
 
 #### 3.3 優化市場監控流 (Optimized Monitoring Flow - v1.2.0+)

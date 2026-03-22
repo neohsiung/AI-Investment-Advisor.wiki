@@ -22,23 +22,23 @@ The system uses the **Adapter Pattern** and **Abstract Factory** to isolate busi
 
 ```mermaid
 graph TD
-    User((User)) -->"|Settings| DB[""(PostgreSQL")]
-    Workflow[Workflow Service] -->"|Get Broker| Factory[BrokerFactory]"
-    Scheduler[Scheduler Service] -->|Sync| Factory
+    User((User)) --> DB[PostgreSQL]
+    Workflow[Workflow Service] --> Factory[BrokerFactory]
+    Scheduler[Scheduler Service] --> Factory
     
-    subgraph "Milestone 5: Automated Trading & Defense"
+    subgraph "Milestone 5: Automated Trading & Defense
         ATS[AutomatedTradingService]
     end
     
-    ATS -->|Check auto_trade_threshold| DB
-    ATS -->"|Execute (Confidence >= Threshold)| Factory"
-    ATS -->"|Request Approval (Confidence < Threshold)| User"
+    ATS --> DB
+    ATS --> Factory
+    ATS --> User
 
-    Factory -->|Returns| Broker{IBroker}
+    Factory --> Broker{IBroker}
     
-    Broker <|..| Etoro[""EtoroService<br/>(Official API + Bridge Fallback")"]
-    Broker <|..| Futu[""FutuService<br/>(futu-api / FutuOpenD")"]
-    Broker <|..| IBKR[""IBKRService<br/>(TWS/Client Portal - Skeleton")"]
+    Broker <|..| Etoro["EtoroService<br/>(Official API + Bridge Fallback)"]
+    Broker <|..| Futu["FutuService<br/>(futu-api / FutuOpenD)"]
+    Broker <|..| IBKR["IBKRService<br/>(TWS/Client Portal - Skeleton)"]
     
     subgraph "Infrastructure"
         Risk[RiskManager]

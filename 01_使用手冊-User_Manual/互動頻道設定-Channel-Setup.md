@@ -15,13 +15,13 @@
 
 ```mermaid
 graph LR
-    A[User/Admin] -->"|1. Create Bot/App| B(External Provider)"
-    B -->|2. Get Tokens| A
-    A -->"|3. Input Credentials| C[Dashboard Settings]"
-    C -->"|4. Save to DB| D[""(Settings DB")]
-    E[ChannelFactory] -->|5. Read Settings| D
-    E -->"|6. Instantiate Adapters| F[NotificationService]"
-    F -->"|7. Notify All| G[Users]"
+    A[User/Admin] --> B(External Provider)
+    B --> A
+    A --> C[Dashboard Settings]
+    C --> D[Settings DB]
+    E[ChannelFactory] --> D
+    E --> F[NotificationService]
+    F --> G[Users]
 ```
 
 ---

@@ -48,7 +48,7 @@ classDiagram
     class Transaction {
         +id: UUID
         +ticker: String
-        +action: "Enum (BUY, SELL, DIVIDEND, DEPOSIT, WITHDRAWAL)"
+        +action: "Enum (BUY, SELL, DIVIDEND, DEPOSIT, WITHDRAWAL)
         +quantity: Float
         +price: Float
         +leverage: Float

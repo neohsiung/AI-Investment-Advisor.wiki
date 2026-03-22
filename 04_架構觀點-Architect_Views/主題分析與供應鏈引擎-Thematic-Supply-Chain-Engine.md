@@ -187,15 +187,15 @@ sequenceDiagram
 flowchart TD
     START[載入知識圖譜] --> CHECK{settings 中<br>有已儲存的圖譜?}
     
-    CHECK -->"|是| LOAD[載入已儲存圖譜]"
+    CHECK --> |是| LOAD[載入已儲存圖譜]
     CHECK -->|否| BOOTSTRAP{使用者有<br>活躍持倉?}
     
-    BOOTSTRAP -->"|是| AGENT[呼叫 ThematicAgent<br>從持倉自動建構圖譜]"
-    BOOTSTRAP -->"|否| DEFAULT[使用預設 MAG7 圖譜]"
+    BOOTSTRAP --> |是| AGENT[呼叫 ThematicAgent<br>從持倉自動建構圖譜]
+    BOOTSTRAP --> |否| DEFAULT[使用預設 MAG7 圖譜]
     
-    AGENT -->"SAVE[儲存至 settings]"
+    AGENT --> SAVE[儲存至 settings]
     DEFAULT --> SAVE
-    SAVE -->"READY[圖譜就緒]"
+    SAVE --> READY[圖譜就緒]
     LOAD --> READY
 ```
 

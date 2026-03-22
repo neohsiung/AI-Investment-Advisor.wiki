@@ -65,8 +65,8 @@ graph TB
     end
 
     subgraph Infrastructure
-        PG["(PostgreSQL")]
-        Redis["(Redis")]
+        PG[(PostgreSQL)]
+        Redis[(Redis)]
         YF[yfinance API]
     end
 
