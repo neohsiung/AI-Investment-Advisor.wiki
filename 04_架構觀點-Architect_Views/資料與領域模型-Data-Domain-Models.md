@@ -8,8 +8,8 @@
 
 > **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
 
+| 2026-03-22 | v4.9 | **Performance Alignment**: Synchronized `PerformanceService.reconstruct_history` with Dashboard logic by enforcing weighted average leverage tracking and precise Net Equity (NLV) calculations. | Antigravity |
 | 2026-03-08 | v4.8 | **Schema Refinement**: `daily_snapshots` 主鍵更新為 `(date, user_id, account_id)` 以支援更精細的多帳號歷史追蹤。 | Antigravity |
-| 2026-03-08 | v4.7 | **Risk & Narrative Persistence**: Added `conviction_level` and `time_horizon` to `daily_snapshots` for narrative drift detection. | Antigravity |
 | 2026-02-27 | v4.6 | **NLV & Margin Tracker Fix**: Enforced precise `margin_invested` tracking across `TransactionRepository` and `PnLCalculator`, rectifying phantom cash drift in leveraged trades. | Neo |
 | 2026-02-20 | v4.5 | Document audit and history alignment | Neo |
 | 2026-02-19 | v4.2 | **Purge SQLite & Three-Tier Architecture**: Removed all SQLite dependencies. Enforced PostgreSQL for persistent storage and Redis for caching. Formalized Three-Tier data strategy. | Neo |
