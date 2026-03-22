@@ -6,6 +6,7 @@
 
 ### 版本資訊 (Version History)
 
+| v6.2 | 2026-03-22 | 獲取 | 實作日誌脫敏 (Redaction) 以防 Trace ID 洩漏；更新依賴項資安。 |
 | v6.1 | 2026-03-22 | 升級 | Pending Orders 攔截、Aggressive 現金管理優化。 |
 | v3.8 | 2026-02-15 | 初始 | Event-Driven (Webhooks) + Adaptive Compute. |
 
@@ -213,6 +214,7 @@ sequenceDiagram
 ```
 
 *   **負載可見性 (Load Visibility)**: `SentinelService` 現在會記錄「監控代碼總數」與「批量擷取延遲」，這些指標已整合至 SigNoz 觀測面板，供 SRE 團隊監控 API 限制風險。
+*   **日誌脫敏 (Tracing Security — v6.2)**: 哨兵的所有日誌輸出（包含 Trace ID、標的與錯誤訊息）均經過 `src/utils/security.py` 脫敏處理，確保開發者日誌不洩露用戶交易細節。
 
 #### 2.2 評議會核心 (The Council Core)
 位於 `src/services/council_service.py`。
