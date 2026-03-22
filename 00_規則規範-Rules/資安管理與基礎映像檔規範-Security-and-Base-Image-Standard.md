@@ -1,6 +1,6 @@
 # 資安管理與基礎映像檔規範 (Security and Base Image Standard)
 
-### 版本紀錄 (Iteration Record)
+## 版本紀錄 (Iteration Record)
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |

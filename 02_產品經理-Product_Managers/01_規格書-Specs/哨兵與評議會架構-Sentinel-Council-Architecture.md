@@ -70,11 +70,11 @@
         - **RSS Bridge**: 處理來自 IFTTT 或 RSS.app 的財經新聞。
     - **機制**: Webhook 接收後 normalized 為 `SentinelEvent` 並透過 `asyncio.create_task` 進行非同步處理，確保高吞吐。
 
-*   **每維度錯誤隔離 (Per-Dimension Error Isolation)**: 任一維度失敗不影響其他維度。
-    2.  **GCP (Cloud Run)**: 透過 `Cloud Scheduler` 每分鐘發送 HTTP Request 觸發 API Endpoint。
-    3.  **智能冷卻 (Smart Cool-down)**: 
-        - 每次觸發前查詢 `event_logs` 資料表。
-        - 若 24 小時內存在完全相同 (Title + Content Hash) 的警報，則自動抑制，避免疲勞轟炸。
+* **每維度錯誤隔離 (Per-Dimension Error Isolation)**: 任一維度失敗不影響其他維度。
+  1. **GCP (Cloud Run)**: 透過 `Cloud Scheduler` 每分鐘發送 HTTP Request 觸發 API Endpoint。
+  2. **智能冷卻 (Smart Cool-down)**: 
+    - 每次觸發前查詢 `event_logs` 資料表。
+    - 若 24 小時內存在完全相同 (Title + Content Hash) 的警報，則自動抑制，避免疲勞轟炸。
 
 #### 2.1.1 突發新聞加權與風險關鍵字機制 (Dimension 3)
 

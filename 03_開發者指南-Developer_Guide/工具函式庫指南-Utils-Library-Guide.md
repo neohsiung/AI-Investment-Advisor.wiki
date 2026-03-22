@@ -153,12 +153,12 @@ stateDiagram-v2
 
 ```mermaid
 flowchart LR
-    A["OS prefers-color-scheme"] -->"|JS| B[""localStorage"]
-    B -->"C[""session_state"]
+    A["OS prefers-color-scheme"] -->|JS| B["localStorage"]
+    B --> C["session_state"]
     D["Manual Toggle"] -->|priority| C
-    C -->"E[""ThemeService"]
+    C --> E["ThemeService"]
     F["light.json / dark.json"] --> E
-    E -->"G["":root CSS vars"]
+    E --> G[":root CSS vars"]
 ```
 
 - 22 個 Design Tokens：語意色彩（success/warning/danger/info + bg 變體）、陰影、漸層
