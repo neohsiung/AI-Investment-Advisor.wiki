@@ -1,9 +1,0 @@
-git add .
-git commit -m "docs(wiki): Update Sentinel, Broker, and Notification architectures for v6.2.0
-
-更新哨兵、券商整合與通知微服務架構文檔至 v6.2.0
-
-**核心變更 (Core Changes)**:
-- 增補哨兵預約單 (Pending Orders) 防護與積極型現金 (Aggressive Cash) 管理機制 / Documented Pending Orders guard and Aggressive Cash management mechanism in Sentinel architecture
-- 增補券商整合介面 get_pending_orders() 的說明與實作指南 / Documented get_pending_orders() interface and integration guide for brokers
-- 增補通知渠道 (LINE/Telegram) Markdown 預處理邏輯 / Added channel-specific Markdown preprocessing rules for LINE/Telegram"
