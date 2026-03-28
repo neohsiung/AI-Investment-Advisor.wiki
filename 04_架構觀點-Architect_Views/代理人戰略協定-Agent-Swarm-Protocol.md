@@ -25,7 +25,7 @@
 
 ```mermaid
 graph TD
-    user("(User/Webhook)")) -->|Triggers| SENT[Sentinel Agent]
+    user("(User/Webhook))")) -->|Triggers| SENT[Sentinel Agent]
     SENT -->|Classification & Priority| CIO[CIO Agent]
     CIO -->|Broadcast| ORCH{Swarm Orchestrator}
     
@@ -65,7 +65,7 @@ subgraph "Milestone 5: RoleSwarm Clusters"
     CIO <-->|Validate| RISK
     CIO <-->|Fractal Debate| COUNCIL{Council}
     
-    THEMATIC -->|Update Theme Lists & Supply Chain| SETTINGS["Settings/DB]"]
+    THEMATIC -->|Update Theme Lists & Supply Chain| SETTINGS["Settings/DB]]"]
     NARRATIVE -->|Narrative Delta & Corrections| CIO
     
     ENG -->|Generate Alpha Code & Backtest| SETTINGS

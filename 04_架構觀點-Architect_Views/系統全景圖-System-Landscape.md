@@ -42,9 +42,9 @@
 
 ```mermaid
 graph TD
-    UI["Dashboard (Streamlit)<br/>services/dashboard"] -->|SQL| DB["PostgreSQL + pgvector"]
-    UI -->|HTTP| MCP_Serv["MCP Microservice<br/>services/mcp_server"]
-    Sch["Scheduler (Daemon)<br/>services/scheduler"] -->|Trigger| Agents["Agent Swarm (Clusters & Council) "]
+    UI["Dashboard (Streamlit)<br/>services/dashboard]"] -->|SQL| DB["PostgreSQL + pgvector]"]
+    UI -->|HTTP| MCP_Serv["MCP Microservice<br/>services/mcp_server]"]
+    Sch["Scheduler (Daemon)<br/>services/scheduler]"] -->|Trigger| Agents["Agent Swarm (Clusters & Council) ]"]
     Agents -->|Direct Call| Local["Local Skills (Registry")]
     Agents -->|HTTP| MCP_Serv
     MCP_Serv -->|Financial Data| APIs[Polygon/FMP/FRED/Tavily]
@@ -64,7 +64,7 @@ subgraph "Milestone 5: Trading & Defense"
     WHS -->|Trigger| Agents
     
     subgraph "Standalone Notification Microservice"
-        NS["NotificationService (FastAPI)<br/>services/notification"] --> LNA[LINE Adapter] & MA[Email Adapter] & WA[Web Adapter]
+        NS["NotificationService (FastAPI)<br/>services/notification]"] --> LNA[LINE Adapter] & MA[Email Adapter] & WA[Web Adapter]
     end
 
     Agents -->|HTTP /notify| NS
@@ -86,12 +86,12 @@ subgraph "Milestone 5: Trading & Defense"
 
 ```mermaid
 graph TD
-    L1("L1: 存取層 Access<br/>ChannelAdapter) ") --> L2
-    L2("L2: 控制層 Control<br/>LaneManager) ") --> L3
-    L3("L3: 認知層 Cognitive<br/>AgentRuntime) ") --> L4
-    L4("L4: 記憶層 Memory<br/>VectorRepository) ") --> L5
-    L5("L5: 互動層 Interactive<br/>A2A Protocol) ") --> L6
-    L6("L6: 策略層 Strategic<br/>StrategyEngine) ")
+    L1("L1: 存取層 Access<br/>ChannelAdapter) )") --> L2
+    L2("L2: 控制層 Control<br/>LaneManager) )") --> L3
+    L3("L3: 認知層 Cognitive<br/>AgentRuntime) )") --> L4
+    L4("L4: 記憶層 Memory<br/>VectorRepository) )") --> L5
+    L5("L5: 互動層 Interactive<br/>A2A Protocol) )") --> L6
+    L6("L6: 策略層 Strategic<br/>StrategyEngine) )")
     
     style L1 fill:#f9f,stroke:#333
     style L6 fill:#bbf,stroke:#333
@@ -115,15 +115,15 @@ graph TD
 
 ```mermaid
 graph LR
-    subgraph Self-Hosted Infrastructure["Local Docker Compose / Cloud Run"]
-        Ing["Traefik / Nginx Ingress"] --> Dashboard["services/dashboard"]
+    subgraph Self-Hosted Infrastructure["Local Docker Compose / Cloud Run]"]
+        Ing["Traefik / Nginx Ingress]"] --> Dashboard["services/dashboard]"]
         Dashboard --> DB["Postgres (pgvector")]
         Dashboard --> Redis[Redis Cache]
         
-        Scheduler["services/scheduler"] -->|Trigger| Agents[Core Agents]
-        Scheduler -->|Notify| Notif["services/notification"]
+        Scheduler["services/scheduler]"] -->|Trigger| Agents[Core Agents]
+        Scheduler -->|Notify| Notif["services/notification]"]
         
-        MCP_Serv["services/mcp_server"] -->|Data| APIs[Polygon/FMP]
+        MCP_Serv["services/mcp_server]"] -->|Data| APIs[Polygon/FMP]
         
         Dashboard -.->|OTLP| OTel[OTel Collector]
         Scheduler -.->|OTLP| OTel
@@ -133,7 +133,7 @@ graph LR
     
     subgraph Observability[SigNoz APM Stack]
         OTel --> ClickHouse[ClickHouse]
-        ClickHouse --> SigNozUI["SigNoz Dashboard (Port 8080) "]
+        ClickHouse --> SigNozUI["SigNoz Dashboard (Port 8080) ]"]
     end
     
     DB --> Storage[Persistence Storage]
@@ -147,7 +147,7 @@ graph LR
 
 ```mermaid
 graph LR
-    Ext["External Alerts (TradingView/LINE)]"] -->|"Webhook (POST) "| Ngrok[Ngrok Tunnel]
+    Ext["External Alerts (TradingView/LINE)]]"] -->|"Webhook (POST) "| Ngrok[Ngrok Tunnel]
     Ngrok -->|"Forward"| WHS["WebhookService (Port 8000")]
     WHS -->|"Verify Signature"| Routing[Router Dispatch]
     Routing -->|"Signal Trigger"| Sentinel[SentinelService]

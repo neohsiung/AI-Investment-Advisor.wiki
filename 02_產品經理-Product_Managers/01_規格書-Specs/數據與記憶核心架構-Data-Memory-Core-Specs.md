@@ -24,12 +24,12 @@
 
 ```mermaid
 graph LR
-    U["User Identity<br/>LINE/Email]"] --> P(Portfolio)
+    U["User Identity<br/>LINE/Email]]"] --> P(Portfolio)
     P --> |aggregates| POS(Positions)
     P --> |logs| TX(Transactions)
     TX -.-> |Single Source of Truth| POS
     
-    SC["Security Context<br/>Market/Tech/News]"] --> A{Agent Inference}
+    SC["Security Context<br/>Market/Tech/News]]"] --> A{Agent Inference}
     POS --> A
 ```
 

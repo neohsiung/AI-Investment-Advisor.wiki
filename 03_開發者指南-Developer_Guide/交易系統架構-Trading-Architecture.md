@@ -22,7 +22,7 @@ The system uses the **Adapter Pattern** and **Abstract Factory** to isolate busi
 
 ```mermaid
 graph TD
-    User("(User)")) --> DB[PostgreSQL]
+    User("(User))")) --> DB[PostgreSQL]
     Workflow[Workflow Service] --> Factory[BrokerFactory]
     Scheduler[Scheduler Service] --> Factory
     
@@ -36,9 +36,9 @@ subgraph "Milestone 5: Automated Trading & Defense"
 
     Factory --> Broker{IBroker}
     
-    Broker <|..| Etoro["EtoroService<br/>(Official API + Bridge Fallback)]"]
-    Broker <|..| Futu["FutuService<br/>(futu-api / FutuOpenD)]"]
-    Broker <|..| IBKR["IBKRService<br/>(TWS/Client Portal - Skeleton)]"]
+    Broker <|..| Etoro["EtoroService<br/>(Official API + Bridge Fallback)]]"]
+    Broker <|..| Futu["FutuService<br/>(futu-api / FutuOpenD)]]"]
+    Broker <|..| IBKR["IBKRService<br/>(TWS/Client Portal - Skeleton)]]"]
     
     subgraph "Infrastructure"
         Risk[RiskManager]

@@ -34,11 +34,11 @@ graph TB
         IS[InteractionService]
         IC[IntentClassifier]
         AF[AgentFactory]
-        SA["SentimentAgent<br/>fast tier]"]
+        SA["SentimentAgent<br/>fast tier]]"]
     end
 
     subgraph Domain
-        IIC["IIntentClassifier<br/>Interface]"]
+        IIC["IIntentClassifier<br/>Interface]]"]
     end
 
     LINE -->|webhook text| IS
