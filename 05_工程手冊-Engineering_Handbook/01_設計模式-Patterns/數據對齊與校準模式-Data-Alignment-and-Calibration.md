@@ -61,4 +61,4 @@ $$Profit (P/L) = NLV - Net Invested Capital$$
 
 詳細實作細節請參閱專案 Skill:
 
-- `.agent/skills/portfolio-data-verification/SKILL.md`
+- `src/agents/skills/portfolio-data-verification/SKILL.md`
