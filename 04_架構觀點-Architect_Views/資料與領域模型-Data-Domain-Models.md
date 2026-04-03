@@ -8,7 +8,8 @@
 
 > **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
 
-| 2026-03-22 | v4.9 | **Performance Alignment**: Synchronized `PerformanceService.reconstruct_history` with Dashboard logic by enforcing weighted average leverage tracking and precise Net Equity (NLV) calculations. | Antigravity |
+| 2026-04-03 | v5.0 | **Cognitive Governance**: Added `llm_usage_logs` and `cognitive_memories` for Rule #8 cost/memory tiering. Stabilized Phase 7 CI. | Antigravity |
+| 2026-03-29 | v4.9 | **Performance Alignment**: Synchronized `PerformanceService.reconstruct_history` with Dashboard logic by enforcing weighted average leverage tracking and precise Net Equity (NLV) calculations. | Antigravity |
 | 2026-03-08 | v4.8 | **Schema Refinement**: `daily_snapshots` 主鍵更新為 `(date, user_id, account_id)` 以支援更精細的多帳號歷史追蹤。 | Antigravity |
 | 2026-02-27 | v4.6 | **NLV & Margin Tracker Fix**: Enforced precise `margin_invested` tracking across `TransactionRepository` and `PnLCalculator`, rectifying phantom cash drift in leveraged trades. | Neo |
 | 2026-02-20 | v4.5 | Document audit and history alignment | Neo |
@@ -151,6 +152,8 @@ classDiagram
 | `reports` | 歷史分析報告 | `id (TEXT)`, `content (TEXT)`, `summary (TEXT)` |
 | `agent_states` | 執行狀態追踪 | `id (TEXT)`, `agent_name (TEXT)`, `last_output (TEXT)` |
 | `council_minutes` | 評議路徑錄 | `id (TEXT/UUID)`, `user_id (TEXT)`, `session_id (TEXT)`, `topic (TEXT)`, `participants (TEXT)`, `consensus (TEXT)`, `transcript (TEXT)`, `embedding (vector(1536))` |
+| `llm_usage_logs` | LLM 成本日誌 | `user_id (TEXT)`, `model (TEXT)`, `prompt_tokens (INT)`, `completion_tokens (INT)`, `total_cost_usd (NUMERIC)` |
+| `cognitive_memories` | 認知記憶 (中長期) | `user_id (TEXT)`, `agent_name (TEXT)`, `memory_type (TEXT)`, `content (JSONB)`, `importance (NUMERIC)` |
 
 ### 4. Repository 註冊表 (Repository Registry)
 
@@ -171,6 +174,8 @@ classDiagram
 | `VectorRepository` | `vector_repository.py` | 通用向量操作底層。 |
 | `IngestorFactory` | `ingestors/factory.py` | 券商攝取策略註冊表。 |
 | `SkillRegistry` | `skills/registry.py` | Agent 本地功能 (Local Skills) 註冊表。 |
+| `MemoryRepository` | `memory_repository.py` | 認知記憶持久化 (**SQLAlchemy ORM**) |
+| `UsageRepository` | `usage_repository.py` | LLM 成本追蹤持久化 (**SQLAlchemy ORM**) |
 
 ### 5. 三層式資料存儲策略 (Three-Tier Data Strategy [NEW v4.2])
 
@@ -264,6 +269,8 @@ classDiagram
 | `reports` | Historical Analysis | `UUID`, `TEXT` |
 | `agent_states` | Agent Execution State | `TEXT`, `JSONB` |
 | `council_minutes` | Council Path Records | `UUID`, `TEXT (user_id)`, `TEXT (session_id)`, `TEXT (topic)`, `TEXT (participants)`, `TEXT (consensus)`, `TEXT (transcript)`, `vector(1536)` |
+| `llm_usage_logs` | LLM Cost Logs | `UUID`, `TEXT (model)`, `INT (prompt_tokens)`, `INT (completion_tokens)`, `NUMERIC (cost)` |
+| `cognitive_memories` | Cognitive Memory | `UUID`, `TEXT (agent_name)`, `TEXT (type)`, `JSONB (content)`, `NUMERIC (importance)` |
 
 ### 3. Repository Registry
 
