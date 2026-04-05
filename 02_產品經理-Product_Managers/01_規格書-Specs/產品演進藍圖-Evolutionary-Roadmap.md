@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-05 | v6.0 | **The B2C SaaS Evolution**: Phases 16-21 Completed (Billing, Push, Security). Moved to Next-Gen Swarm Economy. | Antigravity |
 | 2026-02-15 | v3.6.1 | **Milestone Update**: Test覆蓋 75%✅, Channel Adapters完成, 當前階段明確標記 | Neo |
 | 2026-02-15 | v3.6 | Leverage Engine & Transitioned to Agile Iterative Methodology | Neo |
 | 2026-02-14 | v3.5 | Added Institutional-Grade Execution & 4D Sentinel delivery | Neo |
@@ -68,7 +69,7 @@
 
 ##### 演進迭代路徑 (Iterative Evolution Path)
 
-**📍 當前階段: v3.6 (2026-02 完成) ✅**
+**📍歷史階段: v3.6 (2026-02 完成) ✅**
 
 *   **迭代: 確定性與通路強化 (v3.6) ✅ COMPLETED**:
     - **成就**: 
@@ -79,9 +80,23 @@
     - **文檔**: `src/services/analytics_service.py` (Leverage calculations)
     - **架構**: Adapter pattern in `src/infrastructure/channels/`
 
-**📍 下一階段: v3.7-v3.8 (規劃中)**
+**📍 當前階段: v6.0 (2026-04 完成) ✅ The B2C SaaS Evolution**
 
-*   **迭代: 通路完善與適應性計算 (v3.7) - NEXT**:
+*   **迭代: SaaS 基礎設施與多租戶架構 (Phases 16-18) ✅ COMPLETED**:
+    - **成就**:
+      - [x] 多租戶計費引擎 (Multi-Tenant Billing Service) 實裝
+      - [x] Web Push 通知服務，實現無縫 PWA 桌面體驗
+      - [x] Streaming Scheduler 與 24/7 背景排程任務隔離
+*   **迭代: 抗壓防護與正式環境加固 (Phases 19-21) ✅ COMPLETED**:
+    - **成就**:
+      - [x] 資料庫連線池調優，支援高併發負載
+      - [x] AI Fallback 降級引擎，遇到 Rate Limit 自動切換為 Fast 備援模型
+      - [x] 機密漂白中間件 (Secret Scrubbing) 與 AES At-Rest 資料加密
+      - [x] 維運戰情室 API (`/api/admin/metrics`) 即時監控成本與 top spenders
+
+**📍 下一階段: v7.0+ (規劃中)**
+
+*   **迭代: 通路完善與適應性計算 (v7.0) - NEXT**:
     - **重點**: 完善 Channel Adapter pattern 並實現 **Role × Multi-Tier Agents** 架構
     - **計劃任務**:
       - [ ] **Multi-Tier Agent 架構 (Role × 3-Tier Parallel)**:

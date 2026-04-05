@@ -6,6 +6,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-05 | v6.0 | **The B2C SaaS Evolution**: Updated diagrams to include Next.js PWA, BillingService, Secret Scrubbing Middleware, and Sensory Agent. | Antigravity |
 | 2026-03-01 | v5.2 | **Tech Stack Modernization**: Removed `futu-api` and upgraded OTel to 1.39.1 / Protobuf 5.x for enhanced security. | Antigravity |
 | 2026-02-21 | v5.1 | **Stability & Performance Optimization**: Added Optimized Monitoring Flow (Batch Fetching) and real-time accuracy logic descriptions. | Neo |
 | 2026-02-21 | v5.0 | **Microservices Monorepo & Observability**: Integrated SigNoz APM, OpenTelemetry, and Standalone Notification Service into the architecture. | Neo |
@@ -18,7 +19,7 @@
 
 <a id="zh"></a>
 
-## 🇹🇼 系統架構全景圖 (v5.0 Architect View)
+## 🇹🇼 系統架構全景圖 (v6.0 Architect View)
 
 本文件依據 [文件框架定義](文件框架定義-Document-Frameworks) 編寫，提供系統的高層設計、組件關係與運作指標。
 
@@ -31,28 +32,30 @@
 
 #### 2.1 系統上下文 (Level 1: System Context)
 系統與外部實體（使用者、數據供應商、AI 基礎設施）的交互。
-- **使用者**: 透過 Dashboard 監控資產。
+- **使用者**: 透過 Next.js PWA 接收 Web Push 推播與即時監控。
 - **外部 API**: Polygon.io (行情), FMP (財報), FRED (總經), Tavily (搜尋), OpenRouter (LLM)。
-- **券商 API**: Etoro Bridge, ib_insync (Alpha)。
-- **通知**: LINE Messaging API (日報/警報推送)。
-- **資料持久化**: PostgreSQL (pgvector) / Redis (快取與記憶系統)。
+- **券商 API**: Etoro Bridge, ib_insync (Alpha) *[規劃中]*。
+- **通知**: LINE Messaging API / PWA Web Push 廣播。
+- **資料持久化**: PostgreSQL (pgvector) (配置多租戶與 Token Cost 記錄) / Redis (高速快取)。
 
 #### 2.2 容器視角 (Level 2: Container Diagram)
 內部核心組件及其通訊方式。
 
 ```mermaid
 graph TD
-    UI["Dashboard (Streamlit)<br/>services/dashboard]"] -->|SQL| DB["PostgreSQL + pgvector]"]
-    UI -->|HTTP| MCP_Serv["MCP Microservice<br/>services/mcp_server]"]
-    Sch["Scheduler (Daemon)<br/>services/scheduler]"] -->|Trigger| Agents["Agent Swarm (Clusters & Council) ]"]
-    Agents -->|Direct Call| Local["Local Skills (Registry")]
+    UI["Dashboard (Next.js PWA)<br/>frontend]"] -->|WebSocket| MCP_Serv["MCP Microservice<br/>services/mcp_server]"]
+    UI -->|REST/SQL| DB["PostgreSQL + pgvector (Multi-Tenant)]"]
+    Sch["Streaming Scheduler<br/>services/scheduler]"] -->|Event Trigger| Agents["Agent Swarm (Sensory, CIO, Council) ]"]
+    Agents -->|Cost Validation| Billing["BillingService"]
+    Agents -->|Direct Call| Local["Local Skills (Registry)"]
     Agents -->|HTTP| MCP_Serv
-    MCP_Serv -->|Financial Data| APIs[Polygon/FMP/FRED/Tavily]
+    MCP_Serv -->|Rate Limit / Scrubbing| APIs[Polygon/FMP/FRED/Tavily]
     Local -->|Search/Compute| APIs
 
-subgraph "Milestone 5: Trading & Defense"
-        ATS[AutomatedTradingService]
-        WHS["WebhookService (FastAPI")]
+    subgraph "Milestone 6: B2C SaaS Guardrails"
+        Billing
+        WHS["WebhookService (FastAPI)"]
+        Admin["Admin Metrics API"]
     end
 
     subgraph "Multi-Broker"

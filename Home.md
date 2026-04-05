@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-05 | v6.0 | **The B2C SaaS Evolution**: Implemented Multi-tenant Subscriptions (`BillingService`), Proactive Alerting (`SensoryAgent` + Web Push), Rate-Limit Fallbacks, and PII Scrubbing Middleware for Production-readiness. | Antigravity |
 | 2026-03-13 | v5.6 | **Universal Prioritization Upgrade**: Integrated `SentinelAgent` for all-source event prioritization, introduced `[CONVINCING_ACTION]` structured decision triggers, and synchronized cross-wiki architecture blueprints. | Antigravity |
 | 2026-02-21 | v5.1 | **Stability & Accuracy Release (v1.2.0+)**: Refactored test suite to native `pytest-asyncio`, optimized Sentinel monitoring via batch fetching, and implemented real-time accuracy analytics based on `price_at_signal`. | Neo |
 | 2026-02-21 | v5.0 | **Microservices Monorepo & Observability**: Integrated SigNoz APM, OpenTelemetry, and Standalone Notification Service into the architecture. | Neo |
@@ -10,9 +11,9 @@
 | 2026-02-18 | v4.1 | **Architectural Sync**: Enhanced persona-based navigation and Mermaid diagrams. | Neo |
 
 
-歡迎來到 AI Investment Advisor 的專業知識門戶。本專案不僅是一個投資系統，更是高度工程化、規範驅動 (Rule-driven) 的智能體協作平台。
+歡迎來到 AI Investment Advisor 的專業知識門戶。本專案不只是一個實驗室原型的投資系統，現已正式進化為具備多租戶計費與即時防護的企業級 (Enterprise-grade) SaaS 智能體協作平台。
 
-Welcome to the AI Investment Advisor knowledge portal—a high-stakes agent swarm platform built on rigorous engineering and governance.
+Welcome to the AI Investment Advisor knowledge portal—a production-ready B2C SaaS agent swarm platform built on rigorous engineering and governance.
 
 ---
 

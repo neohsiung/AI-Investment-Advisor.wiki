@@ -1,3 +1,4 @@
+| 2026-04-05 | v6.0 | **The B2C SaaS Architecture**: Formalized Multi-Tenancy, Fail-Safe Fallbacks, and Edge Security. | Antigravity |
 | 2026-02-21 | v5.0 | **Monorepo & Observability**: Formally adopted Microservices Monorepo pattern and integrated OpenTelemetry with SigNoz. | Neo |
 | 2026-02-19 | v4.2 | **Postgres-Strict Architecture**: Formalized Three-Tier Data Strategy (Redis/Postgres/Files). Purged all SQLite logic to ensure production reliability (Rule #9). | Neo |
 | 2026-02-17 | v4.0.0 | **Hybrid Storage & Security Hardening**: Integrated Rule #11 (Hardened Base) and Rule #12 (Atomic Commit/Wiki Sync). Formalized Hybrid ORM strategy. | Neo |
@@ -107,14 +108,15 @@ graph LR
 - **外部整合**: 透過標準化的 Channel Adapters (參考 [研究與最佳實踐](研究與最佳實踐-Research-Best-Practices)) 整合 Webhook 觸發器。
 
 ### 6. 技術選型分析 (Selection Analysis)
-- **為什麼選擇 Streamlit？**: 快速迭代 AI 互動介面，減少前端開發成本，專注於 Agent 邏輯。
-- **為什麼選擇 PostgreSQL？**: v4.2 全面清除 SQLite 並實施 Postgres 強制政策，利用 `pgvector` 實現全系統統一的語義搜索，並確保資料庫操作具有 ACID 特性。
-- **為什麼選擇 Redis？**: 作為 Hot Tier，我們利用 Redis 的極速 Response Caching 顯著降低 OpenRouter/OpenAI API 延遲與成本。
-- **為什麼選擇 Hybrid Strategy？**: 針對複雜行情計算與向量搜尋強制使用 Raw SQL (Performance)；針對管理類實體使用 ORM (Efficiency)。
+- **為什麼選擇 Next.js PWA 取代 Streamlit (v6.0+)？**: 由於目標轉向正式 B2C SaaS，需要依賴 Service Worker 進行背景推播，且需更流暢的行動版 Web 體驗。
+- **為什麼選擇 PostgreSQL 作為核心底層？**: 全面廢棄 SQLite，以確保多租戶 (Multi-Tenant) 場景下的資料隔離。利用 `pgvector` 統一語義搜索，並作為全局計費日誌的中樞。
+- **為什麼選擇 Redis？**: 作為 Hot Tier 配合 Rate Limit 策略，快取能極大減少 AI 服務存取延遲。
+- **混合策略 (Hybrid Strategy)**: 針對高維度計費與複雜的向量檢索採用 Raw SQL 達到完美效能，對於一般 CRUD 則維持 SQLAlchemy ORM 管理。
 
-### 7. 資安加固與治理 (Rule #11 & #12)
-- **Managed-Security-Base**: 統一使用 `python:3.11-slim-bookworm`，非 root 執行，並嚴格隔離憑證至 `secrets/` 目錄。
-- **Atomic-Wiki-Sync**: 堅持原子提交原則，且代碼變更必須同步更新 Wiki。
+### 7. SaaS 與正式環境加固 (SaaS-First Governance - v6.0)
+- **Multi-Tenant Isolation**: 所有資料庫查詢、Agent 操作皆須強制帶入 `user_id`。所有消耗性 API 必須預先過 BillingService 進行驗證。
+- **Fail-Safe 架構**: 當遇到 AI 廠商 Rate Limit (429) 時，系統透過 `LoggingLLMGateway` 即時降級 (Tier-Fallback) 至輕量模型，確保最高優先級「服務不中斷」。
+- **Security-by-Default (Edge Security)**: 機密漂白中間件 `SecretScrubbingMiddleware` 將所有 API Key 和 Token 從 Log 中自動屏蔽。結合 AES (`cryptography.fernet`) 提供 At-Rest 加密。
 
 ### 8. 領域微服務庫與可觀測性 (Microservices Monorepo & Observability)
 為確保模組不受第三方 I/O 特殊邏輯干擾，採用 **Monorepo** 封裝：
@@ -143,8 +145,13 @@ The Wiki serves as the living contract between design and execution.
 ### 4. Proactive Intelligence & Multi-Tier Execution
 - **Event-Driven**: Transitioning from a reactive "User Poll" model to a proactive "Sentinel Alert" model.
 - **Orchestrator-Multi-Tier Pattern**: Stateful Orchestrator (CIO) coordinates N Sub-Agents, each executing in **3 parallel tiers** (Advanced 🚀 /  Smart 🧠 / Fast ⚡) for optimal cost-quality balance. Fast tier provides quick initial results, Advanced tier adds depth, with voting/fusion mechanisms for final output.
+- **Fail-Safe Resilience**: Rate-limit aware downgrading (fallback from Smart to Fast model) ensures continuous availability.
 
-### 5. Microservices Monorepo & Observability
+### 5. Multi-Tenant SaaS Paradigm
+- **Security-by-Default**: At-rest data encryption via AES, and transient state redaction via `SecretScrubbingMiddleware`.
+- **Tenant Isolation**: Deeply enforced `user_id` bounds for billing and memory isolation across the stack.
+
+### 6. Microservices Monorepo & Observability
 - **Bounded Contexts**: Applications are split into micro-apps `services/dashboard`, `services/scheduler`, etc., sharing logic from `pkg/` or `src/`.
 - **Telemetry**: Leveraging OpenTelemetry and SigNoz to ensure total visibility of the Agent Swarm and Event actions.
 
