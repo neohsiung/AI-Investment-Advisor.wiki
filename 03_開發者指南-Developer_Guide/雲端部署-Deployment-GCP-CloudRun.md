@@ -1,213 +1,209 @@
-# GCP Cloud Run Deployment Guide
+# GCP Cloud Run 部署指南 (Deployment Guide)
 
-## 版本紀錄 (Version History)
+### 版本紀錄 (Version History)
+
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
-| 2026-02-20 | v4.5 | Document audit and history alignment | Neo |
+| 2026-04-06 | v5.0 | **v8.x/v9.0 更新**：Python 3.11 Only CI matrix；Ubuntu 24.04 Playwright 修復；`AI_PROVIDER` env var 移除（由 DB 管理）；MCP Server 容器化；多容器 K8s 部署拓撲；`GROQ_API_KEY` 新增；GitHub Secrets 完整對照表更新；next-pwa 移除說明。 | Antigravity |
+| 2026-02-20 | v4.5 | Document audit and history alignment. | Neo |
 
-
-> **[English](#english) | [繁體中文 (Traditional Chinese)](#traditional-chinese)**
-
-<a id="english"></a>
-
-## 🇺🇸 GCP Cloud Run Deployment Guide
-
-### Goal
-Deploy the system to Google Cloud Platform (GCP) Cloud Run for a highly available, auto-scaling, secure Serverless environment.
-
-```mermaid
-graph LR
-    subgraph GitHub
-        Code[Source Code] -->|Manual Trigger| Actions(GitHub Actions)
-        Secrets["(Secrets")] -.-> Actions
-    end
-
-    subgraph GCP Environment
-        Actions -->|Deploy| CR(Cloud Run Apps)
-        CR -->|Connects to| SQL["(Cloud SQL pgvector")]
-    end
-```
-
-### Why
-- **NoOps**: No server/cluster management.
-- **Pay-as-you-go**: Scale to zero when idle.
-- **Security**: Built-in HTTPS and IAM.
-
-### Deployment Steps
-
-#### 1. Setup GCP
-```bash
-gcloud auth login
-gcloud config set project [YOUR_PROJECT_ID]
-```
-
-#### 2. Deploy
-```bash
-gcloud run deploy portfolio-app \
-    --source . \
-    --platform managed \
-    --region asia-east1 \
-    --allow-unauthenticated \
-    --set-env-vars DB_TYPE=postgres \
-    --set-env-vars AI_PROVIDER=google \
-    --set-env-vars AI_MODEL=gemini-1.5-pro \
-    --set-env-vars API_KEY=[YOUR_KEY]
-```
-
-#### 3. Configure OAuth
-Update **Authorized redirect URIs** in Google Cloud Console to point to your new Cloud Run URL.
-
-#### 4. Setup CI/CD Environment Variables (GitHub Secrets)
-**IMPORTANT Update (2026-01-01):** The CI/CD pipeline is now **Zero-Cost by Default**.
-- Automatic deployment on push is **DISABLED**.
-- To deploy, you must manually trigger the workflow:
-    1. Go to **Actions** tab in GitHub.
-    2. Select **CI/CD Pipeline**.
-    3. Click **Run workflow**.
-    4. Check the box **Deploy to GCP (Prd)?** (set to `true`).
-- This ensures you only pay for GCP resources when you explicitly intend to deploy.
-
-The following secrets are automatically injected into Cloud Run by `ci-cd.yml`. Please configure them in your GitHub Repository Secrets:
-
-| Category | Variable | Description |
-|---|---|---|
-| **AI** | `API_KEY` | API Key for Gemini or OpenAI. |
-| | `AI_PROVIDER` | `Google Gemini`, `OpenAI`, or `OpenRouter`. |
-| | `AI_MODEL_SMART` | High-reasoning model (e.g., `gemini-1.5-pro`). |
-| | `AI_MODEL_FAST` | Low-cost/fast model (e.g., `gemini-1.5-flash`). |
-| **DB** | `DB_TYPE` | Must be `postgres` for Cloud Run. |
-| | `DB_HOST` | Cloud SQL IP address. |
-| | `DB_USER` | Database username. |
-| | `DB_PASS` | Database password. |
-| | `DB_NAME` | Database name (e.g., `portfolio`). |
-| **Auth** | `GOOGLE_CLIENT_SECRET_JSON` | Content of `client_secret.json`. |
-| | `REDIRECT_URI` | Full URL of your Cloud Run service (e.g., `https://.../`). |
+> **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
 
 ---
 
-<a id="traditional-chinese"></a>
+<a id="zh"></a>
 
-## 🇹🇼 GCP Cloud Run 部署指南
+## 🇹🇼 GCP Cloud Run / K8s 部署指南 (v5.0)
 
 ### 目標 (Goal)
-將系統部署至 Google Cloud Platform (GCP) 的 Cloud Run 服務，實現高可用、自動擴展且安全的 Serverless 運作環境。
+
+將系統部署至 Google Cloud Platform (GCP) 的 Cloud Run 服務（或 Kubernetes），實現高可用、自動擴展且安全的運作環境。
+
+### 部署拓撲圖 (Deployment Topology — v5.0)
 
 ```mermaid
-graph LR
-    subgraph GitHub
-        Code[Source Code] -->|Manual Trigger| Actions(GitHub Actions)
-        Secrets["(Secrets")] -.-> Actions
+graph TD
+    subgraph "GitHub CI/CD"
+        Code["Source Code"] -->|"Python 3.11 matrix\nmanual trigger"| Actions["GitHub Actions\n(ci.yml / ci-cd.yml)"]
+        Secrets["GitHub Secrets"] -.-> Actions
     end
 
-    subgraph GCP Environment
-        Actions -->|Deploy| CR(Cloud Run Apps)
-        CR -->|Connects to| SQL["(Cloud SQL pgvector")]
+    subgraph "GCP / K8s Cluster"
+        Actions -->|"Docker Build & Push"| Registry["Artifact Registry"]
+        Registry -->|"Deploy"| Main["主應用 Pod\n(FastAPI + Streamlit :8501)"]
+        Registry -->|"Deploy"| MCP["MCP Server Pod\n(:8000)"]
+        Registry -->|"Deploy"| Notif["通知微服務 Pod\n(:8001)"]
+        Registry -->|"Deploy"| Sched["排程器 Pod\n(Celery / APScheduler)"]
+        Main & MCP & Notif & Sched --> SQL["Cloud SQL\n(PostgreSQL + pgvector)"]
+        Main & MCP --> Redis["Redis\n(:6379)"]
     end
-```
 
-### 為什麼 (Why)
-- **免維運 (NoOps)**: 無需管理伺服器 (VM) 或 Kubernetes Cluster。
-- **按需計費**: 無流量時縮減至 0，大幅降低閒置成本。
-- **安全性**: 整合 IAM 權限管理與 HTTPS 自動憑證。
-
-### 如何進行 (How)
-
-#### 1. 初始化 GCP 環境 (Setup)
-請先安裝 `gcloud` CLI 並登入：
-```bash
-gcloud auth login
-gcloud config set project [YOUR_PROJECT_ID]
-```
-
-#### 2. 部署至 Cloud Run (Deploy)
-推薦使用以下指令部署應用程式：
-
-```bash
-gcloud run deploy portfolio-app \
-    --source . \
-    --platform managed \
-    --region asia-east1 \
-    --allow-unauthenticated \
-    --set-env-vars DB_TYPE=postgres \
-    --set-env-vars AI_PROVIDER=google \
-    --set-env-vars AI_MODEL=gemini-1.5-pro \
-    --set-env-vars API_KEY=[YOUR_GEMINI_API_KEY]
-```
-
-#### 3. 設定 OAuth (Configure OAuth)
-由於 Cloud Run 網址是動態生成的 (首次部署後)，您需要：
-1. 更新 Google Cloud Console 中的 **Authorized redirect URIs**。
-2. 或更新環境變數 `REDIRECT_URI` 指向 Cloud Run 網址。
-#### 4. 設定 CI/CD 環境變數 (GitHub Secrets)
-**重要更新 (2026-01-01):** 目前 CI/CD 流程預設為 **零成本 (Zero-Cost)** 模式。
-- `git push` **不會** 自動觸發部署。
-- 若要部署至 GCP，必須手動觸發 Worklfow：
-    1. 前往 GitHub 的 **Actions** 分頁。
-    2. 選擇 **CI/CD Pipeline**。
-    3. 點擊 **Run workflow**。
-    4. 勾選 **Deploy to GCP (Prd)?** (設定為 `true`)。
-- 此機制確保只有在您明確想要部署時，才會建立雲端資源並產生費用。
-
-以下變數由 `ci-cd.yml` 自動注入到 Cloud Run。請在 GitHub Repository Secrets 中設定：
-
-| 分類 (Category) | 變數名稱 (Variable) | 說明 (Description) |
-|---|---|---|
-| **AI** | `API_KEY` | Gemini 或 OpenAI 的 API Key。 |
-| | `AI_PROVIDER` | AI 提供者 (如 `Google Gemini`, `OpenAI`, `OpenRouter`)。 |
-| | `AI_MODEL_SMART` | 高推理能力模型 (例如 `gemini-1.5-pro`)，用於 CIO/總經分析。 |
-| | `AI_MODEL_FAST` | 快速/低成本模型 (例如 `gemini-1.5-flash`)，用於動能分析/調度。 |
-| **DB (資料庫)** | `DB_TYPE` | Cloud Run 環境必須設為 `postgres`。 |
-| | `DB_HOST` | Cloud SQL 的 IP 位址。 |
-| | `DB_USER` | 資料庫使用者名稱。 |
-| | `DB_PASS` | 資料庫密碼。 |
-| | `DB_NAME` | 資料庫名稱 (例如 `portfolio`)。 |
-| Auth (驗證) | `GOOGLE_CLIENT_SECRET_JSON` | `client_secret.json` 檔案的完整內容。 |
-| | `REDIRECT_URI` | Cloud Run 服務的完整網址 (例如 `https://.../`)。 |
-
-#### 5. 資源清理 (Resource Teardown)
-若需下線服務以停止計費，可使用專案提供的自動化腳本：
-
-```bash
-./scripts/gcp_teardown.sh
-```
-
-此腳本會刪除：
-*   Cloud Run Service (`investment-dashboard`)
-*   Cloud Run Jobs (`daily-check`, `weekly-report`, `monthly-refinement`)
-
-**注意**：為防止資料遺失，腳本 **不會** 自動刪除 Cloud SQL 資料庫與 Artifact Registry 的映像檔。若確定不再需要，請手動刪除：
-
-```bash
-# 刪除資料庫
-gcloud sql instances delete [INSTANCE_NAME]
-
-# 刪除映像檔儲存庫
-gcloud artifacts repositories delete investment-advisor --location=asia-east1
+    subgraph "External"
+        SQL -.- PG["pgvector extension"]
+    end
 ```
 
 ---
 
-<a id="english-teardown"></a>
+## 1. CI/CD 流程 (CI/CD Pipeline)
 
-#### 5. Resource Teardown (Clean up)
-To take the service offline and stop billing, use the provided script:
+### 1.1 Python 版本矩陣 (Python CI Matrix — v9.0)
+
+> [!IMPORTANT]
+> **v9.0 移除 Python 3.10**，CI matrix 僅保留 Python 3.11。
+
+```yaml
+# .github/workflows/ci.yml
+strategy:
+  matrix:
+    python-version: ["3.11"]   # 3.10 已於 v9.0 移除
+    os: [ubuntu-24.04]         # Ubuntu 24.04 (Playwright 修復後)
+```
+
+### 1.2 Playwright Ubuntu 24.04 修復
+
+Ubuntu 24.04 上 Playwright 安裝失敗（缺少 `libnss3`），已透過以下方式修復：
+
+```yaml
+- name: Install Playwright Dependencies
+  run: |
+    sudo apt-get update
+    sudo apt-get install -y libnss3 libatk-bridge2.0-0 libdrm2 libxkbcommon0 \
+      libgbm1 libasound2t64
+    python -m playwright install chromium
+```
+
+### 1.3 零成本預設 CI/CD (Zero-Cost by Default)
+
+- `git push` **不會**自動觸發部署，只執行測試。
+- 部署需手動至 **Actions > CI/CD Pipeline > Run workflow > 勾選 "Deploy to GCP (Prd)?"**。
+
+---
+
+## 2. GitHub Secrets 環境變數完整對照 (Secrets Reference — v5.0)
+
+以下變數由 `ci-cd.yml` 自動注入 Cloud Run，請在 **GitHub Repository Secrets** 中設定：
+
+### 2.1 AI / LLM
+
+| 變數 | 說明 | 備注 |
+| :--- | :--- | :--- |
+| `OPENROUTER_API_KEY` | OpenRouter LLM Gateway | 主要 LLM |
+| `GROQ_API_KEY` | Groq Whisper 語音服務 | **NEW v5.0** |
+| ~~`AI_PROVIDER`~~ | ~~AI 提供者~~  | ⛔ **已移除**（由 DB 管理）|
+| ~~`AI_MODEL_SMART`~~ / ~~`AI_MODEL_FAST`~~ | ~~模型設定~~ | ⛔ **已移除**（由 DB 管理）|
+
+### 2.2 資料庫
+
+| 變數 | 說明 |
+| :--- | :--- |
+| `DB_HOST` | Cloud SQL IP |
+| `DB_USER` | PostgreSQL 使用者 |
+| `DB_PASS` | PostgreSQL 密碼 |
+| `DB_NAME` | 資料庫名稱（e.g., `portfolio`）|
+
+### 2.3 認證 / Webhook
+
+| 變數 | 說明 |
+| :--- | :--- |
+| `GOOGLE_CLIENT_SECRET_JSON` | Google OAuth `client_secret.json` 內容 |
+| `REDIRECT_URI` | Cloud Run 服務完整 URL |
+| `WEBHOOK_SECRET` | 外部 Webhook 預設金鑰（TradingView 等）|
+
+### 2.4 外部服務
+
+| 變數 | 說明 |
+| :--- | :--- |
+| `TAVILY_API_KEY` | AI 搜尋引擎 |
+| `POLYGON_API_KEY` | 股票行情 |
+| `FINANCIALDATA_API_KEY` | Insider 交易資料（NEW）|
+| `LINE_CHANNEL_ACCESS_TOKEN` | LINE Bot |
+| `TELEGRAM_BOT_TOKEN` | Telegram Bot |
+| `SMTP_PASSWORD` | Email 通知 |
+
+## 3. 部署步驟 (Deployment Steps)
+
+### 3.1 GCP 初始化
+
+```bash
+gcloud auth login
+gcloud config set project [YOUR_PROJECT_ID]
+gcloud services enable run.googleapis.com sqladmin.googleapis.com
+```
+
+### 3.2 主應用部署 (FastAPI + MCP Server)
+
+```bash
+# 主應用容器（包含 Streamlit Dashboard）
+gcloud run deploy investment-dashboard \
+    --source . \
+    --platform managed \
+    --region asia-east1 \
+    --allow-unauthenticated \
+    --set-env-vars "DB_HOST=${DB_HOST},DB_USER=${DB_USER}" \
+    --set-secrets "DB_PASS=db-pass:latest,OPENROUTER_API_KEY=openrouter-key:latest"
+```
+
+> ⚠️ 注意：**不要傳入 `AI_PROVIDER`**。`ITierRouter` 透過 `SettingsService`（DB）動態讀取模型設定。
+
+### 3.3 資源清理 (Teardown)
 
 ```bash
 ./scripts/gcp_teardown.sh
 ```
 
-This script will delete:
-*   Cloud Run Service (`investment-dashboard`)
-*   Cloud Run Jobs (`daily-check`, `weekly-report`, `monthly-refinement`)
+此腳本刪除：Cloud Run Service、Cloud Run Jobs (`daily-check`, `weekly-report`, `monthly-refinement`)。
 
-**Note**: To prevent data loss, the script does **NOT** delete the Cloud SQL database or Artifact Registry images. If you wish to delete them:
+**注意**：不會自動刪除 Cloud SQL 與 Artifact Registry 映像（防止資料遺失）。
 
-```bash
-# Delete Cloud SQL
-gcloud sql instances delete [INSTANCE_NAME]
+## 4. 前端建置說明 (Next.js Frontend — v5.0)
 
-# Delete Artifact Registry
-gcloud artifacts repositories delete investment-advisor --location=asia-east1
+> [!NOTE]
+> **next-pwa 已於 v5.x 移除**（與 App Router 不相容）。Next.js Dashboard 使用 Turbopack 開發伺服器，但 production build 仍使用標準 Webpack。
+
+```yaml
+# services/dashboard/Dockerfile
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build  # next build (Webpack, not Turbopack)
+
+FROM node:20-alpine AS runner
+COPY --from=builder /app/.next/standalone ./
+CMD ["node", "server.js"]
 ```
 
+**TypeScript Strict 模式**: `tsconfig.json` 啟用 `strict: true`，所有 API 回應必須型別化。
 
+---
+
+<a id="en"></a>
+
+## 🇺🇸 Deployment Guide (v5.0)
+
+### Key v5.0 Changes
+
+| Change | Detail |
+|:---|:---|
+| Python matrix | 3.11 only (3.10 removed) |
+| Ubuntu | 24.04 with Playwright dependencies fix |
+| `AI_PROVIDER` env | Removed; managed via DB / SettingsService |
+| `GROQ_API_KEY` | New secret for Groq Whisper |
+| MCP Server | Containerized as separate pod |
+| Next.js | `next-pwa` removed; TypeScript strict |
+| K8s topology | 4 pods: Main, MCP, Notification, Scheduler |
+
+### Security
+
+- Never pass `AI_PROVIDER` as env var — leaked env var creates `ITierRouter` routing conflicts (CI test `env_reset` fixture clears it).
+- All secrets via GitHub Repository Secrets → injected to Cloud Run via `--set-secrets`.
+
+## 🔗 Bidirectional Links
+
+- **CI Testing**: [Testing & External Services](測試與外部服務整合-Testing-External-Services)
+- **Security**: [Security and Base Image Standard](資安管理與基礎映像檔規範-Security-and-Base-Image-Standard)
+- **Config**: [Configuration Management](配置管理架構-Configuration-Management)
+- **Frontend**: [Frontend & UX Layer](前端架構與UX層-Frontend-UX-Layer)
+- **System**: [System Landscape](系統全景圖-System-Landscape)

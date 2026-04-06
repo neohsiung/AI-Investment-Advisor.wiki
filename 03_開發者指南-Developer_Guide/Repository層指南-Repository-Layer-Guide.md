@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v2.0 | **v8.x Async 落地**：`AsyncBaseRepository` health-check mock（CI 無需真實 DB）；`SettingsService` 取代直接存取 `SettingsRepository`（MCP Server）；`AlchemyVectorRepository` Raw SQL 參數化強制；`find_user_by_webhook_secret` 動態路由；多帳號 `account_id` 到 `SnapshotRepository` / `TransactionRepository`；PostgreSQL 唯一 DB（SQLite 測試相容移除）。 | Antigravity |
 | 2026-03-11 | v1.7 | **B2C Multi-Tenant**: `SettingsRepository` 新增 API Key 使用者映射功能。`UserRepository` 強化 C 端註冊與身分連結。 | Antigravity |
 | 2026-03-08 | v1.6 | **Security & Multi-Account**: 全面落實 **Rule #10 (Safe-SQL-Only)**，消除 SQL 注入風險。`SnapshotRepository` 支援 `account_id` 隔離與正規化。 | Antigravity |
 | 2026-03-07 | v1.5 | **Verification Updates**: `VerificationRepository` 新增 `get_any_pending_verification` 與 `get_pending_verification`。 | Antigravity |
@@ -30,6 +31,8 @@ Repository 層是本專案 **Clean Architecture** 的核心資料存取層，負
 | **Dependency Injection** | Service 層透過建構子注入 Repository 實例 |
 | **Upsert Pattern** | 大量使用 `ON CONFLICT ... DO UPDATE` 實現冪等寫入 |
 | **BaseRepository** | 所有 Alchemy 實作繼承自 `BaseRepository`，統一管理 Engine 與 Session |
+| **SettingsService Gateway** | **[Rule v2.0]** MCP Server 等調用者禁止直接注入 `SettingsRepository`，必須透過 `SettingsService` |
+| **Raw SQL Parameterization** | **[Rule #10]** 所有 SQL 均使用 `text()` + 命名參數（`:user_id`），禁止字符串拼接或 f-string 構建 SQL |
 
 ### 架構圖 (Architecture Diagram)
 
@@ -106,6 +109,23 @@ graph TB
 - **Session 管理**：使用 `scoped_session` 提供執行緒安全的 ORM Session
 - **JSONB 工具**：`_get_json_extract()` 提供 PostgreSQL JSONB 路徑提取
 - **向量距離**：`_get_vector_distance()` 提供 pgvector 距離計算
+
+### AsyncBaseRepository Health-Check Mock (NEW v2.0)
+
+CI 環境（無真實 DB）中，health-check 端點不再 top-level import DB 連線：
+
+```python
+# ✅ 測試中 mock health check
+@pytest.fixture
+def mock_db_health(mocker):
+    mocker.patch(
+        "src.infrastructure.database.check_db_connection",
+        return_value=True
+    )
+```
+
+> [!IMPORTANT]
+> **Rule #10（Raw SQL 強制參數化）**: 所有 `VectorRepository` 與 `TransactionRepository` 的 Raw SQL 必須使用 `sqlalchemy.text()` + 命名參數（`:user_id`），禁止任何字符串拼接或 f-string 建構 SQL。
 
 ---
 

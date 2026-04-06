@@ -7,6 +7,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v4.4 | **v8.x async 更新**：`TaskPlanningService` 全面 `async def`；`CouncilTierRouter` 接受 `account_id`；`BudgetAwareModelRouter` migration 到 infrastructure 層；`SettingsService` 取代 env 讀取模型名稱；`ITierRouter` ABC 接口 CI 測試使用 `FixedTierRouter`。 | Antigravity |
 | 2026-04-03 | v4.3 | **4-Tier Architecture & Strategy Pattern**: Rename `DynamicModelRouter` → `CouncilTierRouter`, introduce `ITierRouter` ABC, `RoutingContext`, 4-Tier (Nano/Fast/Smart/Advanced) | Antigravity |
 | 2026-03-21 | v4.2 | **Strategic Depth Enhancement**: Integrated `get_historical_report` skill to force Macro & CIO Agents to compare rationale with previous weeks. | Antigravity |
 | 2026-02-07 | v3.3 | Updated Report Synthesis Logic (Integrated Pattern) | Neo |

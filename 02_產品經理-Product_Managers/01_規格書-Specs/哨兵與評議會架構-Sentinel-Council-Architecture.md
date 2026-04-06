@@ -6,15 +6,26 @@
 
 ### 版本資訊 (Version History)
 
-| v6.2 | 2026-03-22 | 獲取 | 實作日誌脫敏 (Redaction) 以防 Trace ID 洩漏；更新依賴項資安。 |
-| v6.1 | 2026-03-22 | 升級 | Pending Orders 攔截、Aggressive 現金管理優化。 |
-| v3.8 | 2026-02-15 | 初始 | Event-Driven (Webhooks) + Adaptive Compute. |
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-04-06 | v7.0 | **v8.x/v9.0 async 全面更新**：`SentinelService.process_tick()` 全面改為 `async def`；`RiskConsistencyGuard` 取代 `RiskManager`；`CognitiveMemoryManager` Phase 7 落地；`account_id` 多租戶隔離；`ActionExtractorAgent` 強制結構化 JSON；`SecretRedactor` 日誌脫敏全面化。 | Antigravity |
+| 2026-03-22 | v6.2 | 獲取 | 實作日誌脫敏 (Redaction) 以防 Trace ID 洩漏；更新依賴項資安。 |
+| 2026-03-22 | v6.1 | 升級 | Pending Orders 攔截、Aggressive 現金管理優化。 |
+| 2026-02-15 | v3.8 | 初始 | Event-Driven (Webhooks) + Adaptive Compute. |
 
 ---
 
 <a id="zh"></a>
 
-## 🇹🇼 哨兵與評議會架構 (Architecture Overview — v3.8)
+## 🇹🇼 哨兵與評議會架構 (Architecture Overview — v7.0)
+
+> [!IMPORTANT]
+> **v8.x 關鍵變更**：
+> - `SentinelService.process_tick()` 現為 `async def`，維度並行使用 `asyncio.gather`
+> - `RiskManager` 已升級為 `RiskConsistencyGuard`（Phase 7 認知治理）
+> - `CognitiveMemoryManager` 新增 Phase 7 記憶整合
+> - 所有 Council 呼叫需傳入 `account_id`（B2C 多租戶隔離）
+> - `SecretRedactor` 全面化，包含 Sentinel Trace ID 脫敏
 
 本架構融入 **丹尼爾·康納曼 (Daniel Kahneman)** 的《快思慢想》哲學，將系統劃分為兩個認知層次：
 

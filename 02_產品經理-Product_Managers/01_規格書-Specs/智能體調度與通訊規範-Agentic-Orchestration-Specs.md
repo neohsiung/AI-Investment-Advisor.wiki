@@ -5,6 +5,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v5.0 | **v8.x async 全面更新**：`SwarmOrchestrator` 全面 `async def`；`asyncio.gather` 強制並行；`account_id` 加入所有 Agent 呼叫簽名；`ActionExtractorAgent` 取代 Regex 解析器；API 端點規範化（RESTful `v1`）；`SettingsService` 取代環境變數設定讀取。 | Antigravity |
 | 2026-02-18 | v4.3 | **Master Orchestration Spec**: Unified Swarm Protocol, Mesh Protocols, and Task Planning. Integrated **v4.1.8 Stability Fixes** (Lazy Cache, Thread-safe Init, Dict/Str Handling). | Neo |
 | 2026-02-14 | v3.5 | Full 7+1 agent roster, Council Fractal Debate, AgentFactory. | Neo |
 
@@ -13,6 +14,13 @@
 <a id="zh"></a>
 
 ## 🇹🇼 智能體蜂群與通訊協定 (Agent Swarm & Mesh)
+
+> [!IMPORTANT]
+> **v5.0 Breaking Changes**:
+> - 所有 Agent 呼叫簽名增加 `account_id: str` 參數（B2C 多租戶隔離）
+> - `ActionExtractorAgent` 取代所有 Regex 正則解析（結構化 JSON 輸出）
+> - `SwarmOrchestrator.run()` 必須為 `async def`，Sub-Agent 並行用 `asyncio.gather`
+> - 設定讀取統一改為 `SettingsService`（禁止直接 `os.getenv` 讀模型名稱）
 
 本文件定義了代理人蜂群 (Agent Swarm) 的角色分工、通訊協議 (Agent Mesh) 與任務規劃引擎 (Task Planning)。
 
@@ -63,7 +71,30 @@ sequenceDiagram
     end
 ```
 
-#### 2.3 [v4.1.8] 穩定性與魯棒性 (Resilience Updates)
+#### 2.3 [v5.0] ActionExtractorAgent (Structured Output)
+
+取代舊版 Regex 解析器，所有評議會最終決策強制透過 `ActionExtractorAgent` 輸出結構化 JSON：
+
+```python
+# ✅ v5.0 標準輸出格式
+{
+    "[CONVINCING_ACTION]": {
+        "ticker": "NVDA",
+        "action": "BUY",  # BUY/SELL/HOLD/CASH/HEDGE
+        "quantity": 10,
+        "confidence": 9,  # 1-10
+        "rationale": "Strong Q4 earnings beat..."
+    }
+}
+```
+
+| 信心分數 | 處理方式 |
+| :--- | :--- |
+| 9–10 | Auto-Pilot 自動執行（需 Settings 開啟）|
+| 3–8 | 推送用戶端等待一鍵核准 |
+| 1–2 | 僅記錄，不觸發交易警報 |
+
+#### 2.4 [v4.1.8] 穩定性與魯棒性 (Resilience Updates)
 - **延遲資源加載 (Lazy Initialization)**: `ResponseCache` 與資料庫連線改為首次調用時初始化，避免 Agent 大規模啟動時併發衝擊連線池。
 - **執行緒安全鎖 (Thread-safe Lock)**: 使用 `threading.Lock` 確保快取資料庫僅被初始化一次。
 - **響應格式容錯 (Response Robustness)**: 系統（如 `DailyWorkflow`）可自動識別並處理 LLM 返回的 JSON 字典或純文字字串，防止屬性錯誤導致 Workflow 崩潰。

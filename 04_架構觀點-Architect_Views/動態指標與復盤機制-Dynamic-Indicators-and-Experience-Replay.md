@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v1.5 | **v8.x async 更新**：`ExperienceReplayService` 全面 `async def`；`SentinelService.risk_consistency` 升級為 `RiskConsistencyGuard`（Phase 7）；`optimize_cash_ratio()` 测試使用 `AsyncMock`；`account_id` 加入所有审計方法簽名。 | Antigravity |
 | 2026-03-08 | v1.4 | **Risk & Cash Calibration**: Generalized Ticker mandates and added Inflation-adjusted Dynamic Cash logic. | Antigravity |
 | 2026-03-05 | v1.3 | **Rule #8 Compliance**: Added `EvaluationService` dynamic thresholding. | Antigravity |
 | 2026-02-21 | v1.2 | Added Real-time Accuracy Analytics and Performance Tracking logic. | Neo |
@@ -20,7 +21,7 @@
 
 ### 1. 技術架構 (Technical Architecture)
 
-- **SentinteService.risk_consistency**: 執行風險與配置的一致性校準。
+- **SentineService.risk_consistency** → **`RiskConsistencyGuard`** (Phase 7 Cognitive Governance):
   - **Balanced Profile**: 強制限制槓桿率為 1.70x。
   - **動態現金比例 (Dynamic Cash Ratio)**: 基於通膨 (CPI) 與市場波動度 (VIX) 自動校準。公式：`Target = Base * (1 + Inflation) * VIX_Mod`。
 

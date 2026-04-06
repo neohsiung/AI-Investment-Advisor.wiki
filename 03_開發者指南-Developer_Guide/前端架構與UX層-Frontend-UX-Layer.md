@@ -3,146 +3,225 @@
 > **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
 
 ### 版本紀錄 (Version History)
+
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
-| 2026-02-26 | v4.3 | **Unified Theme System**: OS auto-detection (`prefers-color-scheme`), 22 design tokens (semantic colors, shadows, gradients), WCAG AA dark mode. | Antigravity |
-| 2026-02-21 | v4.2 | **Page & Tab Census Update**: Updated page numbering (02_~07_), added channel_tab & data_sources_tab (11 tabs total). | Antigravity |
-| 2026-02-14 | v3.5 | Full rewrite — 6 pages, 9 settings tabs, BasePage pattern | Neo |
-| 2024-01-04 | v1.0 | Initial Release | Neo |
+| 2026-04-06 | v5.0 | **Next.js TypeScript 主線確立**：`next-pwa` 移除；Turbopack 開發伺服器啟用（App Router 相容修復）；WebSocket real-time dashboard；B2C 多租戶 `account_id` UI 隔離；`X-API-Key` 標準化；前端容器化（K8s Pod）；SSE stream UI；TypeScript Strict 模式。 | Antigravity |
+| 2026-02-26 | v4.3 | **Unified Theme System**: OS auto-detection, 22 design tokens, WCAG AA dark mode. | Antigravity |
+| 2026-02-21 | v4.2 | **Page & Tab Census Update**: 11 settings tabs, BasePage refresh. | Antigravity |
+| 2026-02-14 | v3.5 | Full rewrite — 6 pages, 9 settings tabs, BasePage pattern. | Neo |
 
 ---
 
 <a id="zh"></a>
 
-### 1. 視圖與服務分層架構 (View-Service Layered Architecture)
+## 🇹🇼 前端架構概覽 (v5.0 — Next.js TypeScript)
 
-為了提高可維護性與職責分離，本系統採用 **View-Service 分層設計**。
+### 雙前端架構 (Dual Frontend — v5.0)
 
-```mermaid
-graph TD
-    Page["UI View Layer (Streamlit Pages")] --> Service["Service Layer (Orchestration")]
-    Service --> Repo["Repository Layer (Data Access")]
-    Service --> Ext["External APIs / Agents]]"]
-    Service --> Calc["Domain Logic (Calculators")]
-```
+v5.0 系統維護雙前端，各有職責：
 
-#### 1.1 職責定義 (Roles & Responsibilities)
+| 前端 | 技術 | 路徑 | 用途 |
+| :--- | :--- | :--- | :--- |
+| **Next.js Dashboard** | Next.js 14 + TypeScript | `services/dashboard/` | B2C SaaS 主前端；WebSocket 即時面板；生產就緒 |
+| **Streamlit Pages** | Python Streamlit | `src/pages/` | 開發者工具、Agent 沙盒、資料管理、設定 UI |
 
-| 層級 | 位置 | 職責 |
-| :--- | :--- | :--- |
-| **View Layer** | `src/pages/`, `src/dashboard.py` | UI 渲染、佈局、使用者輸入、Session State。 |
-| **Service Layer** | `src/services/` | 數據編排、業務邏輯、快取策略、錯誤處理。 |
-| **Repo / Infra** | `src/data/`, `src/utils/` | 數據 CRUD、外部 API 封裝、技術工具集。 |
-| **MCP Layer** | `src/mcp_service/` | 跨 Agent 工具共享、A2A 通訊 (FastAPI)。 |
+> [!IMPORTANT]
+> **遷移方向**：Next.js Dashboard 是長期主線（B2C SaaS），Streamlit 保留為開發者/管理工具。
 
 ---
 
-### 2. 頁面管理與基類 (Page Architecture)
+## 1. Next.js Dashboard 架構 (v5.0)
 
-#### 2.1 BasePage 樣板方法 (Template Method)
-所有頁面繼承 `BasePage` (`src/utils/page_base.py`)，強制執行一致的生命週期：
+### 1.1 技術棧
+
+```
+services/dashboard/
+├── src/
+│   ├── app/           # Next.js App Router (RSC + Client Components)
+│   │   ├── layout.tsx
+│   │   ├── page.tsx   # Portfolio Overview
+│   │   ├── api/       # Route Handlers (API proxy to FastAPI)
+│   │   └── (routes)/  # B2C 各功能頁面
+│   ├── components/    # UI 元件庫
+│   ├── hooks/         # Custom hooks (useWebSocket, usePortfolio)
+│   └── lib/           # API clients, auth utils
+├── next.config.ts     # Turbopack 設定（開發）
+├── tsconfig.json      # strict: true
+└── Dockerfile
+```
+
+### 1.2 重大技術決策 (v5.0)
+
+**next-pwa 移除**:
+```
+# ❌ 舊版 next.config.js（v4.x）
+const withPWA = require("next-pwa")(...);
+module.exports = withPWA({ ... });
+
+# ✅ 新版 next.config.ts（v5.0）— 標準 Next.js，無 PWA wrapper
+const config: NextConfig = {
+  experimental: { turbopack: true },  // 開發用 Turbopack
+};
+export default config;
+```
+
+**TypeScript Strict**:
+```json
+{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true
+  }
+}
+```
+
+### 1.3 WebSocket Real-time Dashboard
+
+```typescript
+// src/hooks/useWebSocket.ts
+export function usePortfolioStream(userId: string) {
+  const ws = useWebSocket(`wss://api.domain.com/ws/portfolio/${userId}`);
+  
+  return {
+    nlv: ws.data?.nlv,
+    leverage: ws.data?.leverage,
+    isConnected: ws.readyState === WebSocket.OPEN,
+  };
+}
+```
+
+**SSE (Server-Sent Events) Stream UI**:
+LLM 分析結果透過 SSE 串流顯示，避免 LLM 長時間等待 UI 凍結：
+
+```typescript
+// components/AnalysisStream.tsx
+const [chunks, setChunks] = useState<string[]>([]);
+
+useEffect(() => {
+  const sse = new EventSource(`/api/analyze?ticker=${ticker}`);
+  sse.onmessage = (e) => setChunks(prev => [...prev, e.data]);
+  return () => sse.close();
+}, [ticker]);
+```
+
+### 1.4 認證與 API 通訊 (X-API-Key)
+
+```typescript
+// lib/apiClient.ts — 標準化 X-API-Key header
+export const apiClient = {
+  async fetch(path: string, options = {}) {
+    return fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
+      headers: {
+        "X-API-Key": process.env.API_KEY!,
+        "Content-Type": "application/json",
+      },
+      ...options,
+    });
+  },
+};
+```
+
+---
+
+## 2. Streamlit 頁面架構 (Developer Tools — v4.3)
+
+### 2.1 View-Service 分層
+
+```mermaid
+graph TD
+    Page["UI View Layer\n(Streamlit Pages)"] --> Service["Service Layer\n(Orchestration)"]
+    Service --> Repo["Repository Layer\n(Data Access)"]
+    Service --> Ext["External APIs / Agents"]
+    Service --> Calc["Domain Logic\n(Calculators)"]
+```
+
+### 2.2 BasePage 樣板方法 (Template Method)
+
+所有頁面繼承 `BasePage` (`src/utils/page_base.py`)：
 
 ```mermaid
 graph LR
-    Init["__init__(")] --> Config["set_page_config())")]
-    Config --> Auth["check_auth(")]
-    Auth --> Run["run(")]
-    Run --> Render["render() — 子類覆寫]]"]
+    Init["__init__()"] --> Config["set_page_config()"]
+    Config --> Auth["check_auth()"]
+    Auth --> Run["run()"]
+    Run --> Render["render() — 子類覆寫"]
 ```
 
-- **`__init__`**: 各頁面自行實例化所需 Service (Composition Root 模式)。
-- **`run()`**: 基類統一的進入點，處理錯誤邊界與頁面標題。
-- **`render()`**: 子類覆寫，實作業務 UI 邏輯。
-
-#### 2.2 頁面清單 (Page Registry)
+### 2.3 頁面清單 (Page Registry)
 
 | 頁面 | 檔案 | 功能 |
 | :--- | :--- | :--- |
-| 總覽 (Dashboard) | `app.py` | NLV、Cash、Leverage、ROI、持倉、資產配置、券商分佈。 |
-| 績效追蹤 | `pages/02_Portfolio_Performance.py` | 歷史淨值走勢、績效分析。 |
-| 分析報告 | `pages/03_Analysis_Reports.py` | 日報/週報瀏覽與下載。 |
-| 顧問對話 | `pages/04_Advisor_Chat.py` | 與 CIO Agent Swarm 互動。 |
-| 資料管理 | `pages/05_Data_Management.py` | 手動輸入、CSV 匯入 (Atomic)、交易紀錄管理。 |
-| 系統設定 | `pages/06_Settings.py` | 11 Tab 設定中心 (見下節)。 |
-| UI 風格指南 | `pages/07_UI_Styleguide.py` | 設計系統元件展示與風格規範。 |
+| 總覽 | `app.py` | NLV、Cash、Leverage、ROI、持倉 |
+| 績效追蹤 | `pages/02_Portfolio_Performance.py` | 歷史淨值走勢 |
+| 分析報告 | `pages/03_Analysis_Reports.py` | 日報/週報瀏覽 |
+| 顧問對話 | `pages/04_Advisor_Chat.py` | CIO Agent Swarm 互動 |
+| 資料管理 | `pages/05_Data_Management.py` | CSV 匯入、交易記錄 |
+| 系統設定 | `pages/06_Settings.py` | 12 Tab 設定中心 |
+| UI 風格指南 | `pages/07_UI_Styleguide.py` | 設計系統展示 |
 
-#### 2.3 設定頁 Tab 架構 (Settings Tabs — 11 Tabs)
+### 2.4 設定頁 Tab 架構 (12 Tabs — v5.0)
 
-| Tab | 檔案 | 功能 |
+| Tab | 功能 | v5.0 說明 |
 | :--- | :--- | :--- |
-| 交易與風控 | `trading_tab.py` | Broker 選擇、Kill Switch、板塊曝險、每日交易上限。 |
-| AI 設定 | `ai_config_tab.py` | LLM 模型選擇、溫度、Token 上限。 |
-| 排程 | `scheduler_tab.py` | Cron 排程設定、日報/週報自動化。 |
-| 報告試跑 | `report_dry_run_tab.py` | 單次報告生成測試 (不寄送)。 |
-| Agent 沙盒 | `agent_playground_tab.py` | 單一 Agent 互動測試。 |
-| Prompt 管理 | `optimization_tab.py` | 查看/編輯 Agent Prompt、觸發 DSPy 優化。 |
-| HR 協議 | `hr_protocol_tab.py` | 360° 互評記錄查看。 |
-| 外觀 | `appearance_tab.py` | Dark/Light 主題切換（含 OS 自動偵測 `prefers-color-scheme`）。 |
-| 儲存 | `storage_tab.py` | 資料庫路徑、備份狀態。 |
-| 通道管理 | `channel_tab.py` | 多通路 (LINE/Slack/Email/Telegram 等) 連線設定與驗證。 |
-| 資料來源 | `data_sources_tab.py` | 外部資料源 (Polygon/FMP/FRED 等) API 金鑰與啟用管理。 |
-| 風險關鍵字 | `risk_keywords_tab.py` | Sentinel 風險關鍵字 CRUD、權重設定與命中追蹤。 |
+| 交易與風控 | Broker 選擇、Kill Switch | eToro + IBKR（Futu 移除）|
+| AI 設定 | LLM 模型選擇 | ITierRouter 四層設定 |
+| 排程 | Cron 排程 | Daily/Weekly 自動化 |
+| 報告試跑 | 單次報告不寄送 | — |
+| Agent 沙盒 | 單一 Agent 測試 | — |
+| Prompt 管理 | 查看/編輯 Prompt | — |
+| HR 協議 | 360° 互評 | — |
+| 外觀 | Dark/Light 主題 | OS 自動偵測（`prefers-color-scheme`）|
+| 儲存 | DB 路徑、備份 | — |
+| 通道管理 | LINE/Telegram/Email 設定 | Async fix 完成 |
+| 資料來源 | API Key 管理 | FinancialData.Net、Groq 新增 |
+| 風險關鍵字 | Sentinel CRUD | — |
 
-### 3. UX 流程 (UX Flows)
+---
 
-#### 3.1 儀表板全景 (Dashboard Flow)
-```mermaid
-graph TD
-    Load[進入頁面] --> Sync[更新 Daily Snapshot]
-    Sync --> FetchTx[拉取交易紀錄]
-    FetchTx --> Mkt["獲取即時價格 — 具 TTL=300s 快取]]"]
-    Mkt --> Calc["執行 Analytics 計算 — 0% 幻覺]]"]
-    Calc --> Render["渲染指標、持倉表與配置圖]]"]
-```
+## 3. 主題系統 (Theme System — v4.3)
 
-#### 3.2 顧問對話流 (Advisor Chat Flow)
-```mermaid
-graph TD
-    Input[用戶輸入] --> CIO[CIO Agent]
-    CIO --> Dispatch[Dispatch to Research Swarm]
-    Dispatch --> Agents["Fund/Mom/Macro/Sent 並行]]"]
-    Agents --> Merge[CIO 交叉驗證]
-    Merge --> Report[返回 Markdown 報告]
-```
+**ThemeService**: 22 個 CSS Design Tokens（語意色彩、陰影、漸層）動態注入。
+- **OS 自動偵測**: `prefers-color-scheme` + 手動切換優先機制。
+- **Dark Mode**: WCAG AA 對比度優化色彩。
 
-### 4. 技術重點 (Technical Highlights)
-- **智慧快取 (`@st.cache_data`)**: TTL=300s 降低 API 成本。
-- **狀態管理**: `st.session_state` 管理 `user_id`，跨頁面安全隔離。
-- **風險提示**: Leverage > 1.5x 黃色警告、> 2.0x 紅色危險。
-- **ThemeService**: 統一主題系統 — 22 個 CSS Design Tokens（語意色彩、陰影、漸層）動態注入，支援 OS 自動偵測（`prefers-color-scheme`）與手動切換優先機制。Dark Mode 採用 WCAG AA 對比度優化色彩。
+---
 
-### 5. 預期效益與成果 (Expected Outcomes)
-- **商業價值 (Business Value)**: 透過高度解耦的視圖與服務層設計，讓前端儀表板能在極低成本的 Streamlit 環境下，提供近乎原生 App 的專業級對沖基金監控體驗。
-- **性能指標 (Performance Target)**: 結合 JIT (即時) 渲染與 300s 智慧快取，確保在切換各個監控 Tab 時的 P99 響應時間小於 2 秒。
+## 4. 期望效益 (Expected Outcomes)
+
+- **B2C SaaS**: Next.js TypeScript Dashboard 提供機構等級的投資組合監控體驗，支援多租戶 `account_id` 隔離。
+- **效能**: Turbopack 開發伺服器 + production Webpack；P99 Tab 切換 < 2s。
+- **即時性**: WebSocket + SSE 串流，LLM 分析結果即時顯示，無 UI 凍結。
 
 ---
 
 <a id="en"></a>
 
-## 🇺🇸 Frontend Architecture & UX (v3.5)
+## 🇺🇸 Frontend Architecture (v5.0)
 
-### 1. View-Service Layered Architecture
-Strict separation of concerns to enhance maintainability and testability.
-- **View Layer**: `src/pages/`, `src/dashboard.py` (Streamlit UI).
-- **Service Layer**: `src/services/` (Orchestration & Logic).
-- **Repo/Infra**: `src/data/`, `src/utils/` (Data Access & Utils).
+### Dual Frontend Strategy
 
-### 2. Page Architecture
-- **BasePage Template Method**: Unified lifecycle (`__init__` → `run()` → `render()`).
-- **7 Pages**: Dashboard, Portfolio Performance, Analysis Reports, Advisor Chat, Data Management, Settings, UI Styleguide.
-- **11 Settings Tabs**: Trading & Risk, AI Config, Scheduler, Report Dry-Run, Agent Playground, Prompt Management, HR Protocol, Appearance, Storage, Channel Management, Data Sources, Risk Keywords.
+| Frontend | Tech | Purpose |
+|:---|:---|:---|
+| **Next.js Dashboard** | Next.js 14 + TypeScript | B2C SaaS main frontend; production-ready |
+| **Streamlit Pages** | Python Streamlit | Developer tools, admin UI, Agent sandbox |
 
-### 3. UX Patterns
-- **Just-In-Time Calculation**: Metrics computed on-the-fly with current market prices.
-- **Risk Highlighting**: Color-coded leverage warnings (1.5x yellow, 2.0x red).
-- **Transparent AI**: Agent reasoning displayed alongside raw data.
+### Key v5.0 Changes
 
-### 4. Expected Outcomes
-- **Business Value**: Delivers an institutional-grade monitoring experience in a cost-effective environment via strict View-Service decoupling.
-- **Performance Target**: P99 response time under 2 seconds during tab switching, powered by 300s intelligent JIT caching.
+| Change | Detail |
+|:---|:---|
+| `next-pwa` removed | App Router incompatibility; standard Next.js config |
+| Turbopack enabled | Dev server only (`experimental.turbopack: true`) |
+| TypeScript strict | `strict: true`, `noUncheckedIndexedAccess: true` |
+| WebSocket | Real-time portfolio NLV/leverage stream |
+| SSE stream | LLM analysis streamed to UI without blocking |
+| `X-API-Key` header | Standardized auth header across all API calls |
+| Futu removed | Only eToro + IBKR (skeleton) in broker settings |
 
 ## 🔗 Bidirectional Links
+
 - **Architecture**: [System Landscape](系統全景圖-System-Landscape)
-- **Data Layer**: [Data & Domain Models](資料與領域模型-Data-Domain-Models)
 - **Service Layer**: [Service Layer Blueprints](服務層開發指南-Service-Layer-Blueprints)
-- **BasePage Pattern**: [Template Method](設計模式-樣板方法-Template-Method)
+- **Data Layer**: [Data Domain Models](資料與領域模型-Data-Domain-Models)
+- **BasePage Pattern**: [Template Method Pattern](設計模式-樣板方法-Template-Method)
+- **Deployment**: [Cloud Deployment](雲端部署-Deployment-GCP-CloudRun)

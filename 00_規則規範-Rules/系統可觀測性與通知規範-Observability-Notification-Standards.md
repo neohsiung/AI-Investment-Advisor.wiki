@@ -1,6 +1,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v5.4 | **v8.x 安全更新**：`SecretRedactor` 規範 + API Key 脫敏強制；`X-API-Key` header 標準化通知微服務認證；`OTEL_SERVICE_NAME` 多 Pod 命名順序（區分 MCP/Notification/Scheduler）；`user_id` attribute 在 Span 內強制記錄（B2C 多租戶拉取）；`account_id` 標籤新增。 | Antigravity |
 | 2026-03-01 | v5.3 | **Reliability Patch**: 強化 ClickHouse 雙端口健康檢查並記錄儲存層技術選型與競爭防護 | Antigravity |
 | 2026-02-28 | v5.2 | **Mac Networking Fix**: 使用 `host.docker.internal` 橋接提升 OTel 可靠性 | Antigravity |
 | 2026-02-27 | v5.1 | **Observability Boost**: 實作 `@trace_external_call` 自動追蹤與資料庫集群統一 | Antigravity |
@@ -39,6 +40,30 @@
 ### 3. 統一通知匯流排 (Unified Notification Bus)
 - **禁止私自呼叫 API**: 主交易引擎 (Workflow, Sentinel) **嚴禁**自行實作 SMTP 或 LINE API 的呼叫。
 - **解耦合與佇列**: 所有的通知（包含報告與警報）必須封裝為標準的 JSON Payload，透過非同步 `HTTP POST` 發送至隔離的 **Standalone Notification Microservice**。該服務將接管通知的排隊 (Queuing)、重試 (Retry) 與去重 (Deduplication) 機制。
+
+### 4. API Key 脫敏與 SecretRedactor (NEW v5.4)
+
+> [!IMPORTANT]
+> **安全強制**：所有進入日誌系統的訊息，必須先通過 `src/utils/secret_redactor.py` 的 `redact_secrets()` 函式。API Key Patterns（`sk-`、`Bearer `等）將自動替換為 `[REDACTED]`。
+
+```python
+# ✅ 正確日誌輸出模式
+from src.utils.secret_redactor import redact_secrets
+logger.info(redact_secrets(f"Connecting with config={config_dict}"))
+# 輸出: "Connecting with config={'api_key': '[REDACTED]', ...}"
+
+# X-API-Key 通知微服務認證
+headers = {"X-API-Key": settings_service.get(user_id, "internal_api_key")}
+```
+
+**多 Pod OTEL_SERVICE_NAME 命名規範**：
+
+| 服務 | `OTEL_SERVICE_NAME` |
+| :--- | :--- |
+| 主應用 | `investment-advisor-main` |
+| MCP Server | `investment-advisor-mcp` |
+| 通知微服務 | `investment-advisor-notification` |
+| 排程器 | `investment-advisor-scheduler` |
 
 ### 視覺化架構 (Visual Architecture)
 

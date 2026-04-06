@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v7.0 | **v8.x async 落地**：`IBroker` 全面 `async def`（`execute_order`、`get_account`、`get_positions`、`get_pending_orders`）；`SettingsService` 讀取 API Key （不從 env）；`RiskConsistencyGuard` CI 用 `AsyncMock` 測試；移除 `futu-api` 所有提及。 | Antigravity |
 | 2026-03-22 | v6.1  | **Pending Orders**: 新增 `get_pending_orders()` 介面，供 Sentinel 攔截重覆訊號。 | Antigravity |
 | 2026-03-20 | v6.0  | **NLV Accuracy Fix**: Enriched `get_account()` & `get_positions()` with yfinance current prices; eToro API only returns initial investment amounts. | Antigravity |
 | 2026-03-20 | v5.3  | **Robust Position Mapping**: Added Metadata Reverse Lookup & Re-fetch Retry (VTI Fix). | Antigravity |
@@ -117,7 +118,18 @@ python3 tests/test_ibkr_connection.py
 所有券商的交易指令均會經過統一的 `RiskManager` 審查。
 
 ### 5.1 檢查邏輯
-每次 `execute_order` 前，系統會檢查：
+
+> [!NOTE]
+> **v8.x CI 測試**：`RiskConsistencyGuard`（升級自 v7.x `RiskManager`）的券商呼叫必須使用 `AsyncMock` 模擬。
+> ```python
+> @pytest.fixture
+> def mock_etoro(mocker):
+>     broker = AsyncMock(spec=EtoroBroker)
+>     broker.execute_order.return_value = {"status": "success"}
+>     return broker
+> ```
+
+每次 `execute_order` 前，`RiskConsistencyGuard` 會檢查：
 1.  **連續虧損 (Loss Streak)**: 是否超過 `cb_loss_streak` (預設 3 次)。
 2.  **單日上限 (Daily Limit)**: 是否超過 `ai_max_daily_trades` (預設 10 筆)。
 3.  **板塊曝險 (Sector limit)**: 單一板塊是否超過總資產 30%。
@@ -133,7 +145,8 @@ python3 tests/test_ibkr_connection.py
 ---
 
 ## 6. 參考 (References)
-*   [Futu API Docs](https://openapi.futunn.com/futu-api-doc/)
 *   [IBKR TWS API](https://interactivebrokers.github.io/tws-api/)
 *   [核心系統規格](核心系統規格-Core-System-Specs)
+*   [交易系統架構](交易系統架構-Trading-Architecture)
+*   [資料與領域模型](資料與領域模型-Data-Domain-Models)
 

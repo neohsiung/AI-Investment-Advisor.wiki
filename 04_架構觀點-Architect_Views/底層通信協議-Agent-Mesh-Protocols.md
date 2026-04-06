@@ -1,165 +1,164 @@
 # 底層通信協議 (Agent Mesh Protocols)
 
 > **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
-> **最新版本 (Latest Version)**: 請參閱文件頂部的版本紀錄 (Iteration Record).
 
 ### 版本紀錄 (Version History)
+
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v5.0 | **v8.x 全 async 落地**：ReAct 迴圈改為 `async def run()`；Tool Call Lifecycle diagram 更新為 async；`ActionExtractorAgent` 新增（取代 Regex Parser）；`X-API-Key` 標準化認證；`ThreadPoolExecutor` bridge 說明；`asyncio.gather` 並行工具執行；`SecretRedactor` 日誌安全規範；`SettingsService` 唯一配置入口；MCP Server 容器化。 | Antigravity |
 | 2026-02-18 | v4.1 | **Async & Identity Mesh**: Standardized on non-blocking notification adapters and multi-identity resolution. | Neo |
 | 2026-02-07 | v1.1 | Enhanced "Tools & Skills" architecture (Local Skills + Remote MCP) | Neo |
-| 2024-01-04 | v1.0 | Initial Release | Neo |
 
 ---
 
 <a id="zh"></a>
 
-## 🇹🇼 底層通信協議與 Agent Mesh (Internal Specs)
+## 🇹🇼 底層通信協議與 Agent Mesh (v5.0 Full Async)
 
-本文件依據 [文件框架定義](文件框架定義-Document-Frameworks) 編寫，詳細定義了 Agent Mesh 的通訊規範、安全性要求與工具調用協議。
+### 1. 通訊框架 (Communication Framework — v5.0)
 
-### 1. 通訊框架 (Communication Framework)
-系統採用雙層通訊架構，兼顧單機開發的便利性與分散式叢集的擴展性。
-- **協定類型**: HTTP/1.1 + gRPC + **Asyncio** (內生异步流程)。
-- **訊息格式**: JSON。
-- **並行模型**: 核心服務採用 `async/await` 並行處理，極大化 I/O 吞吐量。
+| 層級 | 協定 | 說明 |
+| :--- | :--- | :--- |
+| **Agent 內部通訊** | `asyncio.gather` + direct call | Agent Swarm 並行執行（11 Roles）|
+| **跨 Pod 通訊** | HTTP/1.1 REST（FastAPI）| MCP Server ↔ Notification 微服務 |
+| **前端↔後端** | WebSocket + SSE | Next.js → FastAPI 即時串流 |
+| **外部 Webhook** | HTTP + `X-API-Key` | TradingView / LINE / Telegram 回調 |
+| **訊息格式** | JSON | 統一使用 Pydantic 核驗 |
 
-#### 1.1 混合工具架構 (Hybrid Tool Architecture)
-為了平衡效能與擴展性，系統採用 **本地技能 (Local Skills)** 與 **遠端服務 (Remote MCP)** 並行的架構：
+### 2. 混合工具架構 (Hybrid Tool Architecture)
 
-1.  **本地技能 (Local Skills - "The Brain")**:
-    -   **機制**: 透過 `SkillLoader` 讀取 `SKILL.md` 並透過 `SkillRegistry` 綁定 Python 實作。
-    -   **執行**: 在 Agent 行程內 **本地執行**，無網路延遲。
-    -   **用途**: 高頻邏輯運算、資料解析、格式化。
-    -   **優勢**: 極致效能 (Optimal Performance)。
+1. **本地技能 (Local Skills — "The Brain")**:
+   - 透過 `SkillLoader` 讀取 `SKILL.md` + 自動掃描 `impl.py` 更新 Registry。
+   - Agent 行程內本地執行，零網路延遲。
+   - 17+ Runtime Skills（`ticker_discovery`, `position_sizing`, `evaluate_trade` 等）。
 
-2.  **MCP 微服務 (Remote MCP - "The Interface")**:
-    -   **機制**: FastAPI 微服務，提供 HTTP 介面。
-    -   **執行**: 跨行程/跨容器調用。
-    -   **用途**: 公共 API、外部系統整合、儀表板數據獲取。
-    -   **優勢**: 高擴展性 (Scalability) 與解耦 (Decoupling)。
+2. **MCP 微服務 (Remote MCP — "The Interface")**:
+   - FastAPI 容器（`:8000`），`X-API-Key` header 認證。
+   - 跨 Pod 調用；K8s 環境中與主應用分離部署。
 
-#### 1.2 訊息結構定義 (Protocol Schemas)
+### 3. ReAct 執行模型 (Execution Model — v5.0 Async)
 
-##### [NEW] 工具註冊 (Tool Registration)
+Agent 透過 **async Think-Act-Observe** 迴圈自主探索：
+
+1. **Think**: LLM 根據 Prompt 判斷是否需要工具（輸出 `CALL: tool_name({...})`）。
+2. **Act**: `ActionExtractorAgent` 解析 LLM 輸出→結構化 JSON（取代 Regex Parser）。
+3. **Observe**: 優先本地 Skills；若無則 Remote MCP；`asyncio.gather` 並行執行。
+
+```mermaid
+sequenceDiagram
+    participant Swarm as "Agent Swarm (asyncio.gather)"
+    participant AEA as "ActionExtractorAgent"
+    participant Local as "Local Skills (Registry)"
+    participant Remote as "MCP Server :8000"
+    participant Logic as "Business Service (async)"
+
+    Swarm->>AEA: LLM output with CALL: directives
+    AEA-->>Swarm: structured JSON actions
+    par Local Skill
+        Swarm->>Local: execute(tool_name, args)
+        Local->>Logic: await direct_call()
+    and Remote MCP
+        Swarm->>Remote: POST /tools/call/ (X-API-Key)
+        Remote->>Logic: await service_call()
+    end
+    Logic-->>Swarm: JSON Result → Observations
+```
+
+### 4. 訊息結構定義 (Protocol Schemas)
+
+#### Agent 間通訊
+
 ```json
 {
-  "name": "string",
-  "description": "string",
-  "parameters": {
-    "key": "type (str/int/float)",
-    "description": "human readable"
+  "sender": "StockAnalystAgent",
+  "receiver": "CIOAgent",
+  "content": "**AAPL**: Strong BUY signal (confidence: 8.5/10)...",
+  "context": {
+    "ticker": "AAPL",
+    "user_id": "uuid-here",
+    "account_id": "etoro"
   }
 }
 ```
 
-##### [NEW] Agent 間通訊 (Inter-Agent Message)
+#### ActionExtractorAgent 輸出格式
+
 ```json
 {
-  "sender": "string",
-  "receiver": "string",
-  "content": "markdown_string",
-  "context": { "key": "any" }
+  "action": "BUY",
+  "ticker": "AAPL",
+  "confidence": 8.5,
+  "reasoning": "Strong fundamentals + bullish momentum",
+  "requires_approval": false
 }
 ```
 
-### 2. 執行模型：ReAct 迴圈 (Execution Model: ReAct)
-Agent 不僅僅是單次調用，而是透過 **Think-Act-Observe** 模式自主探索。
+### 5. 通知協定 (Notification — Async)
 
-#### 2.1 思考-行動-觀察週期的邏輯 (Cycle Logic)
-1.  **Think**: Agent 根據提示詞判斷是否需要外部工具。
-2.  **Act**: LLM 輸出特定格式字串 `CALL: tool_name({"arg": "val"})`。
-3.  **Observation**: 系統解析指令，優先尋找 **Local Skills**，若無則調用 **Remote MCP**，並將結果回傳。
+`NotificationService` 是通知的唯一出口：
 
-#### 2.2 工具調用生命週期 (Tool Call Lifecycle)
-```mermaid
-sequenceDiagram
-    participant Agent as "Agent (BaseAgent)"
-    participant Local as "Local Skills (Registry)"
-    participant Remote as MCP Microservice
-    participant Logic as Business Service
+- **禁止**: `WorkflowService`/`SentinelService` 直接調用 LINE/SMTP API。
+- **規範**: 透過 `POST http://notification:8001/api/v1/notify`（`X-API-Key` 認證），`FastAPI BackgroundTasks` 非同步執行。
+- **並行**: `asyncio.gather(*send_tasks)` 同時發送至所有啟用管道。
+- **格式化規則**:
+  - `LineAdapter`: 去除 `**` / `__`（Flex Message 不支援 Markdown）。
+  - `TelegramAdapter`: `**text**` → `<b>text</b>`（HTML parse mode）。
 
-    Agent->>Agent: "Parse 'CALL:' from LLM"
-    alt Is Local Skill?
-        Agent->>Local:"execute(tool_name, args)"
-        Local->>Logic:"Direct Call (Fast)"
-    else Is Remote Tool?
-        Agent->>Remote: POST /tools/call/
-        Remote->>Logic:"Distributed Call (Scalable)"
-    end
-    Logic-->>Agent: "JSON Result -> Observations"
-```
+### 6. 安全與品質要求 (Security & Quality NFR — v5.0)
 
-### 4. 交付與通知協定 (Delivery & Notification Protocols)
-(v3.7+) 系統採用 **全通路適配器模式 (Omni-channel Adapter Pattern)**，將核心邏輯與交付管道徹底解耦。
+| 規範 | 說明 |
+| :--- | :--- |
+| **X-API-Key 認證** | MCP Server + 通知微服務所有端點標準化使用 `X-API-Key` header |
+| **SecretRedactor** | 所有日誌輸出前通過 `src/utils/secret_redactor.py` 脫敏，API key pattern 匹配 → `[REDACTED]` |
+| **Safe-SQL-Only** | 嚴禁 f-string SQL；所有 Raw SQL 使用 `text()` + 命名參數 |
+| **SettingsService 唯一入口** | 禁止直接讀 env var 取設定（`AI_PROVIDER` env leak bug 的根源）|
+| **ThreadPoolExecutor Bridge** | 在 sync context 調用 async LLM 時使用 `ThreadPoolExecutor.submit(asyncio.run, ...)`（非 `asyncio.to_thread`）|
+| **HR 回饋協議** | Agent 互評（1-5 分），存入 `agent_reviews`；平均 < 3.0 觸發 Engineer Agent Prompt 重調 |
 
-#### 4.1 核心組件 (Core Components)
-- **NotificationService**: 統籌編排器，負責過濾管道並執行並行發送。
-- **IChannelAdapter**: 標準化 **非同步** 介面，定義 `await send_alert` 行為。
-- **Adapters (v4.1 Async)**:
-    - `LineBotAdapter`: 使用 `httpx` 封裝 LINE Flex Message。
-    - `EmailAdapter`: 使用 `aiosmtplib` 封裝 SMTP 外發。
-    - `Slack/TelegramAdapter`: 使用 `httpx` 非同步推播。
-    - `WebAdapter`: 非同步寫入 DB `event_logs` 供 Dashboard 顯示。
-- **身分解析 (Identity Mapping)**: 整合 `UserRepository`，將 UUID 自動轉換為各通路專屬識別標籤 (LINE ID, Email)。
+### 7. 工具集定義 (Toolset — v5.0)
 
-#### 4.2 工具集詳細定義 (Toolset Specification)
-所有工具均透過 `Registry` (Local) 或 `MCP Service` (Remote) 暴露。
+| 工具名稱 | 輸入 | 執行模式 |
+| :--- | :--- | :--- |
+| `get_current_price` | `ticker: str` | Local/Remote |
+| `get_ohlcv` | `ticker: str, days: int` | Local/Remote |
+| `get_valuation` | `ticker: str` | Local/Remote |
+| `web_search` | `query: str` | Local/Remote (Tavily) |
+| `get_macro_indicators` | — | Local/Remote (FRED) |
+| `get_portfolio` | `user_id: str, account_id: str` | Local |
+| `execute_order` | `Order (obj)` | Remote (BrokerFactory, async) |
+| `evaluate_trade` | `ticker, action, confidence` | Local (Runtime Skill) |
+| `position_sizing` | `ticker, portfolio_nlv` | Local (Runtime Skill) |
+| `ticker_discovery` | `query: str` | Local (Runtime Skill) |
 
-| 工具名稱 | 輸入參數 (Types) | 業務邏輯 / 數據源 | 執行模式 |
-| :--- | :--- | :--- | :--- |
-| `get_current_price` | `ticker` (str) | [MarketDataService](服務層開發指南-Service-Layer-Blueprints) | Local/Remote |
-| `get_ohlcv` | `ticker` (str), `days` (int) | Polygon/FMP/YFinance | Local/Remote |
-| `get_valuation` | `ticker` (str) | FMP (Ratios, PE, PB) | Local/Remote |
-| `get_company_profile` | `ticker` (str) | FMP/Polygon | Local/Remote |
-| `web_search` | `query` (str) | Tavily (Financial Context) | Local/Remote |
-| `get_macro_indicators` | - | FRED (GDP, CPI, Rates) | Local/Remote |
-| `get_portfolio` | `user_id` (str) | [PortfolioAggregator](服務層開發指南-Service-Layer-Blueprints) | Local |
-| `execute_order` | `Order` (obj) | [BrokerFactory](券商整合指南-Broker-Integration-Guide) | Remote |
+### 8. 成功指標 (Success Metrics)
 
-### 5. 安全與品質要求 (Security & Quality NFR)
-
-- **預防 SQL 注入 (SQLi Prevention)**:
-    - **強制規範**: 嚴禁在 Repo 層使用字串格式化拼接 SQL。
-    - **範例**: `conn.execute("SELECT * FROM t WHERE id = ?", (id,))`。
-- **機密管理 (Secrets Management)**:
-    - 所有 API Keys 不得明文出現於日誌或代碼。
-    - 採用 `Environment Repository` 模式加載加密變數。
-- **HR 回饋協議**:
-    - Agent 互相對報告品質評分 (1-5 分)，存儲於 `agent_reviews` 表。
-    - 當平均評分 < 3.0 時，觸發 [Engineer Agent](核心系統規格-Core-System-Specs) 的 Prompt 重調。
-
-### 6. 成功指標 (Success Metrics)
-- **工具調用成功率**: > 99.5%。
-- **注入漏洞發生率**: 0 (由 SAST `bandit` 保證)。
+- **工具調用成功率**: > 99.5%
+- **注入漏洞**: 0（`bandit` SAST 保證）
+- **CI 通過率**: 964 tests / 0 failures（v9.0）
+- **async 覆蓋率**: 100%（所有服務 `async def run()`）
 
 ---
 
 <a id="en"></a>
 
-## 🇺🇸 Agent Mesh Protocols
+## 🇺🇸 Agent Mesh Protocols (v5.0)
 
-### 1. Framework
-We utilize a **Hybrid Tool Architecture** combining **Local Skills** (for performance) and **Remote MCP Services** (for scalability).
-- **Communication**: JSON payloads over HTTP/1.1 (External) and direct function calls (Internal).
+### Key v5.0 Changes
 
-### 2. Execution Model
-Agents use the **ReAct** (Think-Act-Observe) loop.
-- **Priority**: Local Skills are checked first. If not found, a remote MCP call is made.
-
-### 3. Toolset Spec
-Standardized interfaces for `get_current_price`, `get_news`, etc. Shared business logic ensures consistency across both local and remote execution modes.
-
-### 4. Security (NFR)
-- **SQLi**: Mandatory use of parameterized queries.
-- **Secrets**: Encrypted storage and environment-only loading.
-- **HR Protocols**: Automated cross-agent scoring loop.
-
-### 5. Success Metrics
-- **Tool Success Rate**: > 99.5%.
-- **Zero-Injection Policy**: Verified by SAST.
+| Change | Detail |
+|:---|:---|
+| Full async ReAct | All agent `run()` methods are `async def`; `asyncio.gather` parallel swarm |
+| `ActionExtractorAgent` | Replaces Regex parser; outputs structured JSON trade actions |
+| `X-API-Key` | All MCP + notification endpoints required this header |
+| `SecretRedactor` | All logs scrubbed before output |
+| `ThreadPoolExecutor` bridge | Safe sync→async bridge for `MemoryDistillationService` |
+| MCP containerized | Separate K8s pod (`:8000`) from main app |
 
 ## 🔗 Bidirectional Links
+
 - **Architecture**: [System Landscape](系統全景圖-System-Landscape)
-- **PM Specs**: [Core System Specs](核心系統規格-Core-System-Specs)
+- **Agent Protocol**: [Agent Swarm Protocol](代理人戰略協定-Agent-Swarm-Protocol)
 - **DB Design**: [Database Standards](資料庫設計與代碼規範-Database-Git-Standards)
+- **Security**: [Security & Base Image Standard](資安管理與基礎映像檔規範-Security-and-Base-Image-Standard)
+- **Notification**: [Omni-Channel Adapter Standards](全通路適配器規範-Omni-Channel-Adapter-Standards)

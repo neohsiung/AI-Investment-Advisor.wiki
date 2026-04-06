@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v8.0 | **v8.x 非同步架構落地**：全 async IBroker 方法（`get_account`/`execute_order`/`sync_history`）；Futu (`futu-api`) 完全移除；`TelegramAdapter` async handler 修復；`RiskConsistencyGuard` 整合 `AutomatedTradingService`；`SettingsService` 取代直接讀取 env var；`position_sizing` Skill 完整 async；`account_id` 多帳號交易隔離。 | Antigravity |
 | 2026-03-21 | v7.0 | Added: SELL Position Sizing Guard, `position_sizing` Runtime Skill, Deliberation reasoning in trade notifications, WeeklyWorkflow actionable orders execution | Antigravity |
 | 2026-03-20 | v6.0 | Added: Position Sizing Guard (NLV% + Cash clamp), Post-Trade DB Sync, Cash-High structured prompt | Antigravity |
 | 2026-02-27 | v3.0 | Added: Dynamic Confidence Threshold, Interactive Approval Request (Option A), Sentinel scoring refactoring | Antigravity |
@@ -11,8 +12,10 @@
 
 ---
 
-本文件詳述了 v5.0 的多券商交易架構。系統透過與 Broker 無關的介面 (`IBroker`)，支援 eToro (官方 API)、Futu (富途) 與 IBKR (盈透證券) 的整合。`BrokerType` 列舉涵蓋 `ETORO`、`FUTU`、`IBKR`、`US_GENERIC` 與 `MOCK`。
-This document details the v5.0 Multi-Broker Trading Architecture. The system supports integration with eToro (Official API), Futu, and IBKR via a broker-agnostic interface (`IBroker`). `BrokerType` enum covers `ETORO`, `FUTU`, `IBKR`, `US_GENERIC`, and `MOCK`.
+本文件詳述了 v8.0 的多券商 **全非同步** 交易架構。系統透過與 Broker 無關的介面 (`IBroker`)，支援 eToro (官方 API) 與 IBKR (盈透證券) 的整合。
+
+> [!WARNING]
+> **Futu (富途) 已於 v5.0 完全移除**：`futu-api` 依賴已從 `requirements.txt` 刪除，`FutuService` 已棄用，相關 Mock 清理完成。`BrokerType` 列舉現支援：`ETORO`、`IBKR`、`US_GENERIC`、`MOCK`。
 
 ## 1. 架構概觀 (Architecture Overview)
 
@@ -91,13 +94,13 @@ Centralized risk control enforcing:
 7. **[NEW v7.0] 議會思辮注入通知 (Deliberation Reasoning)**: 所有 Workflow 觸發的再平衡交易通知現在包含 Council 思辮摘要，提供透明的決策邏輯。
 8. **[NEW v6.0] 交易後紀錄同步 (Post-Trade Sync)**: 成功交易後自動呼叫 `broker.sync_history()`，確保 DB 紀錄即時更新。
 
-### 券商實作狀態 (Broker Implementation Status)
+### 券商實作狀態 (Broker Implementation Status — v8.0)
 
 | 券商 | 服務檔案 | 狀態 | 說明 |
 | :--- | :--- | :--- | :--- |
-| **eToro** | `src/services/etoro_service.py` | ✅ Production | 已遷移至 **eToro Official Public API** (`https://public-api.etoro.com`)。支援 `api_key` + `user_key` 認證，保留本地 Bridge (`localhost:8000`) 作為 Legacy Fallback。憑證優先順序：參數 > DB > 環境變數。 |
-| **Futu** | `src/services/futu_service.py` | ✅ Production | 透過 `futu-api` 連接 FutuOpenD。支援美股交易、持倉查詢與歷史同步。需本地或遠端運行 FutuOpenD。 |
-| **IBKR** | `src/services/ibkr_service.py` | 🔧 Skeleton | TWS/Client Portal API 骨架實作。已定義完整 `IBroker` 介面方法，但核心邏輯為 placeholder。`BrokerFactory` 已支援 lazy import。 |
+| **eToro** | `src/services/etoro_service.py` | ✅ Production | **eToro Official Public API** (`https://public-api.etoro.com`)。支援 `api_key` + `user_key` 認證，保留 Bridge (`localhost:8000`) 作為 Legacy Fallback。憑證優先：SettingsService(DB) > 環境變數。**全 async**。 |
+| **IBKR** | `src/services/ibkr_service.py` | 🔧 Skeleton | TWS/Client Portal API 骨架。已定義完整 `IBroker` async 介面，核心邏輯為 placeholder。`BrokerFactory` 支援 lazy import。 |
+| ~~Futu~~ | ~~`futu_service.py`~~ | ⛔ **已移除** | `futu-api` v5.0 完全移除。所有相關 Mock 與測試已清理。 |
 
 ### BrokerFactory (`src/services/broker_factory.py`)
 *   **動態實例化**: 根據 `preferred_broker` 設定或 `broker_type` 參數建立對應券商實例。
@@ -113,11 +116,10 @@ Centralized risk control enforcing:
 3.  在 `src/services/broker_factory.py` 的 `get_broker()` 中註冊新券商。
 4.  在 `src/domain/trading.py` 的 `BrokerType` 列舉中新增對應類型。
 
-### 配置 (Configuration)
-使用者可透過 Dashboard 的 **"⚙️ 交易設定 (Trading Configuration)"** 面板進行設定：
-Users can configure settings via the Dashboard's **"⚙️ Trading Configuration"** panel:
+### 配置 (Configuration — v8.0)
+使用者可透過 Dashboard 的 **"⚙️ 交易設定 (Trading Configuration)"** 面板進行設定（所有設定透過 **SettingsService** 讀取）：
 
-1.  **Preferred Broker** (etoro / futu / ibkr).
+1.  **Preferred Broker** (`etoro` / `ibkr`，**Futu 已移除**).
 2.  **Risk Settings**:
     *   Max Daily Trades.
     *   Loss Streak Limit.

@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v2.0 | **v8.x async 更新**：`IntentClassifier.classify()` 改為 `async def`；`InteractionService.handle_text_response()` 全面 async；`VerificationService` 優先區分（approval → verification fallback）；`account_id` 加入用戶解析流程。 | Antigravity |
 | 2026-02-21 | v1.0 | 初版：涵蓋 IntentClassifier 設計、意圖類型與 InteractionService 整合 | Antigravity |
 
 ---
@@ -17,6 +18,7 @@
 2. **介面抽象**：實作 `IIntentClassifier` 介面，支援未來替換為其他 NLP 引擎。
 3. **輕量級 LLM**：使用 `fast` 層級的 Agent（SentimentAgent），而非昂貴的 `smart` 層級。
 4. **容錯設計**：任何異常都回傳 `UNKNOWN`，不會中斷上層流程。
+5. **驗證優先** (v2.0)：`VerificationService` 檢查優先於意圖分類（確保 OTP 驗證不會被誤判為 APPROVE）。
 
 ---
 
@@ -81,7 +83,7 @@ class IntentClassifier(IIntentClassifier):
 
 | 方法 | 簽名 | 說明 |
 | :--- | :--- | :--- |
-| `classify` | `(text: str) -> str` | 分類使用者文字，回傳意圖字串 |
+| `classify` | `async (text: str) -> str` | 分類使用者文字，回傳意圖字串 |
 
 ---
 

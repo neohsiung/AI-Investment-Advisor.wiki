@@ -4,10 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
-| 2026-02-20 | v4.5 | Document audit and history alignment | Neo |
-
-> **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
-
+| 2026-04-06 | v5.1 | **v8.x 補充**：新增 `channel_verifications` 表；`IBroker` async 方法簽名更新；Futu 從 `BrokerType` 移除（`FUTU` enum 廢棄）；`webhook_api_key` 到 `settings` schema；`account_id` 在 `daily_snapshots` 說明強化；`SettingsService` 唯一入口明確化。 | Antigravity |
 | 2026-04-03 | v5.0 | **Cognitive Governance**: Added `llm_usage_logs` and `cognitive_memories` for Rule #8 cost/memory tiering. Stabilized Phase 7 CI. | Antigravity |
 | 2026-03-29 | v4.9 | **Performance Alignment**: Synchronized `PerformanceService.reconstruct_history` with Dashboard logic by enforcing weighted average leverage tracking and precise Net Equity (NLV) calculations. | Antigravity |
 | 2026-03-08 | v4.8 | **Schema Refinement**: `daily_snapshots` 主鍵更新為 `(date, user_id, account_id)` 以支援更精細的多帳號歷史追蹤。 | Antigravity |

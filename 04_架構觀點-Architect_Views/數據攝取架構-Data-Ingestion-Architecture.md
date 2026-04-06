@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v2.4 | **v8.x 安全更新**：`source_financialdata_api_key` 按照 `SettingsService` 唯一入口解析（禁止直接 env var）；Tiingo/FMP/Polygon `api_key` 优先序已對齊 `SettingsService` standard key 名稱；`FinancialDataProvider` 測試改用 `AsyncMock`。 | Antigravity |
 | 2026-03-08 | v2.3 | 整合 FinancialDataProvider 並落實標準化金鑰命名 | Antigravity |
 | 2026-02-27 | v2.2 | 標準化 Fred, Finnhub, AlphaVantage 提供者介面 | Antigravity |
 | 2026-02-27 | v2.1 | 整合 Polygon WebSocket 串流與 OTel 自動追蹤裝飾器 | Antigravity |
@@ -322,9 +323,12 @@ graph TD
 
 ```
 1. 建構子明確傳入 (api_key 參數)
-2. 資料庫標準化設定 (SettingsService → source_{provider}_api_key)
-3. 環境變數 (僅限開發環境)
+2. SettingsService 專屬設定 → source_{provider}_api_key
+3. 環境變數（等別 ：仅限本地開發，不推荐上線使用）
 ```
+
+> [!IMPORTANT]
+> **v8.x 安全強制**：Provider 建構時禁止直接 `os.getenv()` 讀取 API Key。必須透過 `SettingsService` 單一入口讀取。CI `bandit` 掃描會檢查明文 API Key。
 
 ---
 

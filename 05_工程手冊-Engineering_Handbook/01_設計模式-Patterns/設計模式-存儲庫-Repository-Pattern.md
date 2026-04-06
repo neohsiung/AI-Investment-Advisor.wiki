@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v5.0 | **v8.x 更新**：SettingsService 唯一入口規則（禁止直接注入 SettingsRepository）；AsyncBaseRepository health-check mock 說明；Rule #10 Safe-SQL-Only 強制確認；SQLite 移除（PostgreSQL Only）。 | Antigravity |
 | 2026-02-20 | v4.5 | Document audit and history alignment | Neo |
 
 
@@ -40,9 +41,12 @@ config = self.repo.get_setting("api_key")
 > 業務邏輯對「如何儲存」完全無知，這使得我們可以在單元測試中使用 `InMemoryRepository` 替代實體資料庫。
 ````
 
-### 3. 非功能性要求 (Persistence NFR)
-- **併發控制 (Concurrency)**: 針對 SQLite 必須處理 `Database is locked` 的重試邏輯，詳見 [環境設定](環境設定與本地開發-Environment-Local-Dev)。
-- **ACID 規範**: 複雜匯入任務必須透過 `Repository` 的 Session 封裝，詳見 [資料庫規範](資料庫設計與代碼規範-Database-Git-Standards)。
+### 3. 非功能性要求 (Persistence NFR — v5.0)
+- **Rule #10 (Safe-SQL-Only)**: 所有 Raw SQL 強制使用 `sqlalchemy.text()` + 命名參數（`:user_id`）。嚴禁 f-string 或字串拼接。CI `bandit` 掃描 0 注入。
+- **SettingsService 唯一入口**: 禁止直接注入 `SettingsRepository`（會繞過快取與多租戶隔離，是 MCP Server ImportError 的歷史根因）。
+- **AsyncBaseRepository Mock**: CI 環境中 health-check 不得 top-level import DB 連線；使用 `mocker.patch("src.infrastructure.database.check_db_connection", return_value=True)`。
+- **PostgreSQL Only**: SQLite 支援已移除（v4.2）。不再有 SQLite fallback；本地開發使用 Docker Compose PostgreSQL。
+- **ACID 規範**: 複雜批次匯入必須透過 Repository Session 封裝，失敗即 Full Rollback。
 
 ---
 

@@ -1,6 +1,16 @@
 # 🔍 C端 SAAS 技術選型深度解析與演進計畫 (B2C Tech Stack Deep Dive & Evolution Plan)
 
-> 👉 **架構參考 (Reference)**: [系統全景圖](系統全景圖-System-Landscape)
+> 👉 **架構參考 (Reference)**: [系統全景圖](系統全景圖-System-Landscape) | [前端架構](前端架構與UX層-Frontend-UX-Layer) | [雲端部署](雲端部署-Deployment-GCP-CloudRun)
+
+> [!NOTE]
+> **文件狀態：v2.0 回主線** — 本文件已從 Archive 解封並更新至 v9.0 實際狀態。Phase 1（API 解耸、Next.js、K8s）已執行。
+
+### 版本紀錄 (Version History)
+
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-04-06 | v2.0 | **回主線 + v9.0 狀態對齊**: Phase 1/2 已完成（Next.js + K8s 4-pod）；`account_id` 多租戶已落容；`uv` 從標準化備製必選；`webhook_api_key` 動態路由已上線；`next-pwa` 移除；Streamlit 保留為 Admin 工具。 | Antigravity |
+| 2026-02-24 | v1.0 | Initial B2C Architecture Deep Dive | Neo |
 
 本文件深入剖析 C 端 SaaS 演進計畫中所選用的各項現代化技術棧，以及整體的演進藍圖。為了將 **AI Investment Advisor** 從目前的「概念驗證 (POC) / 內部專業工具」進化為「面向大眾的 C端 (B2C) SaaS 服務」，我們針對每項技術探討其核心優勢、為何能解決我們現有單體與本地架構的痛點，以及它們在千萬級用戶規模下扮演的關鍵角色。
 

@@ -1,0 +1,193 @@
+# API 端點規範 (API Endpoints Standard)
+
+> **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
+
+### 版本紀錄 (Version History)
+
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-04-06 | v1.0 | **[NEW]** 首次建立：整合 v9.0 系統所有 MCP Server RESTful 端點規範；`X-API-Key` 認證標準；`account_id` 多租戶路由；Webhook 入站規範；健康檢查端點格式；OpenAPI schema 生成指引。 | Antigravity |
+
+> [!NOTE]
+> 本文件描述 MCP Server（主要 API 閘道）所有公開端點的設計規範。**文件狀態：[NEW]**，彌補過去缺少獨立 API 規範的空白。
+
+---
+
+<a id="zh"></a>
+
+## 🇹🇼 API 端點規範概述
+
+### 設計原則
+
+1. **RESTful v1 命名**：所有業務端點前綴 `/api/v1/`。
+2. **X-API-Key 認證**：所有非 Webhook 入站端點強制 `X-API-Key` header。
+3. **account_id 隔離**：B2C 多租戶系統中，所有用戶數據端點必須包含 `account_id` 路徑參數或 header。
+4. **JSON 統一回應格式**：成功返回 `{"status": "ok", "data": {...}}`，錯誤返回 `{"status": "error", "message": "...", "code": 4xx}`。
+
+---
+
+## 1. 認證規範 (Authentication)
+
+### X-API-Key Header
+
+```http
+GET /api/v1/portfolio HTTP/1.1
+Host: <YOUR_DOMAIN>
+X-API-Key: <internal_api_key>
+Content-Type: application/json
+```
+
+- `internal_api_key` 從 `SettingsService.get(user_id, "internal_api_key")` 讀取。
+- 禁止從 env var 讀取 API Key。
+- CI `bandit` 掃描確保 0 明文 API Key。
+
+### Webhook 入站（外部觸發）
+
+```http
+POST /webhook/tradingview HTTP/1.1
+Host: <YOUR_DOMAIN>
+X-API-Key: <webhook_api_key>
+Content-Type: application/json
+```
+
+- `webhook_api_key` 由系統動態生成，存入 PostgreSQL `settings` 表。
+- Webhook 端點無需 JWT/Session，僅需 `X-API-Key`。
+
+---
+
+## 2. 核心 API 端點清單 (Core Endpoints)
+
+### 2.1 健康檢查
+
+| Method | Path | 說明 |
+| :--- | :--- | :--- |
+| `GET` | `/health` | 服務健康檢查（**無需認證**，CI/K8s probe 使用）|
+| `GET` | `/health/db` | 資料庫連線健康（mock 於 CI 環境）|
+
+```json
+// GET /health 回應
+{"status": "ok", "service": "investment-advisor-mcp", "version": "9.0.0"}
+```
+
+> [!NOTE]
+> `/health/db` 在 CI 環境必須透過 `mocker.patch("src.infrastructure.database.check_db_connection", return_value=True)` mock，避免 CI 無 DB 連線導致 test collection 失敗。
+
+### 2.2 投資組合 (Portfolio)
+
+| Method | Path | 說明 |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/accounts/{account_id}/portfolio` | 取得投資組合快照 |
+| `GET` | `/api/v1/accounts/{account_id}/positions` | 取得所有持倉 |
+| `GET` | `/api/v1/accounts/{account_id}/transactions` | 取得交易記錄 |
+| `POST` | `/api/v1/accounts/{account_id}/transactions` | 新增交易記錄 |
+
+### 2.3 Agent 觸發 (Agent Trigger)
+
+| Method | Path | 說明 |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/workflows/daily` | 手動觸發日報工作流 |
+| `POST` | `/api/v1/workflows/weekly` | 手動觸發週報工作流 |
+| `POST` | `/api/v1/council/trigger` | 手動觸發評議會（含 `account_id`）|
+
+### 2.4 通知 (Notification)
+
+| Method | Path | 說明 |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/notify` | 發送通知至所有啟用頻道 |
+| `GET` | `/api/v1/notification/status` | 查詢通知服務狀態 |
+
+### 2.5 設定 (Settings)
+
+| Method | Path | 說明 |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/accounts/{account_id}/settings` | 取得所有設定 |
+| `PUT` | `/api/v1/accounts/{account_id}/settings/{key}` | 更新單一設定值 |
+| `POST` | `/api/v1/accounts/{account_id}/settings/webhook-key/rotate` | 輪換 `webhook_api_key` |
+
+### 2.6 Webhook 入站端點 (Inbound Webhooks)
+
+| Method | Path | 觸發source | 說明 |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/webhook/tradingview` | TradingView | 技術指標警報 |
+| `POST` | `/webhook/line` | LINE Platform | LINE 消息回調 |
+| `POST` | `/webhook/telegram` | Telegram | Telegram Bot 回調 |
+| `POST` | `/webhook/slack` | Slack | Slack 交互回調 |
+| `POST` | `/webhook/tradingview` | TradingView Alert | 技術指標信號 |
+| `POST` | `/webhook/stripe` | Stripe | 訂閱付款事件（`account_id` 初始化）|
+| `GET` | `/webhook/rss-sources` | n8n / 內部 | RSS 來源配置動態列表 |
+
+---
+
+## 3. 統一回應格式 (Response Schema)
+
+### 成功回應
+
+```json
+{
+  "status": "ok",
+  "data": {
+    "account_id": "usr_abc123",
+    "portfolio_value": 150000.00
+  },
+  "request_id": "req_xyz789"
+}
+```
+
+### 錯誤回應
+
+```json
+{
+  "status": "error",
+  "code": 401,
+  "message": "Invalid or missing X-API-Key",
+  "request_id": "req_xyz789"
+}
+```
+
+| HTTP 狀態碼 | 情境 |
+| :--- | :--- |
+| `200` | 成功 |
+| `201` | 建立成功 |
+| `400` | 請求格式錯誤 |
+| `401` | X-API-Key 缺失或無效 |
+| `403` | 帳號無此資源權限（`account_id` 隔離違反）|
+| `404` | 資源不存在 |
+| `429` | 速率限制超出 |
+| `500` | 服務內部錯誤 |
+
+---
+
+## 4. 版本控制策略 (Versioning)
+
+- 目前版本：`v1`（路徑前綴 `/api/v1/`）。
+- 未來 breaking change 將推出 `/api/v2/` 並保持 `v1` 向下相容 6 個月。
+- Non-breaking changes（新增欄位）視為 patch 更新，無需版本升級。
+
+---
+
+<a id="en"></a>
+
+## 🇺🇸 API Endpoints Standard (English)
+
+### Authentication
+- All business endpoints require `X-API-Key` header.
+- `webhook_api_key` is stored in PostgreSQL and read via `SettingsService` per `account_id`.
+- CI `bandit` enforces 0 plaintext API keys.
+
+### Key Endpoints
+- **Health**: `GET /health` (no auth) — CI/K8s probe
+- **Portfolio**: `GET /api/v1/accounts/{account_id}/portfolio`
+- **Notify**: `POST /api/v1/notify`
+- **Settings**: `PUT /api/v1/accounts/{account_id}/settings/{key}`
+- **Webhooks**: `POST /webhook/{source}` (X-API-Key required)
+
+### Response Format
+All endpoints return `{"status": "ok/error", "data": {...}, "request_id": "..."}`.
+
+## 🔗 Bidirectional Links
+
+- **[底層通信協議](底層通信協議-Agent-Mesh-Protocols)**: MCP Server 架構與 async 通信詳情
+- **[全通路適配器規範](全通路適配器規範-Omni-Channel-Adapter-Standards)**: 各頻道 Webhook 回調處理
+- **[系統設定與金鑰管理](系統設定與金鑰管理-System-Configuration)**: `webhook_api_key` 管理
+- **[系統可觀測性規範](系統可觀測性與通知規範-Observability-Notification-Standards)**: API 請求追蹤與日誌
+- **[雲端部署](雲端部署-Deployment-GCP-CloudRun)**: K8s Ingress 與 Load Balancer 配置

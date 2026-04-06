@@ -1,5 +1,12 @@
 # 數據源矩陣管理 (Data Source Matrix) 架構指南
 
+### 版本紀錄 (Version History)
+
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-04-06 | v2.0 | **v8.x 整合**：Futu 正式標記 DEPRECATED；`source_{id}_api_key` 鍵名規範完整對應；`_poll_single_source` 全面 async；`SettingsService` 讀取設定（不再直接用 SettingsRepository）；`webhook_api_key` 動態用戶路由整合；Groq Whisper 新增為 Data Source。 | Antigravity |
+| 2026-02-21 | v1.0 | Initial Release. | Antigravity |
+
 本作旨在釐清系統中 15+ 種異質數據源，如何從前端 **UI 配置** 貫串到 **Sentinel 哨兵架構**，最終落實至 **系統程式設計** 介面的全自動化數據處理生命週期。
 
 > **設計哲學**: 將分散的外部世界數據，透過統一的配置介面與雙軌聚合（輪詢 Polling + 事件驱动 Webhooks）收斂至 Sentinel，形成具備高度擴充性的環境感知雷達。

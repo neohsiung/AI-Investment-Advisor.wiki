@@ -1,8 +1,17 @@
 # 事件驅動 Webhook 觸發源整合指南 (Event-Driven Webhook Triggers Guide)
 
+### 版本紀錄 (Version History)
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-04-06 | v1.1 | **v8.x 安全更新**：所有 Webhook 端點強制 `X-API-Key` header 認證；`webhook_api_key` 讀取 `SettingsService`（非 env var）；Stripe `checkout.session.completed` 觸發 `account_id` 初始化流程。 | Antigravity |
+| 2026-02-24 | v1.0 | Initial Release: 15+ webhook sources with priority and anti-fatigue mechanisms. | Antigravity |
+
 本指南推薦 15 個適用於「AI 投資顧問」的高價值、低成本甚至免費的 Webhook 觸發來源。這些觸發源直接作為系統被動接收 (Inbound) 事件的來源，大幅降低 API 輪詢成本，並提升 Agent 對市場劇變的即時反應能力。
 
-所有 Webhook 目標端點皆應設為 `https://<YOUR_ADVISOR_DOMAIN>/webhook/{source_id}`，並於 Header 中加入 `X-API-Key: <YOUR_API_KEY>`。
+所有 Webhook 目標端點皆應設為 `https://<YOUR_ADVISOR_DOMAIN>/webhook/{source_id}`，並於 Header 中加入 `X-API-Key: <webhook_api_key>`（從 `SettingsService` 動態讀取，特定 `account_id`）。
+
+> [!IMPORTANT]
+> **v8.x 安全強制**：`webhook_api_key` 必須存入 PostgreSQL `settings` 表，由 `SettingsService` 統一讀取。禁止將 API Key 寫入 `.env` 或硬編碼在代碼中。
 
 > [!IMPORTANT]
 > **全域優先級評估 (Universal Prioritization)**: 透過 Webhook 傳入的事件不再預設 Bypass，而是強制經由 **Sentinel Agent** 進行優先級判定 (P0-P5)。除非判定為 **P0 (Critical)**，否則將根據優先級套用動態緩衝，以確保評議會 (Council) 具備足夠上下文進行高品質決策。
