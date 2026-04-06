@@ -1,77 +1,84 @@
 # Agent 技能系統 (Agent Skills System)
 
 ### 版本紀錄 (Version History)
+
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
-| 2026-03-21 | v2.3 | 新增 `strategic_envisioning`、`attacker_lens_validation`、`alpha_judgment_synthesis` 等分析與驗證框架 Runtime Skills | Antigravity |
-| 2026-03-21 | v2.2 | 新增 `get_historical_report` Runtime Skill：以支援更深度的戰略回顧分析 | Antigravity |
-| 2026-03-21 | v2.1 | 新增 `position_sizing` Runtime Skill：Portfolio-Aware 交易量計算 | Antigravity |
-| 2026-03-20 | v2.0 | Phase 3 重構：3-Tier Progressive Disclosure SkillLoader、動態 SkillRegistry 類別、metadata.json 標準 | Antigravity |
-| 2026-02-21 | v1.0 | 初版：涵蓋 SkillLoader、Registry、SKILL.md 規範與自定義 Skill 指南 | Antigravity |
+| 2026-04-06 | v3.0 | **技能目錄擴充至 15+ Skills**：新增 `auto_discover_learning`、`investment_skill`、`cash_deployment`、`evaluate_trade`、`get_macro_summary`、`get_user_holdings`、`run_momentum_analysis`、`run_sentinel_check`、`ticker_discovery`、`knowledge_vault`；`impl.py` 自動掃描機制；Runtime / Agent Dev Skill 分類正式確立；`ci-test` Agent Dev Skill 新增。 | Antigravity |
+| 2026-03-21 | v2.3 | 新增 `strategic_envisioning`、`attacker_lens_validation`、`alpha_judgment_synthesis` 分析框架 Skills。 | Antigravity |
+| 2026-03-21 | v2.2 | 新增 `get_historical_report` Runtime Skill。 | Antigravity |
+| 2026-03-21 | v2.1 | 新增 `position_sizing` Runtime Skill。 | Antigravity |
+| 2026-03-20 | v2.0 | Phase 3 重構：3-Tier Progressive Disclosure SkillLoader、動態 SkillRegistry、metadata.json 標準。 | Antigravity |
+| 2026-02-21 | v1.0 | 初版：SkillLoader、Registry、SKILL.md 規範。 | Antigravity |
 
 ---
 
 ## 🇹🇼 概述
 
-Agent 技能系統（OpenClaw Skill System）是一套**宣告式的工具擴展框架**，允許開發者透過撰寫 `SKILL.md` 與 `metadata.json` 檔案來定義新的 Agent 能力，而無需修改核心 Agent 程式碼。系統由四個核心元件組成：
+Agent 技能系統（OpenClaw Skill System）是一套**宣告式的工具擴展框架**，允許開發者透過撰寫 `SKILL.md` 與 `metadata.json` 來定義新的 Agent 能力，無需修改核心 Agent 程式碼。
+
+> [!IMPORTANT]
+> **技能分類原則 (v3.0)**：系統現分為兩大類別：
+> - **Runtime Skills** (`src/agents/skills/`)：Agent 運行時可呼叫的 MCP Tool，供 LLM 透過 `CALL:` 指令調用。
+> - **Agent Dev Skills** (`.agent/skills/`)：開發者層工具包，用於規範 Agent 行為、CI 流程、資安等跨關切事項。
 
 | 元件 | 檔案 | 職責 |
 | :--- | :--- | :--- |
-| **SkillLoader** | `src/agents/skills/skill_loader.py` | **3-Tier 漸進式載入**：Layer 1 (metadata.json) → Layer 2 (SKILL.md frontmatter) → Layer 3 (SKILL.md body) |
-| **SkillRegistry** | `src/agents/skills/registry.py` | **動態插件系統**：register/unregister 熱插拔，lazy builtin 延遲載入 |
-| **metadata.json** | 各 Skill 目錄下 | Layer 1 輕量元資料：name、version、input/output schema、category、tier、tags |
-| **SKILL.md** | 各 Skill 目錄下 | Layer 2+3 宣告式 Skill 定義檔（YAML Frontmatter + Markdown） |
+| **SkillLoader** | `src/agents/skills/skill_loader.py` | **3-Tier 漸進式載入**：Layer 1 (`metadata.json`) → Layer 2 (SKILL.md frontmatter) → Layer 3 (SKILL.md body) |
+| **SkillRegistry** | `src/agents/skills/registry.py` | **動態插件系統**：`register`/`unregister` 熱插拔；`impl.py` 自動掃描；lazy builtin 延遲載入 |
+| **metadata.json** | 各 Skill 目錄下 | Layer 1 輕量元資料：`name`、`version`、`input/output schema`、`category`、`tier`、`tags` |
+| **SKILL.md** | 各 Skill 目錄下 | Layer 2+3 宣告式 Skill 定義（YAML Frontmatter + Markdown） |
 
 ### 設計理念
 
-1. **三層漸進式揭露 (Progressive Disclosure)**：`discover_skills()` 僅讀取 metadata.json 提供輕量發現；`load_skills()` 完整載入 SKILL.md。
-2. **動態插件 (Hot-plug)**：`SkillRegistry` 支援 `register()`/`unregister()` 運行時增減技能。
-3. **關注點分離**：Skill 定義（SKILL.md + metadata.json）與實作（Registry）分離。
-4. **OS 感知 + Category/Tier/Tag 查詢 API**：支援 `get_skills_by_category()`、`get_skills_by_tier()`、`get_skills_by_tag()` 過濾。
+1. **三層漸進式揭露 (Progressive Disclosure)**：`discover_skills()` 只讀 `metadata.json` 提供輕量發現；`load_skills()` 完整載入 SKILL.md。
+2. **動態插件 (Hot-plug)**：`SkillRegistry` 支援 `register()`/`unregister()` 運行時增減技能，**無需重啟**。
+3. **impl.py 自動掃描**：新 Skill 目錄若含 `impl.py`，`SkillRegistry` 在 `_load_from_impl_files()` 自動掃描並注冊，無需手動加入 `_ensure_builtins()`。
+4. **關注點分離**：Skill 定義（SKILL.md）與實作（registry.py / impl.py）分離。
 
 ---
 
-## 架構總覽 (Architecture Overview)
+## 架構總覽 (Architecture Overview — v3.0)
 
 ```mermaid
 graph TB
-    subgraph Skill Definitions
-        SM1[market_data/SKILL.md]
-        SM2[search_web/SKILL.md]
-        SM3[portfolio/SKILL.md]
-        SM4[position_sizing/SKILL.md]
+    subgraph "Skill Definitions (src/agents/skills/)"
+        SM1["search_web/SKILL.md"]
+        SM2["market_data/SKILL.md"]
+        SM3["position_sizing/SKILL.md"]
+        SM4["auto_discover_learning/SKILL.md"]
+        SMMORE["...15+ more skills"]
     end
 
-    subgraph Skill System
-        SL[SkillLoader]
-        SR[SkillRegistry]
-        SI[SKILL_IMPLEMENTATIONS]
+    subgraph "Skill System"
+        SL["SkillLoader\n(3-tier progressive)"]
+        SR["SkillRegistry\n(hot-plug + impl.py scan)"]
     end
 
-    subgraph Agent System
-        BA[BaseAgent]
-        MCP[McpServer]
-        MT[McpTool]
+    subgraph "Runtime Bindings"
+        BI["_ensure_builtins()\n(10 core skills)"]
+        AUTO["_load_from_impl_files()\n(auto-scan impl.py)"]
     end
 
-    subgraph Service Layer
-        SS[SearchService]
-        MDS[MarketDataService]
-        TR[TransactionRepository]
+    subgraph "Agent System"
+        BA["BaseAgent\n(async run)"]
+        MCP["McpServer"]
     end
 
-    SM1 --> SL
-    SM2 --> SL
-    SM3 --> SL
-    SM4 --> SL
+    subgraph "Service Layer"
+        SS["SearchService"]
+        MDS["MarketDataService"]
+        TR["TransactionRepository"]
+        BF["BrokerFactory"]
+    end
+
+    SM1 & SM2 & SM3 & SM4 & SMMORE --> SL
     SL -->|parse| SR
-    SR -->|lookup| SI
-    SI --> SS
-    SI --> MDS
-    SI --> TR
+    SR --> BI
+    SR --> AUTO
+    BI & AUTO --> SS & MDS & TR & BF
     SR -->|bind_skills_to_agent| BA
     BA --> MCP
-    MCP --> MT
 ```
 
 ---
@@ -80,7 +87,7 @@ graph TB
 
 ### 1. SkillLoader — Skill 載入器
 
-**檔案位置**：[`src/agents/skills/skill_loader.py`](skill_loader.py)
+**檔案位置**：`src/agents/skills/skill_loader.py`
 
 負責掃描 `src/agents/skills/` 目錄，解析所有 `SKILL.md` 檔案並建立 `Skill` 資料物件。
 
@@ -96,109 +103,88 @@ class Skill:
     code_path: Optional[str]     # SKILL.md 所在目錄路徑
 ```
 
-#### SkillLoader API
-
-| 方法 | 簽名 | 說明 |
-| :--- | :--- | :--- |
-| `__init__` | `(skills_dir="src/agents/skills")` | 初始化，設定掃描目錄 |
-| `load_skills` | `() -> Dict[str, Skill]` | 掃描並載入所有 SKILL.md |
-| `get_skill_registry_xml` | `() -> str` | 產生 XML 格式的 Skill 清單（用於 System Prompt 注入） |
-
-#### 載入流程
+#### 載入流程（3-Tier）
 
 ```mermaid
 flowchart TD
-    START[load_skills] --> WALK[os.walk 遞迴掃描]
-    WALK --> FIND{找到 SKILL.md?}
-    FIND --> |是| PARSE[_parse_skill_file]
-    FIND --> |否| NEXT[繼續掃描]
-    PARSE --> YAML[解析 YAML Frontmatter]
-    YAML --> CHECK_NAME{有 name 欄位?}
-    CHECK_NAME --> |否| SKIP[跳過]
-    CHECK_NAME -->|是| CHECK_OS{OS 限制檢查}
-    CHECK_OS -->|不符合| SKIP
-    CHECK_OS --> |符合| CREATE[建立 Skill 物件]
-    CREATE --> REGISTER[加入 self.skills]
-    REGISTER --> NEXT
-    NEXT --> WALK
+    START["load_skills()"] --> WALK["os.walk 遞迴掃描"]
+    WALK --> META{"找到 metadata.json?"}
+    META -->|Layer 1| LIGHT["輕量發現\n(name, version, schema, tags)"]
+    LIGHT --> SKILL_MD{"找到 SKILL.md?"}
+    SKILL_MD -->|Layer 2| FRONT["解析 YAML Frontmatter\n(name, description, metadata)"]
+    FRONT -->|Layer 3| BODY["讀取 Markdown Body\n(instruction, examples)"]
+    BODY --> OS["OS 限制檢查"]
+    OS -->|符合| CREATE["建立 Skill 物件"]
+    OS -->|不符合| SKIP["跳過"]
+    CREATE --> REGISTER["加入 self.skills"]
 ```
 
 ---
 
 ### 2. SkillRegistry — Skill 註冊中心
 
-**檔案位置**：[`src/agents/skills/registry.py`](registry.py)
+**檔案位置**：`src/agents/skills/registry.py`
 
-負責將 Skill 定義與實際的 Python 函式綁定，並註冊到 Agent 的 `McpServer`。
+負責將 Skill 定義與實際 Python 函式綁定，並注冊到 Agent 的 `McpServer`。
 
-#### 已實作的 Skill
+#### 已注冊的 Builtin Skills（`_ensure_builtins`）
 
-| Skill 名稱 | 函式 | 依賴服務 | 說明 |
+| Skill 名稱 | 函式 | 依賴服務 | 所在目錄 |
 | :--- | :--- | :--- | :--- |
-| `search_web` | `search_web(query)` | `InternetSearchService` | 執行網路搜尋，回傳前 3 筆結果 |
-| `get_market_data` | `get_market_data(ticker)` | `MarketDataService` | 取得股票價格與技術指標 |
-| `get_portfolio` | `get_portfolio(user_id)` | `AlchemyTransactionRepository` | 取得使用者持倉與槓桿率 |
-| `position_sizing` | `_position_sizing(user_id, ticker, action, intent)` | `BrokerFactory`, `AlchemySettingsRepository` | 計算 Portfolio-Aware 安全交易量（BUY/SELL） |
-| `get_historical_report` | `_get_historical_report(user_id, report_type, weeks_ago)` | `AlchemyReportRepository` | 抓取過去一週/多週的特定類型投資報告，用於戰略與敘事回顧對比 |
+| `search_web` | `_search_web(user_id, query)` | `SearchService` | `search_web/` |
+| `get_market_data` | `_get_market_data(user_id, ticker)` | `MarketDataService` | `market_data/` |
+| `get_portfolio` | `_get_portfolio(user_id)` | `AlchemyTransactionRepository` | `portfolio/` |
+| `investment_skill` | `_investment_skill(...)` | `IntelligenceService` | `investment_skill/` |
+| `position_sizing` | `_position_sizing(user_id, ticker, action, intent)` | `BrokerFactory`, `AlchemySettingsRepository` | `position_sizing/` |
+| `auto_discover_learning` | `_auto_discover_learning(user_id)` | `InvestmentSkillLearningService` | `auto_discover_learning/` |
+| `get_historical_report` | `_get_historical_report(user_id, report_type, weeks_ago)` | `AlchemyReportRepository` | `historical_report/` |
+| `strategic_envisioning` | `_strategic_envisioning()` | — (Markdown framework) | `strategic_envisioning/` |
+| `attacker_lens_validation` | `_attacker_lens_validation()` | — (Markdown framework) | `attacker_lens_validation/` |
+| `alpha_judgment_synthesis` | `_alpha_judgment_synthesis()` | — (Markdown framework) | `alpha_judgment_synthesis/` |
+
+#### impl.py 自動掃描的 Skills（`_load_from_impl_files`）
+
+以下 Skill 目錄含 `impl.py`，由 SkillRegistry 自動掃描注冊，**無需手動加入 `_ensure_builtins`**：
+
+| Skill 目錄 | 功能摘要 |
+| :--- | :--- |
+| `cash_deployment/` | 現金部署策略計算 |
+| `evaluate_trade/` | 交易評估（信心分數驗證）|
+| `get_macro_summary/` | 總经概況摘取 |
+| `get_user_holdings/` | 用戶持倉詳細摘取 |
+| `run_momentum_analysis/` | 動量分析執行 |
+| `run_sentinel_check/` | Sentinel 即時檢查 |
+| `ticker_discovery/` | 標的探索（主題相關股） |
+| `knowledge_vault/` | 知識庫查詢 |
 
 #### 服務懶載入
-
-Registry 使用**懶載入模式**避免循環依賴與啟動時的重量級初始化：
 
 ```python
 _search_service = None
 
-def get_search_service():
+def _get_search_service():
     global _search_service
     if not _search_service:
-        _search_service = InternetSearchService()
+        _search_service = SearchService()
     return _search_service
-```
-
-#### 綁定流程
-
-`bind_skills_to_agent(agent)` 函式將已載入的 Skill 綁定到 Agent：
-
-```mermaid
-sequenceDiagram
-    participant Agent as BaseAgent
-    participant SR as SkillRegistry
-    participant SL as SkillLoader
-    participant MCP as McpServer
-
-    Agent->>SL:"load_skills()"
-    SL-->>Agent: "Dict[name, Skill]"
-    Agent->>SR:"bind_skills_to_agent(agent)"
-    
-    loop 每個已載入的 Skill
-        SR->>SR:"查找 SKILL_IMPLEMENTATIONS[name]"
-        alt 有實作
-            SR->>MCP:"register_tool(McpTool)"
-            Note over MCP: 工具已可用
-        else 無實作
-            Note over SR: 跳過（僅有定義無實作）
-        end
-    end
 ```
 
 ---
 
 ### 3. SKILL.md — Skill 定義規範
 
-每個 Skill 以獨立目錄存放，包含一個 `SKILL.md` 檔案。
-
 #### 檔案格式
 
 ```markdown
 ---
 name: tool_name
-description: 工具的自然語言描述
+description: 工具的自然語言描述（供 LLM 理解何時使用）
 metadata:
   openclaw:
     os: [linux, darwin]
 ---
 ## Instruction
-給 Agent 的使用指令（Markdown 格式）
+給 Agent 的詳細使用指令（Markdown 格式）
 
 ### Examples
 User: 使用者問題範例
@@ -209,224 +195,87 @@ Assistant: <tool_code>tool_name(param="value")</tool_code>
 
 | 欄位 | 必填 | 說明 |
 | :--- | :--- | :--- |
-| `name` | ✅ | 工具的唯一名稱，必須與 `SKILL_IMPLEMENTATIONS` 中的 key 一致 |
-| `description` | ✅ | 工具描述，供 LLM 理解何時使用此工具 |
-| `metadata.openclaw.os` | ❌ | 支援的作業系統列表（`linux`, `darwin`），空則不限制 |
-| `## Instruction` | ✅ | Markdown 格式的使用指令，會注入到 Agent 的 System Prompt |
-| `### Examples` | 建議 | 使用範例，幫助 LLM 學習正確的呼叫方式 |
+| `name` | ✅ | 工具的唯一名稱，必須與 `SKILL_IMPLEMENTATIONS` 或 `impl.py` 函式名稱一致 |
+| `description` | ✅ | 工具描述，供 LLM 理解何時呼叫 |
+| `metadata.openclaw.os` | ❌ | 支援的作業系統（`linux`, `darwin`），空則不限制 |
+| `## Instruction` | ✅ | Markdown 指令，注入 Agent System Prompt |
+| `### Examples` | 建議 | 使用範例，幫助 LLM 學習正確呼叫方式 |
 
 ---
 
-## 現有 Skill 清單
+## 現有 Runtime Skills 完整清單 (v3.0)
 
-### `search_web` — 網路搜尋
+### 核心數據 (Data & Research)
 
-| 屬性 | 值 |
-| :--- | :--- |
-| **目錄** | `src/agents/skills/search_web/` |
-| **描述** | Search the internet for financial news, reports, and data |
-| **OS 限制** | Linux, macOS |
-| **參數** | `query: str` |
-| **回傳** | 搜尋結果列表（標題、摘要、連結） |
+| Skill | 目錄 | 參數 | 回傳 |
+| :--- | :--- | :--- | :--- |
+| `search_web` | `search_web/` | `query: str` | 前 3 筆搜尋結果（標題+摘要+連結） |
+| `get_market_data` | `market_data/` | `ticker: str` | 價格 + RSI + MACD + 均線 |
+| `get_user_holdings` | `get_user_holdings/` | `user_id: str` | 持倉清單與損益 |
+| `get_portfolio` | `portfolio/` | `user_id: str` | 槓桿率 + NLV + 持倉摘要 |
+| `get_macro_summary` | `get_macro_summary/` | — | FRED 最新總經指標摘要 |
+| `run_momentum_analysis` | `run_momentum_analysis/` | `ticker: str` | RSI/MACD 動量分析報告 |
+| `get_historical_report` | `historical_report/` | `user_id, report_type, weeks_ago` | 過去 N 週投資報告文字 |
+| `ticker_discovery` | `ticker_discovery/` | `theme: str` | 主題相關股票列表 |
+| `knowledge_vault` | `knowledge_vault/` | `query: str` | 知識庫查詢結果 |
 
-### `get_market_data` — 市場數據
+### 交易執行 (Trading & Execution)
 
-| 屬性 | 值 |
-| :--- | :--- |
-| **目錄** | `src/agents/skills/market_data/` |
-| **描述** | Fetch quantitative market data for a ticker (Price, Volume, RSI, MACD) |
-| **OS 限制** | Linux, macOS |
-| **參數** | `ticker: str` |
-| **回傳** | 價格與技術指標 |
+| Skill | 目錄 | 參數 | 回傳 |
+| :--- | :--- | :--- | :--- |
+| `position_sizing` | `position_sizing/` | `user_id, ticker, action (BUY/SELL), intent` | JSON: `recommended_quantity, cash_ratio_before, reason` |
+| `evaluate_trade` | `evaluate_trade/` | `user_id, ticker, action, confidence` | 交易可行性評估 JSON |
+| `cash_deployment` | `cash_deployment/` | `user_id` | 現金部署建議（VIX-aware） |
+| `run_sentinel_check` | `run_sentinel_check/` | `user_id` | 即時 Sentinel 事件掃描結果 |
 
-### `get_portfolio` — 投資組合查詢
+### 分析框架 (Analysis Frameworks — LLM-injected)
 
-| 屬性 | 值 |
-| :--- | :--- |
-| **目錄** | `src/agents/skills/portfolio/` |
-| **描述** | Retrieve the user's current portfolio holdings and leverage |
-| **OS 限制** | Linux, macOS |
-| **參數** | `user_id: str` |
-| **回傳** | 槓桿率與持倉摘要 |
+| Skill | 目錄 | 說明 |
+| :--- | :--- | :--- |
+| `strategic_envisioning` | `strategic_envisioning/` | 遠見與推演分析框架，評估未來上行空間 |
+| `attacker_lens_validation` | `attacker_lens_validation/` | 攻擊者視角，尋找現有論述漏洞 |
+| `alpha_judgment_synthesis` | `alpha_judgment_synthesis/` | Alpha 觀點淬鍊，最終主觀投資判斷框架 |
 
-### `position_sizing` — 交易量計算
+### 學習與演化 (Learning & Evolution)
 
-| 屬性 | 值 |
-| :--- | :--- |
-| **目錄** | `src/agents/skills/position_sizing/` |
-| **描述** | Calculate portfolio-aware trade quantity considering holdings, cash ratio, and risk thresholds |
-| **OS 限制** | Linux, macOS |
-| **參數** | `user_id: str`, `ticker: str`, `action: BUY/SELL`, `intent: full_close/partial_reduce/auto` |
-| **回傳** | JSON: `recommended_quantity`, `actual_holding`, `cash_ratio_before`, `reason` |
-
-### `get_historical_report` — 歷史報告檢索
-
-| 屬性 | 值 |
-| :--- | :--- |
-| **目錄** | `src/agents/skills/historical_report/` |
-| **描述** | Fetch a historical investment report (e.g., last week's WeeklyWorkflow) to compare current signals and justify strategy adjustments. |
-| **OS 限制** | Linux, macOS |
-| **參數** | `user_id: str`, `report_type: str`, `weeks_ago: int` |
-| **回傳** | 過去特定週數的投資報告文字內容 |
-
-### `strategic_envisioning` — 遠見與推演分析框架
-
-| 屬性 | 值 |
-| :--- | :--- |
-| **目錄** | `src/agents/skills/strategic_envisioning/` |
-| **描述** | 獲取遠見與推演分析框架，評估公司未來上行空間或推演重大事件發展時使用 |
-| **OS 限制** | Linux, macOS |
-| **參數** | 無 |
-| **回傳** | 遠見與推演分析框架指引 (Markdown string) |
-
-### `attacker_lens_validation` — 攻擊者視角與極端防禦框架
-
-| 屬性 | 值 |
-| :--- | :--- |
-| **目錄** | `src/agents/skills/attacker_lens_validation/` |
-| **描述** | 獲取風險驗證框架，專門尋找現有論述漏洞、檢測泡沫與評估極端風險時使用 |
-| **OS 限制** | Linux, macOS |
-| **參數** | 無 |
-| **回傳** | 攻擊者視角分析框架指引 (Markdown string) |
-
-### `alpha_judgment_synthesis` — 觀點淬鍊與 Alpha 決斷框架
-
-| 屬性 | 值 |
-| :--- | :--- |
-| **目錄** | `src/agents/skills/alpha_judgment_synthesis/` |
-| **描述** | 獲取觀點淬鍊邏輯框架，綜合不同報告並做出最終主觀投資判斷與表態時使用 |
-| **OS 限制** | Linux, macOS |
-| **參數** | 無 |
-| **回傳** | Alpha 觀點判斷框架指引 (Markdown string) |
+| Skill | 目錄 | 說明 |
+| :--- | :--- | :--- |
+| `auto_discover_learning` | `auto_discover_learning/` | 自動探索內容，觸發 `InvestmentSkillLearningService` |
+| `investment_skill` | `investment_skill/` | 從歷史操作中提取並持久化投資技能 |
 
 ---
 
-## 如何新增自定義 Skill
+## Agent Dev Skills — 開發者技能包 (`.agent/skills/`)
 
-### 步驟 1：建立 Skill 目錄
+Agent Dev Skills 是開發者層工具包，管理 Agent 的開發規範、CI 流程與資安。
+
+| Skill 目錄 | 用途 | 觸發時機 |
+| :--- | :--- | :--- |
+| `wiki-maintainer` | Wiki 文檔維護、連結標準化、Mermaid 語法審計 | Wiki 大規模更新前後 |
+| `ci-test` | **[NEW v3.0]** 預提交 CI 檢查：覆蓋率、安全掃描、Wiki 完整性、授權合規 | 任何 `git commit` 前；重構 import 後 |
+| `trunk-based-commit` | Trunk-based Development 原則，高頻次原子化 Commit | 日常開發 |
+| `dependency-management` | 升級/移除 pip 套件前的安全審計 | `requirements.txt` 異動時 |
+| `environment-doctor` | 本地環境問題診斷（Python 版本、ABI 兼容性） | 環境不穩定時 |
+| `agent-secret-redaction` | API Key / Bearer Token 脫敏規則 | 任何日誌持久化前 |
+| `postgres-raw-sql` | 強制 Raw SQL + 參數化查詢規範 | 撰寫 Repository 查詢時 |
+| `data-source-integration` | 新數據源整合 SOP | 新增外部 API 時 |
+| `swarm-orchestration-pattern` | Async Swarm 架構與 asyncio 實作模式 | 修改 SwarmOrchestrator 時 |
+| `skill-scaffolding` | 快速建立新 Runtime Skill 的標準化流程 | 新增 Skill 時 |
+| `feature-implementation-preflight` | 全局架構掃描 + UI/UX 確認 | 任何新功能開發前 |
+| `troubleshooting-isolated-mcp` | 用戶隔離與 MCP 服務疑難排解 | MCP 異常時 |
+
+---
+
+## 如何新增自定義 Runtime Skill
+
+### 方法 A：impl.py 自動掃描（推薦）
 
 ```bash
-mkdir -p src/agents/skills/my_new_skill/
-```
-
-### 步驟 2：撰寫 SKILL.md
-
-```markdown
----
-name: my_new_skill
-description: 描述這個工具的用途，讓 LLM 知道何時該使用它。
-metadata:
-  openclaw:
-    os: [linux, darwin]
----
-## Instruction
-詳細說明如何使用此工具。
-
-### Examples
-User: 觸發此工具的使用者問題範例
-Assistant: <tool_code>my_new_skill(param="value")</tool_code>
-```
-
-### 步驟 3：實作函式
-
-在 `src/agents/skills/registry.py` 中新增實作：
-
-```python
-def my_new_skill(param: str) -> str:
-    """實作邏輯"""
-    try:
-        # 呼叫對應的 Service
-        result = some_service.do_something(param)
-        return str(result)
-    except Exception as e:
-        logger.error(f"Skill my_new_skill failed: {e}")
-        return f"Error: {e}"
-```
-
-### 步驟 4：註冊到 SKILL_IMPLEMENTATIONS
-
-```python
-SKILL_IMPLEMENTATIONS = {
-    "search_web": search_web,
-    "get_market_data": get_market_data,
-    "get_portfolio": get_portfolio,
-    "my_new_skill": my_new_skill,  # 新增
-}
-```
-
-### 步驟 5：驗證
-
-```bash
-python -c "
-from src.agents.skills.skill_loader import SkillLoader
-loader = SkillLoader()
-skills = loader.load_skills()
-print(f'Loaded {len(skills)} skills: {list(skills.keys())}')
-print(loader.get_skill_registry_xml())
-"
-```
-
----
-
-## System Prompt 注入
-
-`SkillLoader.get_skill_registry_xml()` 產生的 XML 會被注入到 Agent 的 System Prompt 中：
-
-```xml
-<tools>
-  <tool name="search_web">
-    <description>Search the internet for financial news, reports, and data.</description>
-    <instruction>
-      Use this tool to search for real-time information...
-    </instruction>
-  </tool>
-  <tool name="get_market_data">
-    <description>Fetch quantitative market data for a ticker.</description>
-    <instruction>
-      Use this tool to get technical and fundamental data...
-    </instruction>
-  </tool>
-</tools>
-```
-
-這使得 LLM 能夠理解可用的工具及其使用方式，並在適當時機呼叫。
-
----
-
-## 🇺🇸 Summary (English)
-
-The **Agent Skills System** (OpenClaw Skill System) is a declarative tool extension framework consisting of three components:
-
-- **SkillLoader** (`skill_loader.py`): Recursively scans `src/agents/skills/` for `SKILL.md` files, parses YAML frontmatter + Markdown instructions, and supports OS-based filtering.
-- **SkillRegistry** (`registry.py`): Maps skill definitions to Python implementations using lazy-loaded services (`InternetSearchService`, `MarketDataService`, `AlchemyTransactionRepository`) and binds them as `McpTool` instances to Agent `McpServer`.
-- **SKILL.md**: Declarative skill definition files with YAML frontmatter (`name`, `description`, `metadata`) and Markdown instructions injected into Agent System Prompts as XML.
-
-**Current Skills**: `search_web` (internet search), `get_market_data` (price & indicators), `get_portfolio` (holdings & leverage), `position_sizing` (portfolio-aware trade quantity calculation), `get_historical_report` (historic strategic review).
-
-## 如何新增自訂 Skill (How to Add a Custom Skill)
-
-> 詳細 Agent 開發技能參見 `.agent/skills/skill-scaffolding/SKILL.md`
-
-### 流程圖
-
-```mermaid
-flowchart TD
-    A["1. mkdir src/agents/skills/my_skill/]]"] --> B[2. 撰寫 metadata.json]
-    B --> C[3. 撰寫 SKILL.md]
-    C --> D["4. registry.py 新增 impl + register]]"]
-    D --> E[5. SkillLoader 驗證]
-    E --> F["6. 寫測試 + pytest]]"]
-```
-
-### Step 1: 建立目錄
-
-```bash
+# Step 1: 建立目錄
 mkdir -p src/agents/skills/<skill_name>
-```
 
-### Step 2: metadata.json (Layer 1)
-
-```json
+# Step 2: 建立 metadata.json
+cat > src/agents/skills/<skill_name>/metadata.json << 'EOF'
 {
   "name": "<skill_name>",
   "version": "1.0.0",
@@ -444,63 +293,110 @@ mkdir -p src/agents/skills/<skill_name>
   "platform": ["linux", "darwin"],
   "tags": ["tag1"]
 }
+EOF
+
+# Step 3: 建立 SKILL.md
+# Step 4: 建立 impl.py（自動掃描，無需修改 registry.py）
 ```
 
-### Step 3: SKILL.md (Layer 2+3)
-
-```markdown
----
-name: <skill_name>
-description: 與 metadata.json 一致
-metadata:
-  openclaw:
-    os: [linux, darwin]
----
-## Instruction
-說明 Agent 何時使用、怎麼使用
-
-### Examples
-User: 問句範例
-Assistant: <tool_code><skill_name>(param1="value")</tool_code>
-```
-
-### Step 4: registry.py 註冊
+#### impl.py 範本
 
 ```python
-# 在 registry.py 新增
-def _<skill_name>(user_id: str, param1: str) -> str:
+# src/agents/skills/<skill_name>/impl.py
+import logging
+
+logger = logging.getLogger(__name__)
+
+def <skill_name>(user_id: str, param1: str) -> str:
+    """Skill 實作函式，名稱必須與 metadata.json name 一致"""
     try:
         from src.services.<module> import <Service>
-        svc = <Service>(user_id=user_id)
-        return str(svc.<method>(param1))
+        svc = <Service>()
+        result = svc.<method>(param1)
+        return str(result)
     except Exception as e:
         logger.error(f"Skill <skill_name> failed: {e}")
         return f"Error: {e}"
-
-# 在 _ensure_builtins() 中加入
-self.register("<skill_name>", _<skill_name>)
 ```
 
-### Step 5: 驗證
+> [!TIP]
+> `impl.py` 中的主函式名稱**必須與 Skill 目錄名稱一致**，SkillRegistry 依此名稱自動注冊。
+
+### 方法 B：手動注冊到 `_ensure_builtins()`（向後兼容）
+
+在 `registry.py` 中手動加入：
+```python
+def _my_skill(user_id: str, param: str) -> str:
+    ...
+
+# 在 _ensure_builtins() 加入
+self.register("my_skill", _my_skill)
+```
+
+### 驗證
 
 ```bash
-python -c "from src.agents.skills.skill_loader import SkillLoader; l=SkillLoader(); print(l.load_skills().keys())"
-python -m pytest tests/ --tb=short
+# 驗證 Skill 已載入
+python -c "
+from src.agents.skills.skill_loader import SkillLoader
+loader = SkillLoader()
+skills = loader.load_skills()
+print(f'Loaded {len(skills)} skills:', list(skills.keys()))
+"
+
+# 執行測試
+python -m pytest tests/ -k skill --tb=short
 ```
 
-### Skill 分類原則
+---
 
-| 類別 | 存放位置 | 說明 |
-|------|----------|------|
-| **Runtime Skill** | `src/agents/skills/` | Agent 運行時可呼叫的 MCP Tool |
-| **Agent Dev Skill (框架通用)** | `.agent/skills/` | 跨專案使用的開發規範 |
-| **Agent Dev Skill (專案專屬)** | `.agent/skills/` | 僅限本專案的最佳實踐 |
+## System Prompt 注入機制
 
+`SkillLoader.get_skill_registry_xml()` 產生的 XML 注入到 Agent System Prompt：
+
+```xml
+<tools>
+  <tool name="search_web">
+    <description>Search the internet for financial news, reports, and data.</description>
+    <instruction>
+      Use this tool to search for real-time information...
+    </instruction>
+  </tool>
+  <tool name="position_sizing">
+    <description>Calculate portfolio-aware trade quantity.</description>
+    <instruction>...</instruction>
+  </tool>
+</tools>
+```
+
+LLM 透過 `CALL: tool_name({"arg": "val"})` 語法觸發 Skill 調用，`BaseAgent.run_tool_loop()` 解析並執行。
+
+---
+
+## 🇺🇸 Summary (English)
+
+The **Agent Skills System** (OpenClaw Skill System) is a declarative tool extension framework:
+
+- **SkillLoader** (`skill_loader.py`): 3-tier progressive loading (`metadata.json` → SKILL.md frontmatter → SKILL.md body). OS-based filtering supported.
+- **SkillRegistry** (`registry.py`): Dynamic plugin system. Two registration paths: (1) `_ensure_builtins()` for 10 core skills; (2) `_load_from_impl_files()` for auto-scanning `impl.py` files.
+- **SKILL.md**: Declarative definition injected as XML into Agent System Prompts via `get_skill_registry_xml()`.
+
+**Current Runtime Skills (v3.0, 17+ skills)**:
+
+| Category | Skills |
+|:---|:---|
+| Data & Research | `search_web`, `get_market_data`, `get_user_holdings`, `get_portfolio`, `get_macro_summary`, `run_momentum_analysis`, `get_historical_report`, `ticker_discovery`, `knowledge_vault` |
+| Trading | `position_sizing`, `evaluate_trade`, `cash_deployment`, `run_sentinel_check` |
+| Analysis Frameworks | `strategic_envisioning`, `attacker_lens_validation`, `alpha_judgment_synthesis` |
+| Learning | `auto_discover_learning`, `investment_skill` |
+
+**Agent Dev Skills** (`.agent/skills/`): `wiki-maintainer`, `ci-test` (NEW), `trunk-based-commit`, `dependency-management`, `environment-doctor`, `agent-secret-redaction`, `postgres-raw-sql`, `data-source-integration`, `swarm-orchestration-pattern`, `skill-scaffolding`, `feature-implementation-preflight`, `troubleshooting-isolated-mcp`.
 
 ## 🔗 Bidirectional Links
-- **Agent Protocol**: [[代理人戰略協定-Agent-Swarm-Protocol]]
-- **Tools Layer**: [[工具層指南-Tools-Layer-Guide]]
-- **MCP Server**: [[工具層指南-Tools-Layer-Guide]]
-- **Service Layer**: [[服務層開發指南-Service-Layer-Blueprints]]
-- **Intent Classification**: [[意圖分類與NLP引擎-Intent-Classification-NLP-Engine]]
-- **Prompt Engineering**: [[提示詞工程規範-Prompt-Engineering-Specs]]
+
+- **Agent Protocol**: [代理人戰略協定-Agent-Swarm-Protocol](代理人戰略協定-Agent-Swarm-Protocol)
+- **Skill Scaffolding Guide**: `.agent/skills/skill-scaffolding/SKILL.md`
+- **Service Layer**: [服務層開發指南-Service-Layer-Blueprints](服務層開發指南-Service-Layer-Blueprints)
+- **Tools Layer**: [工具層指南-Tools-Layer-Guide](工具層指南-Tools-Layer-Guide)
+- **Intent Classification**: [意圖分類與NLP引擎-Intent-Classification-NLP-Engine](意圖分類與NLP引擎-Intent-Classification-NLP-Engine)
+- **Sentinel**: [哨兵與評議會架構-Sentinel-Council-Architecture](哨兵與評議會架構-Sentinel-Council-Architecture)

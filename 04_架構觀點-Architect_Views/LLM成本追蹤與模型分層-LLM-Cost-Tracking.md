@@ -1,76 +1,162 @@
 # LLM 成本追蹤與模型分層 (LLM Cost Tracking & Model Tiering)
 
+### 版本紀錄 (Version History)
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-04-06 | v3.0 | **ITierRouter Strategy Pattern + infra 遷移**：`BudgetAwareModelRouter` 移至 `src/infrastructure/llm/`；Tier 任務分配全面調整 (downgrade intensive tasks)；`LoggingLLMGateway` 全面 `async def chat()`；修復 `AI_PROVIDER` env var 測試洩漏。 | Antigravity |
+| 2026-03-20 | v2.0 | `CouncilTierRouter` + 4-Tier 架構初版。 | Antigravity |
+
 > **繁體中文 (Traditional Chinese) | English**
+
+---
 
 ## 1. 概覽 (Overview)
 
-為了在維持分析品質的同時優化 API 支出（目標預算控制在每週 $20 USD 以內），系統導入了 **4 層模型分層架構 (4-Tier Architecture)** 與 **規則式動態路由 (CouncilTierRouter)**。
+為在維持分析品質的同時優化 API 支出（目標預算控制在每週 **$20 USD** 以內），系統導入：
+- **4 層模型分層架構 (4-Tier Architecture)**
+- **ITierRouter 策略模式 (Strategy Pattern)** — 可插拔路由器抽象介面
+- **BudgetAwareModelRouter** — 預算守衛與 Tier→Model 映射（v9.0 移至 infra 層）
 
 ### 核心原則
-
-- **情境導向**: 簡單任務（意圖分類、簡單萃取）使用低成本模型。
-- **動態升級**: 在市場高波動 (VIX > 25) 或深度辯論時，自動升級至高階模型。
-- **預算守衛**: 超過預算限額時執行自動降級 (Downgrade)。
+- **情境導向**: 簡單任務使用低成本模型，複雜推理升級至高階模型。
+- **動態升級**: 市場高波動 (VIX > 25) 或深度辯論時，自動升級 Tier。
+- **預算守衛**: 超過週預算限額時自動降級至 Fast 以下。
+- **非同步優先**: `LoggingLLMGateway.chat()` 為 `async def`，所有 LLM 調用非阻塞。
 
 ---
 
 ## 2. 模型分層定義 (4-Tier Definition)
 
-| 層級 (Tier) | 認知對應 (Cognition) | 模型 (Provider/Model) | 成本 (Est. MTok) |
+| 層級 (Tier) | 認知對應 | 典型模型 (via OpenRouter) | 成本估算 ($/MTok) |
 | :--- | :--- | :--- | :--- |
-| **Nano (反射)** | System 0 | `openai/gpt-4o-mini` | $0.15 (In) / $0.60 (Out) |
-| **Fast (快思)** | System 1 | `google/gemini-flash-1.5` | $0.07 (In) / $0.30 (Out) |
-| **Smart (慢想)** | System 2 | `google/gemini-pro-1.5` | $1.25 (In) / $5.00 (Out) |
-| **Advanced (深思)** | System 2+ | `anthropic/claude-3-5-sonnet` | $3.00 (In) / $15.00 (Out) |
+| **Nano (反射)** | System 0 | `openai/gpt-4o-mini` | $0.15 In / $0.60 Out |
+| **Fast (快思)** | System 1 | `google/gemini-flash-2.0` | $0.07 In / $0.30 Out |
+| **Smart (慢想)** | System 2 | `google/gemini-pro-1.5` | $1.25 In / $5.00 Out |
+| **Advanced (深思)** | System 2+ | `anthropic/claude-3-5-sonnet` | $3.00 In / $15.00 Out |
 
 ---
 
-## 3. 元件 Tier 分配表 (Component Allocation)
+## 3. ITierRouter Strategy Pattern (v9.0 新架構)
+
+```mermaid
+graph TB
+    subgraph "Application Layer (src/services/)"
+        CS["CouncilService"]
+        SS["SentinelService"]
+    end
+
+    subgraph "Infrastructure Layer (src/infrastructure/llm/)"
+        ITR(["《interface》\nITierRouter\n.select_tier(context) → str"])
+        CTR["CouncilTierRouter\n(情境感知)"]
+        BAMR["BudgetAwareModelRouter\n(預算守衛)\nbudget_aware_model_router.py"]
+        LLM["LoggingLLMGateway\n(async def chat)\nllm_gateway.py"]
+        LLMRouter["LLMRouter\nllm_router.py"]
+    end
+
+    CS & SS -->|inject ITierRouter| CTR
+    CTR -.->|implements| ITR
+    CTR -->|Tier String| BAMR
+    BAMR -->|LLMConfig| LLM
+    LLM -->|usage.total_tokens| DB[("llm_calls\nPostgreSQL")]
+    LLM --> OR["OpenRouter API"]
+    BAMR -.->|config lookup| LLMRouter
+    DB --> BD["Budget Dashboard"]
+```
+
+### 3.1 雙層路由器說明
+
+1. **`CouncilTierRouter`（情境感知）**: 根據 VIX、主題關鍵字、辯論輪次選擇目標 Tier string。實作 `ITierRouter.select_tier(context)`。
+2. **`BudgetAwareModelRouter`（配置映射 + 預算守衛）**: 將 Tier string 映射為具體 `LLMConfig`，並檢查剩餘預算。路徑：`src/infrastructure/llm/budget_aware_model_router.py`。
+
+> [!IMPORTANT]
+> **v9.0 架構異動**: `BudgetAwareModelRouter` 已從 `src/services/budget_aware_model_router.py` **遷移至** `src/infrastructure/llm/budget_aware_model_router.py`。舊路徑已廢棄 (deprecated)，所有調用端必須使用新路徑。
+
+### 3.2 成本記錄循環 (The Feedback Loop)
+
+```mermaid
+graph LR
+    A["CouncilService / SentinelService"] --> B["ITierRouter\n(CouncilTierRouter)"]
+    B --> C["BudgetAwareModelRouter"]
+    C --> D["LoggingLLMGateway\n(async def chat)"]
+    D --> E{{"LoggingProxy"}}
+    E --> F[("PostgreSQL\nllm_calls table")]
+    E --> G["OpenRouter API"]
+    F --> H["Budget Dashboard\n(SettingsService)"]
+```
+
+1. **攔截**: `LoggingLLMGateway.chat()` 攔截所有 LLM 非同步調用。
+2. **記錄**: 提取 `usage.total_tokens` 存入 `llm_calls` 資料表。
+3. **統計**: 每週任務開始前，`SettingsService` 讀取累計支出。
+4. **反應**: 累計支出 > `$THRESHOLD`，全部請求降限至 Fast 以下。
+
+---
+
+## 4. 元件 Tier 分配表 (Component Allocation — v9.0)
+
+> [!NOTE]
+> v9.0 執行「降密集任務 Tier」優化（downgrade intensive tasks to nano/fast）以降低週成本。
 
 | 元件類型 | 元件名稱 | 分配 Tier | 理由 |
 | :--- | :--- | :--- | :--- |
 | **NLP 基礎** | `IntentClassifier` | **Nano** | 純分類任務 |
-| **資訊萃取** | `ActionExtractorAgent` | **Nano** | 結構化數據轉換 |
-| **基礎服務** | `RiskKeywordService` | **Nano** | 關鍵字識別 |
+| **資訊萃取** | `ActionExtractorAgent` | **Nano** | 結構化數據轉換，不需複雜推理 |
+| **基礎服務** | `RiskKeywordService` | **Nano** | 關鍵字識別，async bridge via ThreadPoolExecutor |
 | **記憶管理** | `ChannelMemoryManager` | **Nano** | 記憶壓縮與歸檔 |
 | **分析代理** | `SentimentAgent` | **Fast** | 摘要與情緒判斷 |
-| **協調中心** | `CouncilService` | **Fast (Default)** | 標準辯論流程 |
-| **哨兵系統** | `SentinelAgent` | **Smart** | 路由可靠性關鍵 |
-| **復盤系統** | `ExperienceReplay` | **Smart** | 需理解複雜歷史邏輯 |
-| **戰略中心** | `CIOAgent` | **Advanced** | 最終投資指令潤飾 |
+| **協調中心** | `CouncilService` | **Fast (Default)** | 標準辯論，升級條件: 辯論輪次 > 3 |
+| **哨兵系統** | `SentinelAgent` | **Smart** | 路由可靠性關鍵，P1-P5 分流準確度優先 |
+| **復盤系統** | `ExperienceReplayService` | **Smart** | 需理解複雜歷史邏輯與 async execution |
+| **戰略中心** | `CIOAgent` | **Advanced** | 最終投資指令：深度 CoT 推理 |
+| **Thematic** | `ThematicAgent` | **Smart** | 供應鏈知識圖譜更新 |
+| **Macro** | `MacroAgent` | **Smart** | 多時間框架總經分析 |
+| **NarrativeDrift** | `NarrativeDriftAgent` | **Fast** | ⬇️ v9.0 降級：週報摘要對比無需深思 |
 
 ---
 
-## 4. 路由與追蹤架構 (Routing & Tracking Architecture)
+## 5. 環境變數與配置 (Configuration)
 
-### 4.1 雙層路由器
+```bash
+# .env 中設定 (透過 SettingsService / Dashboard 動態管理)
+MODEL_TIER_NANO=openai/gpt-4o-mini
+MODEL_TIER_FAST=google/gemini-flash-2.0
+MODEL_TIER_SMART=google/gemini-pro-1.5
+MODEL_TIER_ADVANCED=anthropic/claude-3-5-sonnet
 
-系統使用組合模式 (Composition) 處理路由：
+# 預算守衛
+LLM_WEEKLY_BUDGET_USD=20.0
 
-1. **`CouncilTierRouter` (情境感知)**: 根據 VIX、主題關鍵字、辯論輪次選擇目標 Tier 字符串。
-2. **`BudgetAwareModelRouter` (配置映射)**: 將 Tier 字符串映射為具體的 `LLMConfig`，並檢查剩餘預算。 (路徑: `src/infrastructure/llm/budget_aware_model_router.py`)
-
-### 4.2 成本記錄循環 (The Feedback Loop)
-
-```mermaid
-graph LR
-    A[CouncilService] --> B(ITierRouter)
-    B --> C[LLMGateway]
-    C --> D{LoggingProxy}
-    D --> E[(PostgreSQL)]
-    D --> F[OpenRouter API]
-    E --> G[Budget Dashboard]
+# 提供者選擇 (勿在 CI 設定，否則洩漏影響測試)
+# AI_PROVIDER 必須在 test fixture 中使用 monkeypatch 清除
 ```
 
-1. **攔截**: `LoggingLLMGateway` 攔截所有 LLM 調用。
-2. **記錄**: 提取 `usage.total_tokens` 並存入 `llm_calls` 數據表。
-3. **統計**: 每週任務開始前，`SettingsService` 讀取累計支出。
-4. **反應**: 若累計支出 > `$THRESHOLD`，路由器自動將所有請求限制在 Fast 以下。
+> [!WARNING]
+> `AI_PROVIDER` 環境變數會被 provider resolution 邏輯讀取。CI 環境若設置為 `mock`，會導致 `test_router_normal_budget` 斷言失敗 (`'mock' == 'OpenRouter'`)。已在 `conftest.py` 的 `env_reset` monkeypatch 清除列表中加入此變數。
 
 ---
 
-## 5. 工程實作參考 (Engineering Checklist)
+## 6. 工程實作規範 (Engineering Checklist)
 
-- **環境變數**: 需在 `.env` 設定 `MODEL_TIER_NANO`, `MODEL_TIER_FAST` 等。
-- **介面實作**: 新的路由器必須繼承 `ITierRouter` 抽象基類。
-- **單元測試**: 確保 `test_council_tier_router.py` 涵蓋邊界條件。
+- **介面實作**: 所有新路由器必須繼承 `ITierRouter` 抽象基類並實作 `select_tier(context) -> str`。
+- **Gateway 呼叫**: 使用 `await gateway.chat(messages, config)` 非同步調用，勿使用已廢棄的 `call_llm`。
+- **單元測試**:
+    - Mock gateway 時使用 `AsyncMock`（因 `chat()` 為 `async def`）。
+    - `test_council_tier_router.py` 涵蓋邊界條件（VIX > 25、預算耗盡、辯論輪次）。
+- **import 路徑**: `from src.infrastructure.llm.budget_aware_model_router import BudgetAwareModelRouter`（舊 services 路徑已棄用）。
+
+---
+
+## 7. 工程實作參考 (Code Reference)
+
+| 檔案 | 路徑 | 說明 |
+| :--- | :--- | :--- |
+| `ITierRouter` | `src/infrastructure/llm/llm_router.py` | 抽象介面 |
+| `BudgetAwareModelRouter` | `src/infrastructure/llm/budget_aware_model_router.py` | Tier→Model 映射 + 預算守衛 |
+| `LoggingLLMGateway` | `src/infrastructure/llm/llm_gateway.py` | async chat + token logging |
+| `CouncilTierRouter` | `src/services/council_service.py` | 情境感知路由邏輯 |
+| `agent_llm_provider` | `src/infrastructure/agent_llm_provider.py` | Agent 級 LLM 提供者綁定 |
+
+## 🔗 Bidirectional Links
+- **Architecture**: [System Landscape](系統全景圖-System-Landscape)
+- **Agent Swarm**: [Agent Swarm Protocol](代理人戰略協定-Agent-Swarm-Protocol)
+- **Service Layer**: [Service Layer Blueprints](服務層開發指南-Service-Layer-Blueprints)
+- **Config Standards**: [Configuration Management](配置管理架構-Configuration-Management)

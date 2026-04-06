@@ -6,240 +6,229 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
-| 2026-04-05 | v6.0 | **The B2C SaaS Evolution**: Updated diagrams to include Next.js PWA, BillingService, Secret Scrubbing Middleware, and Sensory Agent. | Antigravity |
-| 2026-03-01 | v5.2 | **Tech Stack Modernization**: Removed `futu-api` and upgraded OTel to 1.39.1 / Protobuf 5.x for enhanced security. | Antigravity |
-| 2026-02-21 | v5.1 | **Stability & Performance Optimization**: Added Optimized Monitoring Flow (Batch Fetching) and real-time accuracy logic descriptions. | Neo |
-| 2026-02-21 | v5.0 | **Microservices Monorepo & Observability**: Integrated SigNoz APM, OpenTelemetry, and Standalone Notification Service into the architecture. | Neo |
-| 2026-02-18 | v4.1 | **Async & Multi-Identity Topology**: Refined infrastructure view to reflect non-blocking protocols and UUID resolution. | Neo |
-| 2026-02-15 | v3.6 | **Milestone: 75% Coverage** + Leverage Engine & Channel Adapters | Neo |
-| 2026-02-14 | v1.2 | Added Multi-Broker + LINE Bot to C4, updated external integrations | Neo |
-| 2024-01-04 | v1.0 | Initial Release | Neo |
+| 2026-04-06 | v9.0 | **v8.x Async Overhaul**: 全系統非同步化完成（964 tests / 0 failures）；Phase 7 認知治理落地；`BudgetAwareModelRouter` 遷移至 infra 層；`ITierRouter` Strategy Pattern；`MCP Server` SettingsService 重構；36 項安全警報修復；Python 3.11 Only 矩陣。 | Antigravity |
+| 2026-04-05 | v6.0 | **The B2C SaaS Evolution**: Next.js PWA, BillingService, Secret Scrubbing Middleware. | Antigravity |
+| 2026-03-01 | v5.2 | **Tech Stack Modernization**: 移除 futu-api，升級 OTel。 | Antigravity |
+| 2026-02-21 | v5.0 | **Microservices Monorepo & Observability**: SigNoz APM, OpenTelemetry, Standalone Notification. | Neo |
 
 ---
 
 <a id="zh"></a>
 
-## 🇹🇼 系統架構全景圖 (v6.0 Architect View)
+## 🇹🇼 系統架構全景圖 (v9.0 Architect View)
 
 本文件依據 [文件框架定義](文件框架定義-Document-Frameworks) 編寫，提供系統的高層設計、組件關係與運作指標。
 
 ### 1. 願景與設計目標 (Problem & Goals)
 - **挑戰**: AI 系統通常是黑盒且難以大規模管理。
 - **目標**: 構建一個高透明度、具備自我監控與自動化對沖能力的「雲端原生」金融代理。
-- **架構原則**: 分離推論、計算與持久化，支持 12-factor 無狀態部署。
+- **架構原則**: 分離推論、計算與持久化，支援 12-factor 無狀態部署；**非同步優先 (Async-First)**，所有 Agent 與 Infrastructure 全面採用 `asyncio`。
 
 ### 2. C4 架構觀點 (C4 Architecture Model)
 
 #### 2.1 系統上下文 (Level 1: System Context)
-系統與外部實體（使用者、數據供應商、AI 基礎設施）的交互。
-- **使用者**: 透過 Next.js PWA 接收 Web Push 推播與即時監控。
-- **外部 API**: Polygon.io (行情), FMP (財報), FRED (總經), Tavily (搜尋), OpenRouter (LLM)。
+- **使用者**: 透過 Next.js Dashboard 接收 WebSocket 即時更新。
+- **外部 API**: Polygon.io (行情), FMP (財報), FRED (總經), Tavily (搜尋), Groq (Whisper 語音), FinancialData.Net (內線交易), OpenRouter (LLM)。
 - **券商 API**: Etoro Bridge, ib_insync (Alpha) *[規劃中]*。
-- **通知**: LINE Messaging API / PWA Web Push 廣播。
-- **資料持久化**: PostgreSQL (pgvector) (配置多租戶與 Token Cost 記錄) / Redis (高速快取)。
+- **通知**: LINE Messaging API / Telegram Bot / Email。
+- **資料持久化**: PostgreSQL (pgvector，含 `account_id` 多租戶隔離) / Redis (高速快取)。
 
 #### 2.2 容器視角 (Level 2: Container Diagram)
-內部核心組件及其通訊方式。
 
 ```mermaid
 graph TD
-    UI["Dashboard (Next.js PWA)<br/>frontend]"] -->|WebSocket| MCP_Serv["MCP Microservice<br/>services/mcp_server]"]
-    UI -->|REST/SQL| DB["PostgreSQL + pgvector (Multi-Tenant)]"]
-    Sch["Streaming Scheduler<br/>services/scheduler]"] -->|Event Trigger| Agents["Agent Swarm (Sensory, CIO, Council) ]"]
-    Agents -->|Cost Validation| Billing["BillingService"]
+    UI["Dashboard (Next.js + TypeScript)"] -->|WebSocket/REST| MCP_Serv["MCP Microservice\nservices/mcp_server"]
+    UI -->|REST| DB["PostgreSQL + pgvector\n(Multi-Tenant, account_id)"]
+    Sch["Streaming Scheduler\nservices/scheduler"] -->|asyncio Event| Agents["Async Agent Swarm\n(Sensory, CIO, Council)"]
+    Agents -->|ITierRouter| LLM["LLMGateway\n(LoggingProxy + Budget Guard)"]
     Agents -->|Direct Call| Local["Local Skills (Registry)"]
     Agents -->|HTTP| MCP_Serv
-    MCP_Serv -->|Rate Limit / Scrubbing| APIs[Polygon/FMP/FRED/Tavily]
+    MCP_Serv -->|Rate Limit / Scrubbing| APIs["Polygon/FMP/FRED\nTavily/FinancialData.Net"]
     Local -->|Search/Compute| APIs
 
-    subgraph "Milestone 6: B2C SaaS Guardrails"
-        Billing
-        WHS["WebhookService (FastAPI)"]
+    subgraph "Security Hardening (v9.0)"
+        SR["SecretRedactor\nsrc/utils/security.py"]
+        CODEQL["CodeQL Allowlist\n36 alerts resolved"]
+        SSE["SSE Stream Guard\n(no exception leaks)"]
+    end
+
+    subgraph "B2C SaaS Guardrails"
+        Billing["BillingService"]
+        WHS["WebhookService (FastAPI)\nX-API-Key → user_id routing"]
         Admin["Admin Metrics API"]
     end
 
     subgraph "Multi-Broker"
-        BF[BrokerFactory] --> ET[Etoro] & IK[IBKR]
+        BF["BrokerFactory"] --> ET["Etoro"] & IK["IBKR"]
     end
 
-    Agents -->|Auto-Hedge/Orders| ATS
+    Agents -->|Auto-Hedge/Orders| ATS["AutomatedTradingService"]
     ATS -->|Execute| BF
     WHS -->|Trigger| Agents
-    
+
     subgraph "Standalone Notification Microservice"
-        NS["NotificationService (FastAPI)<br/>services/notification]"] --> LNA[LINE Adapter] & MA[Email Adapter] & WA[Web Adapter]
+        NS["NotificationService (FastAPI)\nservices/notification"] --> LNA["LINE Adapter"] & TGA["Telegram Adapter"] & MA["Email Adapter"]
     end
 
     Agents -->|HTTP /notify| NS
     Sch -->|HTTP /notify| NS
-    LNA -->|Callback| WHS
+    LNA & TGA -->|Callback| WHS
     WHS -->|HTTP /notify| NS
 ```
 
 #### 2.3 組件互動流 (Interaction Flows)
-1.  **數據攝取**: `Dashboard` 接收用戶輸入 -> `DB` 持久化 -> `MCP_Serv` 註冊工具。
-2.  **A2A 研究週期**: `Scheduler` 依時區執行 `CIO Agent` -> `CIO` 發動分散式 `Analysts` (A2A Thought Chain) -> 匯總為具備「證據鏈」的報告。
-3.  **混合工具調用**: 
-    - **Local Strategy**: Agent 優先調用本地 `Skills` (Registry) 進行快速運算與資料解析。
-    - **Scale Strategy**: 若需跨系統資料或全局搜尋，則透過 `mcp_service` 執行。
+1. **數據攝取**: `Dashboard` 接收用戶輸入 → `DB` 持久化 → `MCP_Serv` 註冊工具。
+2. **A2A 研究週期**: `Scheduler` 依時區觸發 `CIO Agent` → `CIO` 透過 `asyncio.gather` 並行發動 `Analysts` → 匯總為具備「證據鏈」的報告 → `ActionExtractorAgent` 轉為結構化交易指令。
+3. **混合工具調用**:
+    - **Local Strategy**: Agent 優先調用本地 `Skills` (Registry) 進行快速運算。
+    - **Scale Strategy**: 若需跨系統資料，透過 `mcp_service` 執行。
+4. **LLM 路由**: `CouncilTierRouter`（情境感知）→ `BudgetAwareModelRouter`（預算守衛）→ `LoggingLLMGateway`（成本追蹤）→ `OpenRouter API`。
 
-### 3. 先進智能體作業系統模型 (Six-Layer Agentic OS Model)
-
-系統採用六層垂直抽象架構，確保從用戶指令到資產執行的高可靠度與確定性。
+### 3. 非同步代理人作業系統模型 (Async Agentic OS — v9.0)
 
 ```mermaid
 graph TD
-    L1("L1: 存取層 Access<br/>ChannelAdapter) )") --> L2
-    L2("L2: 控制層 Control<br/>LaneManager) )") --> L3
-    L3("L3: 認知層 Cognitive<br/>AgentRuntime) )") --> L4
-    L4("L4: 記憶層 Memory<br/>VectorRepository) )") --> L5
-    L5("L5: 互動層 Interactive<br/>A2A Protocol) )") --> L6
-    L6("L6: 策略層 Strategic<br/>StrategyEngine) )")
-    
+    L1("L1: 存取層 Access\nChannelAdapter (async)") --> L2
+    L2("L2: 控制層 Control\nLaneManager (asyncio Queue)") --> L3
+    L3("L3: 認知層 Cognitive\nAsyncAgentRuntime") --> L4
+    L4("L4: 記憶層 Memory\nVectorRepository + CognitiveMemory") --> L5
+    L5("L5: 互動層 Interactive\nA2A Protocol (asyncio.gather)") --> L6
+    L6("L6: 策略層 Strategic\nStrategyEngine → ActionExtractor")
+
     style L1 fill:#f9f,stroke:#333
     style L6 fill:#bbf,stroke:#333
 ```
 
-| 層次 (Layer) | 角色 (Role) | 核心組件 (Component) | 邏輯說明 (Logic) |
+| 層次 (Layer) | 角色 (Role) | 核心組件 | v9.0 異動 |
 | :--- | :--- | :--- | :--- |
-| **L1: 存取層** | 正規化 I/O | `ChannelAdapter` | **[v5.0 Async]** 將入口 (LINE/Web) 封裝為標準化的 `Event`。整合 `UserRepository` 進行多身分轉 UUID 映射。 |
-| **L2: 控制層** | 併發與泳道 | `LaneManager` | 為 session 分配專屬 `Queue`。確保相同用戶指令序列執行。 |
-| **L3: 認知層** | 執行環境 | `AgentRuntime` | 動態構建 Prompt (注入Facts)。包含 **Leverage Engine** (0% 幻覺數學運算)。 |
-| **L4: 記憶層** | 混合檢索 | `VectorRepository` | 結合 `pgvector` 與 PostgreSQL 全文搜尋實現向量與關鍵字混合搜尋。 |
-| **L5: 互動層** | 回饋機制 | `A2A Protcol` | 處理 Agent 間的協作與衝突解決。 |
-| **L6: 策略層** | 持久化實施 | `StrategyEngine` | 將最終決策轉化為券商 API 可接受的格式並執行。 |
+| **L1: 存取層** | 正規化 I/O | `ChannelAdapter` | 全面 async，callback argument 已修正 |
+| **L2: 控制層** | 併發與泳道 | `LaneManager` | `asyncio.Queue` 取代同步阻塞 |
+| **L3: 認知層** | 執行環境 | `AsyncAgentRuntime` | `BaseAgent.run()` 全面 `async def` |
+| **L4: 記憶層** | 混合檢索 | `VectorRepository + CognitiveMemoryManager` | `memory_distillation_service` 透過 `ThreadPoolExecutor` bridge async |
+| **L5: 互動層** | 回饋機制 | `A2A Protocol` | `asyncio.gather` 並行 Swarm，`graceful degradation` 完整 cancel+await |
+| **L6: 策略層** | 持久化實施 | `StrategyEngine + ActionExtractorAgent` | `ActionExtractorAgent` 解析非結構化文本 → JSON 交易指令 |
 
-### 4. 基礎設施視角 (Infrastructure View)
-系統支援雲端原生部署，透過容器化管理各項服務。
-
-#### 3.1 佈署拓撲 (Deployment Topology)
-- **架構變更 (v5.0)**: 系統已重構為 **Microservices Monorepo (領域微服務單體庫)**。核心業務邏輯移至 `pkg/` 或 `src/` 作為共享庫，而各個可獨立部署的進入點 (Dashboard, Scheduler, Notification, MCP Server) 皆隔離於 `services/` 目錄中。
-- **統一遙測 (Unified Telemetry)**: 每個微服務透過 **OpenTelemetry 1.39.1** 發送 Metrics/Traces 至自建的 SigNoz 本地集群。解決了舊版 Protobuf 導致的日誌中斷問題。
+### 4. LLM 路由架構 (ITierRouter Strategy Pattern — v9.0)
 
 ```mermaid
 graph LR
-    subgraph Self-Hosted Infrastructure["Local Docker Compose / Cloud Run]"]
-        Ing["Traefik / Nginx Ingress]"] --> Dashboard["services/dashboard]"]
-        Dashboard --> DB["Postgres (pgvector")]
-        Dashboard --> Redis[Redis Cache]
-        
-        Scheduler["services/scheduler]"] -->|Trigger| Agents[Core Agents]
-        Scheduler -->|Notify| Notif["services/notification]"]
-        
-        MCP_Serv["services/mcp_server]"] -->|Data| APIs[Polygon/FMP]
-        
-        Dashboard -.->|OTLP| OTel[OTel Collector]
-        Scheduler -.->|OTLP| OTel
-        MCP_Serv -.->|OTLP| OTel
-        Notif -.->|OTLP| OTel
-    end
-    
-    subgraph Observability[SigNoz APM Stack]
-        OTel --> ClickHouse[ClickHouse]
-        ClickHouse --> SigNozUI["SigNoz Dashboard (Port 8080) ]"]
-    end
-    
-    DB --> Storage[Persistence Storage]
+    CS["CouncilService / SentinelService"] --> CTR["CouncilTierRouter\n(情境感知: VIX, 辯論輪次)"]
+    CTR -->|Tier String| BAMR["BudgetAwareModelRouter\n(infra/llm/budget_aware_model_router.py)"]
+    BAMR -->|LLMConfig| LLM["LoggingLLMGateway\n(LoggingProxy)"]
+    LLM -->|usage.total_tokens| DB[("llm_calls\nPostgreSQL")]
+    LLM --> OR["OpenRouter API"]
+    DB --> BD["Budget Dashboard"]
 ```
 
-#### 3.2 外部事件與 Webhook 架構 (External Event & Webhook Architecture)
-- **架構變更 (v3.5 - v4.0)**: LINE Webhook 與外部警報 (如 TradingView) 改由專屬的 `webhook_service.py` (FastAPI) 獨立處理。
-- **原因與考量**:
-    - **職責分離 (Separation of Concerns)**: 專注於高併發的事件接收，脫離 MCP 與 Streamlit 的主循環。
-    - **全自動防禦 (Auto-Defense)**: `WebhookService` 直接喚醒 `SentinelService` 進行分析，若判定為極端情況，立刻非同步調用 `AutomatedTradingService` 執行清倉與避險。
+> **v9.0 架構異動**: `BudgetAwareModelRouter` 已從 `src/services/` 遷移至 `src/infrastructure/llm/`，完全符合 Clean Architecture 依賴規則。所有路由器必須繼承 `ITierRouter` 抽象介面。
+
+### 5. 基礎設施視角 (Infrastructure View)
+
+#### 5.1 佈署拓撲 (Deployment Topology)
+- **Python 版本**: **僅支援 Python 3.11** (v9.0 移除 3.10 CI matrix)。
+- **架構**: Microservices Monorepo — `src/` 共享庫 + `services/` 獨立進入點。
+- **統一遙測**: OpenTelemetry 1.39.1 → SigNoz APM。
 
 ```mermaid
 graph LR
-    Ext["External Alerts (TradingView/LINE)]]"] -->|"Webhook (POST) "| Ngrok[Ngrok Tunnel]
-    Ngrok -->|"Forward"| WHS["WebhookService (Port 8000")]
-    WHS -->|"Verify Signature"| Routing[Router Dispatch]
-    Routing -->|"Signal Trigger"| Sentinel[SentinelService]
-    Sentinel -->|"CRITICAL DANGER"| ATS[AutomatedTradingService]
-    ATS -->|"Emergency Liquidation / Hedge"| Broker[BrokerFactory]
+    subgraph "Docker Compose / Cloud Run"
+        Ing["Traefik Ingress"] --> Dashboard["services/dashboard\n(Next.js + TypeScript)"]
+        Dashboard --> DB["Postgres (pgvector)"]
+        Dashboard --> Redis["Redis Cache"]
+        Scheduler["services/scheduler"] -->|Trigger| Agents["Core Async Agents"]
+        Scheduler -->|Notify| Notif["services/notification"]
+        MCP_Serv["services/mcp_server\n(SettingsService refactored)"] -->|Data| APIs["Polygon/FMP"]
+        Dashboard -..->|OTLP| OTel["OTel Collector"]
+        Scheduler -..->|OTLP| OTel
+        MCP_Serv -..->|OTLP| OTel
+        Notif -..->|OTLP| OTel
+    end
+    subgraph "SigNoz APM Stack"
+        OTel --> ClickHouse
+        ClickHouse --> SigNozUI["SigNoz Dashboard (Port 8080)"]
+    end
+    DB --> Storage["Persistence Storage"]
 ```
 
-#### 3.3 優化市場監控流 (Optimized Monitoring Flow - v1.2.0+)
-為了提升擴展性，`SentinelService` 採用了 **Ticker 聚合與批量擷取 (Batch Fetching)** 策略，有效降低 API 負載。
+#### 5.2 安全架構 (Security Architecture — v9.0)
+
+全系統執行 36 項 CodeQL / Dependabot 安全警報修復：
+
+| 類別 | 修復措施 |
+| :--- | :--- |
+| **Secret Redaction** | `src/utils/security.py` 集中化脫敏；log 中禁止出現 API Key / Bearer Token |
+| **SSE Stream Safety** | SSE `/stream` endpoint 捕捉所有 exception 後僅回傳 error code，不洩漏 stack trace |
+| **Input Validation** | `verify_streaming.py` 加入 allowlist 驗證；`X-API-Key` 為標準 header |
+| **依賴版本** | `litellm==1.83.3`, `httpx==0.28.1`, `python-dotenv==1.0.1`, `streamlit>=1.42` |
+| **CI Matrix** | 僅保留 Python 3.11；Ubuntu 24.04 Playwright 安裝已修復 |
+| **Google Auth** | `google_auth_oauthlib` lazy-load，避免 MCP 測試 collection 失敗 |
+
+#### 5.3 外部事件與 Webhook 架構
 
 ```mermaid
-sequenceDiagram
-    participant S as Scheduler
-    participant Sen as SentinelService
-    participant TR as TransactionRepo
-    participant MDS as MarketDataService
-    participant P as Providers
-
-    S->>Sen:"process_tick() "
-    Sen->>TR:"get_user_tickers(all_users) "
-    TR-->>Sen: set of unique tickers
-    Sen->>MDS:"get_current_prices(ticker_list) "
-    MDS->>P:"Batch Fetch (e.g. FMP Quote) "
-    P-->>MDS: price map
-    Sen->>MDS:"get_ohlcv_batch(ticker_list) "
-    MDS->>P: Concurrent Fetches 
-    P-->>MDS: OHLCV map
-    Sen->>Sen: Evaluate Anomalies
+graph LR
+    Ext["External Alerts\n(TradingView/LINE/Telegram)"] -->|"Webhook (POST)"| Ngrok["Ngrok Tunnel"]
+    Ngrok -->|"Forward"| WHS["WebhookService (Port 8000)\nX-API-Key → user_id"]
+    WHS -->|"Verify + Route"| Routing["Router Dispatch"]
+    Routing -->|"EventAnalysisWorkflow"| Sentinel["SentinelService\n(async, deduplication)"]
+    Sentinel -->|"CRITICAL DANGER"| ATS["AutomatedTradingService"]
+    ATS -->|"Emergency Hedge"| Broker["BrokerFactory"]
 ```
 
-#### 3.4 關鍵配置文件映射 (Infrastructure Registry)
+#### 5.4 關鍵配置文件映射 (Infrastructure Registry)
 | 組件 | 配置文件 | 說明 |
 | :--- | :--- | :--- |
-| **容器鏡像** | [Dockerfile](Dockerfile) | 全系統基礎鏡像與環境。 |
-| **MCP 鏡像** | [Dockerfile.mcp](Dockerfile.mcp) | 隔離工具服務的輕量化鏡像。 |
-| **K8s 定義** | [k8s/]() | 包含 Deployment, Service 與 Secret 定義。 |
-| **自動化** | [docker-compose.yml](docker-compose.yml) | 本地多服務開發環境。 |
+| **容器鏡像** | `Dockerfile` | python:3.11-slim-bookworm，appuser UID 10001 |
+| **MCP 鏡像** | `Dockerfile.mcp` | 隔離工具服務輕量化鏡像，含 `.dockerignore` |
+| **K8s 定義** | `k8s/` | Deployment, Service, Secret 定義 |
+| **自動化** | `docker-compose.yml` | 本地多服務開發環境 |
 
-#### 3.3 技術選型與權衡分析 (Selection Analysis & Tradeoffs)
-- **FastAPI vs. Flask/Django**: 選擇 FastAPI 是因為其原生支援非同步 (AsyncIO)，對於 Agent Mesh 中的大量異步 API 調用（如新聞抓取、多模型並行推論）具有顯著性能優勢。
-- **Streamlit vs. React/Vue**: 雖然 Streamlit 的自定義性較低，但其代碼即 UI 的特性極大縮短了從「模型實驗」到「可視化儀表板」的距離。
-- **PostgreSQL as Primary (v4.0+)**: 
-    - **決定**: 全面採用 PostgreSQL 作為核心後端（含本地 Docker 環境），支援 `pgvector` 與 `NUMERIC` 高精度計算。
-    - **權衡**: 放棄了 SQLite 的零配置便利，以換取生產環境級別的資料一致性、高併發能力與向量原生檢索。
-
-### 3. 非功能性需求與性能 (NFR & Performance)
-- **可擴展性 (Scalability)**:
-    - 採用並行處理機制（ThreadPoolExecutor），支援同時對 50+ 標的執行分析。
-    - 未來支援 [KubeRay](未來演進規格-Future-Roadmap-Specs) 分散式集群。
-- **可靠性 (Reliability)**:
-    - **災難復原 (DR)**: 定時備份 `.db` 檔案至雲端存儲 (GCS)。
-    - **健康監控**: 透過 [HR 協議](底層通信協議-Agent-Mesh-Protocols) 實現 Agent 狀態監控。
+### 6. 非功能性需求與性能 (NFR & Performance)
+- **可擴展性**: 全面 `asyncio`；`asyncio.gather` 支援 50+ 標的並行分析。
+- **可靠性**:
+    - **Phase 7 認知治理 (Fail-Safe)**: Agent 執行失敗時觸發 fail-safe diagnostics，增強根因定位能力。
+    - **Health Check**: MCP 健康檢查透過 `AsyncBaseRepository` mock 確保 DB 依賴可測試。
 - **性能**:
-    - **智慧快取**: Hash-based 快取，命中率目標 > 40% (節省 LLM 成本)。
-    - **響應時間**: Dashboard 首屏加載 < 5s；單一專家報告生成 < 15s。
+    - **非同步 LLM 調用**: `LoggingLLMGateway` 全面 `async def chat()`。
+    - **響應時間**: Dashboard 首屏 < 5s；單一 Agent 報告 < 15s。
 
-### 4. 成功指標 (Success Metrics)
-- **可用性 (Uptime)**: > 99.9%。
-- **自我修復率**: 系統偵測到 Zombie Agent 後的自動恢復率需為 100%。
+### 7. 成功指標 (Success Metrics)
+- **測試通過率**: 964 tests / 0 failures (v8.x milestone)。
+- **覆蓋率**: > 65% (CI 強制門檻)。
+- **安全警報**: 0 Active CodeQL/Dependabot alerts。
+- **可用性**: > 99.9%。
 
 ---
 
 <a id="en"></a>
 
-## 🇺🇸 System Landscape
+## 🇺🇸 System Landscape (v9.0)
 
 ### 1. Vision & Design Goals
-Building a transparent, cloud-native financial agent suite with 0% hallucination risk through tiered decoupling of reasoning and math.
+Building a transparent, cloud-native financial agent with 0% hallucination risk through async-first, tiered decoupling of reasoning and math. Full async migration completed in v8.x (964 tests, 0 failures).
 
 ### 2. C4 Architecture
-- **Context**: Interfacing with Polygon, FRED, and OpenRouter.
-- **Container**: Streamlit frontend for visualization, MCP for centralized tool management, and Agent Swarm for adaptive decision making.
+- **Context**: Interfacing with Polygon, FRED, OpenRouter, Tavily, Groq, FinancialData.Net.
+- **Container**: Next.js (TypeScript) Dashboard + WebSocket; Async Agent Swarm; ITierRouter + BudgetAwareModelRouter in infra layer; MCP Server refactored with SettingsService.
 
-### 3. NFR & Performance
-- **Scalability**: Thread-parallel analysis; KubeRay readiness.
-- **Interface Layer**:
-    - **API Gateway**: `mcp_service` (FastAPI) as the central entry point.
-    - **Interaction Service**: Handles 2-way communication (Approvals, Commands) via LINE/Slack.
-    - **Notification Service**: Handles 1-way alerts (Email, Web Push).
-    - **Dashboard**: Streamlit UI for monitoring and manual control.
+### 3. Security (v9.0)
+- 36 CodeQL/Dependabot alerts resolved.
+- Centralized `SecretRedactor` (`src/utils/security.py`).
+- SSE stream exception leakage closed.
+- `X-API-Key` standardized as webhook header.
 
-### 4. Success Metrics
-- **Uptime**: > 99.9%.
-- **MTTR**: < 5 minutes via automated agent self-healing.
+### 4. NFR & Performance
+- **Python**: 3.11 only.
+- **Async**: All agents and infrastructure components use `asyncio`.
+- **Throughput**: 50+ tickers in parallel via `asyncio.gather`.
+- **MTTR**: < 5 minutes via automated fail-safe diagnostics.
 
 ## 🔗 Bidirectional Links
 - **Communication Protocols**: [Agent Mesh Protocols](底層通信協議-Agent-Mesh-Protocols)
-- **Frontend Architecture**: [View-Service Pattern](前端架構與UX層-Frontend-UX-Layer)
-- **Task Planning Engine**: [Task Planning & Execution](任務規劃與執行引擎-Task-Planning-Engine)
+- **Frontend Architecture**: [Frontend UX Layer](前端架構與UX層-Frontend-UX-Layer)
+- **LLM Routing**: [LLM Cost Tracking & Model Tiering](LLM成本追蹤與模型分層-LLM-Cost-Tracking)
+- **Agent Swarm**: [Agent Swarm Protocol](代理人戰略協定-Agent-Swarm-Protocol)
+- **Security**: [Security and Base Image Standard](資安管理與基礎映像檔規範-Security-and-Base-Image-Standard)
 - **Memory System**: [Memory & Redis Architecture](記憶系統與Redis架構-Memory-Redis-Architecture)
 - **Sentinel & Council**: [Sentinel & Council Architecture](哨兵與評議會架構-Sentinel-Council-Architecture)
 - **Developer Guide**: [Local Dev Setup](環境設定與本地開發-Environment-Local-Dev)
