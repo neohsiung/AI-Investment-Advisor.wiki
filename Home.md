@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v6.1 | **Wiki 結構重整 (P1-P3)**：74 → 57 文件（-23%）。設計模式 8 合 1、配置管理 3 合 1、記憶系統 3 合 1、行動端 2 合 1、策略復盤納入動態指標。_Sidebar.md 全面同步。 | Antigravity |
 | 2026-04-05 | v6.0 | **The B2C SaaS Evolution**: Implemented Multi-tenant Subscriptions (`BillingService`), Proactive Alerting (`SensoryAgent` + Web Push), Rate-Limit Fallbacks, and PII Scrubbing Middleware for Production-readiness. | Antigravity |
 | 2026-03-13 | v5.6 | **Universal Prioritization Upgrade**: Integrated `SentinelAgent` for all-source event prioritization, introduced `[CONVINCING_ACTION]` structured decision triggers, and synchronized cross-wiki architecture blueprints. | Antigravity |
 | 2026-02-21 | v5.1 | **Stability & Accuracy Release (v1.2.0+)**: Refactored test suite to native `pytest-asyncio`, optimized Sentinel monitoring via batch fetching, and implemented real-time accuracy analytics based on `price_at_signal`. | Neo |

@@ -1,64 +1,69 @@
-# 動態指標與復盤機制 (Dynamic Indicators & Experience Replay)
+# 動態指標、復盤機制與策略Alpha優化 (Dynamic Indicators, Experience Replay & Alpha Optimization)
+
+> **[繁體中文 (Traditional Chinese)](#zh) | [English](#en)**
 
 ### 版本紀錄 (Version History)
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
-| 2026-04-06 | v1.5 | **v8.x async 更新**：`ExperienceReplayService` 全面 `async def`；`SentinelService.risk_consistency` 升級為 `RiskConsistencyGuard`（Phase 7）；`optimize_cash_ratio()` 测試使用 `AsyncMock`；`account_id` 加入所有审計方法簽名。 | Antigravity |
-| 2026-03-08 | v1.4 | **Risk & Cash Calibration**: Generalized Ticker mandates and added Inflation-adjusted Dynamic Cash logic. | Antigravity |
-| 2026-03-05 | v1.3 | **Rule #8 Compliance**: Added `EvaluationService` dynamic thresholding. | Antigravity |
-| 2026-02-21 | v1.2 | Added Real-time Accuracy Analytics and Performance Tracking logic. | Neo |
-| 2026-02-18 | v1.1 | Standardized structure and added English translations. | Neo |
-| 2026-02-14 | v1.0 | Initial Release: Based on Rule #8. | Neo |
+| 2026-04-06 | v2.0 | **P3 重整合併**：將「策略復盤與Alpha優化」納入本文件，補充多智能體聯合復盤協議（Multi-Agent Joint Retrospective Protocol）章節。 | Antigravity |
+| 2026-04-06 | v1.5 | v8.x async 更新：ExperienceReplayService 全面 async def；RiskConsistencyGuard (Phase 7)；account_id 加入所有審計方法簽名 | Antigravity |
+| 2026-03-08 | v1.4 | Risk & Cash Calibration：動態現金比例（CPI + VIX 自動校準）| Antigravity |
+| 2026-02-14 | v1.0 | Initial Release：Rule #8 動態指標原則 | Neo |
 
 ---
 
 <a id="zh"></a>
 
-## 🇹🇼 概述 (Overview)
+## 🇹🇼 核心願景 (Vision)
 
-根據系統核心規範 **Rule #8 (動態指標原則)**，本系統嚴禁使用寫死 (Hardcoded) 的閾值。所有監控門檻必須基於歷史數據計算或透過復盤機制進行自動調整。
+根據系統核心規範 **Rule #8 (動態指標原則)**，本系統嚴禁使用寫死（Hardcoded）的閾值。所有監控門檻必須基於歷史數據計算，並透過「多智能體共同復盤（Multi-Agent Joint Retrospective）」閉環優化，建立能自主識別決策偏誤、修正策略權重、最終產生穩定超額收益（Alpha）的系統。
 
-### 1. 技術架構 (Technical Architecture)
+---
 
-- **SentineService.risk_consistency** → **`RiskConsistencyGuard`** (Phase 7 Cognitive Governance):
-  - **Balanced Profile**: 強制限制槓桿率為 1.70x。
-  - **動態現金比例 (Dynamic Cash Ratio)**: 基於通膨 (CPI) 與市場波動度 (VIX) 自動校準。公式：`Target = Base * (1 + Inflation) * VIX_Mod`。
+## 1. 技術架構 (Technical Architecture)
 
-#### 1.2 復盤優化與敘事偵測 (Experience Replay & Narrative)
+### 1.1 統計校準引擎 (Statistical Calibration)
 
-`ExperienceReplayService` 負責「閉環優化」(Closed-loop Optimization)：
+`SentinelService` 定期執行 `_calibrate_thresholds()`：
+
+- **百分位基準**：VIX 警報門檻 = 過去 252 交易日的 P90（High）與 P97.5（Extreme）
+- **Z-Score 自適應**：使用價格波動標準差偵測異常，非固定百分比
+- **動態現金比例**：`Target = Base * (1 + Inflation_CPI) * VIX_Modifier`
+
+### 1.2 閉環復盤優化 (Experience Replay — Closed-loop)
 
 ```mermaid
 graph TD
-    A("Agent 發出訊號) --> B{PerformanceService<br/>即時準確度分析"}
-    B -->|記錄價格與ROI| C["(recommendations")]
-    
-    D(SentinelService) -->|記錄觸發事件| E["(event_logs")]
-    
-    C --> F("ExperienceReplayService<br/>每週復盤優化))")
+    A["Agent 發出訊號"] --> B{"PerformanceService<br/>即時準確度分析"}
+    B --> |記錄 price_at_signal + ROI| C["recommendations 表"]
+
+    D["SentinelService"] --> |記錄觸發事件| E["event_logs 表"]
+
+    C --> F["ExperienceReplayService<br/>（每週定期執行）"]
     E --> F
-    
-    F -->|敘事漂移偵測| G[核對 Conviction 與 Horizon]
-    F -->|噪訊抑制| H[自動調高高頻觸發門檻]
-    F -->|現金優化| I[微調動態現金比例]
-    
-    H --> J["(sentinel_thresholds")]
+
+    F --> |敘事漂移偵測| G["核對 conviction_level vs time_horizon"]
+    F --> |噪訊抑制| H["自動調高高頻觸發閾值 (+5%)"]
+    F --> |現金優化| I["optimize_cash_ratio()"]
+
+    H --> J["sentinel_thresholds 表"]
+    I --> J
 ```
 
-- **敘事漂移偵測 (Narrative Drift Detection)**: 比對每日記錄的 `conviction_level` (信心) 與 `time_horizon` (持有期限)，偵測 System 1 (情動) 是否偏離了初始的投資主題 (Signal)。
-- **現金優化 (Cash Optimization)**: 透過 `optimize_cash_ratio()` 根據歷史回撤與獲利能力動態微調目標水位。
-- **噪訊抑制 (Noise Suppression)**: 若某個指標在 7 天內觸發超過 10 次，系統會判定為噪訊過大，自動調高 (例如 +5%) 該閾值。
-- **ROI 導向校準**: 將警報訊號與後續 30 天的投資回報率 (ROI) 關聯，自動過濾無效訊號。
+| 機制 | 說明 |
+| :--- | :--- |
+| **噪訊抑制** | 指標 7 天觸發 >10 次 → 自動縮緊閾值 (+5%) |
+| **ROI 導向校準** | 警報與後續 30 天 ROI 關聯，自動過濾無效訊號 |
+| **敘事漂移偵測** | 比對 `conviction_level` 與 `time_horizon`，偵測 System 1 情動偏移 |
+| **現金優化** | `optimize_cash_ratio()` 根據歷史回撤與獲利能力動態微調目標水位 |
 
-#### 1.3 即時準確度分析 (Real-time Accuracy Analytics)
+### 1.3 即時準確度分析 (Real-time Accuracy Analytics)
 
-`PerformanceService` 現整合了 `recommendations` 資料表，用於分析 AI 訊號的真實效能：
+`PerformanceService` 整合 `recommendations` 資料表：
 
-- **訊號價格擷取 (Price at Signal)**: 當 Agent 發出訊號時，系統自動記錄當時的市場價格。
-- **準確度計算 (Accuracy Calculation)**: 通過比對 `price_at_signal` 與當前市場價（或結算價），計算每個 Agent 的成功率 (Success Rate)，作為動態調整權重的依據。
-
-### 2. 數據流圖 (Data Flow)
+- **訊號價格擷取**：Agent 發出訊號時自動記錄當時市場價（`price_at_signal`）
+- **準確度計算**：比對 `price_at_signal` 與結算價，計算各 Agent 的成功率（作為動態調整權重的依據）
 
 ```mermaid
 sequenceDiagram
@@ -66,53 +71,112 @@ sequenceDiagram
     participant M as MarketData
     participant R as SentinelRepo
     participant ER as ExperienceReplay
-    participant D as Database
 
     S->>M: Fetch 252d Historical Data
     M-->>S: OHLCV / Volatility
-    S->>S: Calculate Percentile-based Thresholds
-    S->>R: "update_threshold(key, value, "System-Stats", rationale)"
-    
-    Note over ER: Weekly Scheduled Optimization
-    ER->>D:" "Query event_logs (Last 7 Days)"
-    ER->>ER: "Analyze Alert Density & Noise"
-    ER->>R: "update_threshold(key, optimized_val, "ExperienceReplay", rationale)"
+    S->>S: Calculate Percentile Thresholds
+    S->>R: update_threshold(key, value, "System-Stats", rationale)
+
+    Note over ER: Weekly Scheduled
+    ER->>R: Query event_logs (Last 7 Days)
+    ER->>ER: Analyze Alert Density & ROI Correlation
+    ER->>R: update_threshold(key, optimized_val, "ExperienceReplay", rationale)
 ```
 
-### 3. 設定與管理 (Configuration)
+---
 
-所有的動態門檻皆儲存於 `sentinel_thresholds` 資料表。
+## 2. 多智能體聯合復盤協議 (Multi-Agent Joint Retrospective Protocol)
+
+### 2.1 復盤職責對照表
+
+| 智能體 | 復盤任務 | 數據源 |
+| :--- | :--- | :--- |
+| **RetrospectiveAgent** | **主編排器**：收集各方分析與真實 P&L，生成歸因報告 | Transaction DB, Decision Logs |
+| **AttributionAnalyzer** | **歸因分析**：拆解收益來源（Beta/Sector Alpha/Specific Alpha）| MarketData, PortfolioService |
+| **RealityChecker** | **真實性核查**：比對「預期收益」與「實際結果」的偏差（Delta）| Broker API（Realized P&L）|
+| **StrategyRefiner** | **權重修正**：根據 Delta 調整 CIO Agent 的信心係數或 Agent 排序 | PromptRepository（Weights）|
+
+### 2.2 復盤工作流 (Retrospective Workflow)
+
+```
+1. 數據匯聚 (Fan-in)
+   每週末自動觸發：從 DecisionLog 提取該週所有買入/賣出指令 + Agent 理由鏈
+
+2. 績效對帳 (Reconciliation)
+   RealityChecker 比對買入價格 vs 當前價格，計算各持倉的超額表現（vs Benchmark）
+
+3. 多維辯論 (Fractal Retrospective)
+   - 挑戰者：若虧損發生，RiskAgent 挑戰 CIOAgent 當時的決策邏輯
+   - 辯解者：CIOAgent 提出當時的數據支撐（News/Fundamentals）
+   - 裁判：RetrospectiveAgent 判斷「運氣因素」vs「邏輯缺陷」
+
+4. 政策更新 (Policy Update)
+   - 若判定邏輯缺陷：錯誤模式存入 LTM（Long-term Memory）
+   - 下週 TaskPlanner 優先查詢 LTM，避免重複錯誤
+```
+
+### 2.3 決策快照規範 (Decision Persistence)
+
+為確保 `RetrospectiveAgent` 能精確對帳，系統必須以確定性格式記錄：
 
 | 欄位 | 說明 |
 | :--- | :--- |
-| `key` | 指標鍵值 (如 `vix_high`) |
-| `value` | 當前生效之數值 |
-| `last_optimized_by` | 最後優化來源 (System-Stats/ExperienceReplay) |
-| `roi_hint` | 指標效能指標 (分析 ROI 關聯性) |
+| **price_at_decision** | 決策時的當前 Bid/Ask 價格 |
+| **expected_tp_sl** | 預期止盈/止損位 |
+| **agent_cot** | Agent 理由鏈（Chain-of-Thought）|
+| **sub_agent_id** | 生成訊號的 Sub-Agent ID（歸因用途）|
+| **env_context** | 當時的 VIX、宏觀指標數值 |
+
+---
+
+## 3. 設定與管理 (Configuration)
+
+所有動態門檻儲存於 `sentinel_thresholds` 資料表：
+
+| 欄位 | 說明 |
+| :--- | :--- |
+| `key` | 指標鍵值（如 `vix_high`）|
+| `value` | 當前生效數值 |
+| `last_optimized_by` | 最後優化來源（System-Stats / ExperienceReplay）|
+| `roi_hint` | 指標效能指標（ROI 關聯性分析）|
+
+### Alpha 優化指標 (Success Metrics)
+
+| 指標 | 說明 |
+| :--- | :--- |
+| **歸因準確度** | 系統能否正確識別虧損來源 |
+| **學習增益** | 復盤後策略在回測中的表現 vs 原策略 |
+| **策略存活率** | 核心因子在不同市場體制下的穩定性 |
 
 ---
 
 <a id="en"></a>
 
-## 🇺🇸 Overview (Dynamic Heuristics)
+## 🇺🇸 Dynamic Indicators & Multi-Agent Retrospective (Summary)
 
-Following **Rule #8 (Dynamic Variable Principle)**, hardcoded thresholds are strictly forbidden. All monitoring levels are derived from historical statistics or adjusted via the Experience Replay loop.
+### Rule #8: No Hardcoded Thresholds
 
-### 1. Statistical Calibration
+All monitoring levels derived from historical statistics or Experience Replay:
+- **Percentile-based**: P90/P97.5 of past 252 trading days
+- **Noise Suppression**: Auto-tighten (+5%) if trigger fires >10x in 7 days
+- **ROI Correlation**: Filter out signals with negative 30-day ROI correlation
 
-- **Percentile-based**: Uses 90th and 97.5th percentiles of the past 252 days (1-year trading window).
-- **Z-Score Logic**: Adaptive Sigma detection for intra-day price anomalies.
+### Multi-Agent Retrospective Protocol
 
-### 2. Experience Replay Service
+| Role | Task |
+|:---|:---|
+| `RetrospectiveAgent` | Orchestrator: collect P&L + generate attribution report |
+| `AttributionAnalyzer` | Decompose return sources (Beta/Alpha) |
+| `RealityChecker` | Compare expected vs realized P&L (Delta) |
+| `StrategyRefiner` | Adjust CIO Agent confidence weights based on Delta |
 
-- **Noise Suppression**: Frequency-based adjustment. If a trigger fires >10 times in 7 days, the threshold is automatically tightened (+5%).
-- **ROI Correlation**: Connects alert signals to subsequent portfolio performance to filter out false positives.
-
-### 3. Management
-
-Thresholds are stored in the `sentinel_thresholds` table and managed by `SentinelRepository`.
+### Weekly Flow
+`Fan-in → Reconciliation → Fractal Debate → Policy Update → LTM Storage`
 
 ## 🔗 Bidirectional Links
 
-- **Sentinel Architecture**: [Sentinel & Council Architecture](哨兵與評議會架構-Sentinel-Council-Architecture)
-- **Domain Models**: [Data & Domain Models](資料與領域模型-Data-Domain-Models)
+- **Sentinel Architecture**: [哨兵與評議會架構](哨兵與評議會架構-Sentinel-Council-Architecture)
+- **Config & Dynamic Params**: [配置管理與動態參數規範](配置管理與動態參數規範-Config-and-Dynamic-Parameter-Standards)
+- **Memory System**: [記憶與儲存系統架構](記憶與儲存系統架構-Memory-Storage-Architecture)
+- **Domain Models**: [資料與領域模型](資料與領域模型-Data-Domain-Models)
+- **Agent Swarm**: [代理人戰略協定](代理人戰略協定-Agent-Swarm-Protocol)

@@ -16,11 +16,19 @@
 ---
 
 ## 2. 當前對齊目標 (Reconciliation Targets)
-*截至 v4.2.3*
+*截至 v4.5 (2026-04-06)*
 
-*   **目標現金 (Target Cash)**: **$316.58**
-*   **目標淨值 (Target NLV)**: **$991.03**
-*   **保證金投入 (Margin Invested)**: **$674.45**
+*   **目標淨值 (Target NLV)**: **~$1085.3**
+*   **目標總損益 (Target P/L)**: **~$314.64**
+*   **保證金投入 (Margin Invested / Cost Basis)**: **~$754.09** (avg_cost × open_qty for current positions)
+
+### 已知計算問題與修正 (Known Issues & Fixes)
+
+| 問題 | 影響 | 修正 |
+| :--- | :--- | :--- |
+| **Price Source Conflict** | Polygon 免費版快照可能回傳過時或錯誤的市價（主因，~$189 差距） | `dashboard_service.py`: 優先使用 eToro/yfinance 價格（`pos.current_price`），僅對缺漏 ticker 使用 Polygon 作 fallback |
+| **NLV Method A vs B** | `equity = market_val / leverage` 錯誤計算槓桿部位權益（次因，~$13 差距） | `analytics_service.py`: 改用 `equity = margin_invested + unrealized_pnl = (qty×open_price/lev) + qty×(price−open_price)` |
+| **calculate_net_invested_capital = 0** | 排除 `ticker='CASH'` 導致所有入金被忽略，ROI 永遠為 0 | `dashboard_service.py`: 直接從 `pnl_calc.invested_capital` 計算 ROI，跳過此函式 |
 
 ---
 
