@@ -12,13 +12,24 @@
 
 <a id="zh"></a>
 
-## 🇹🇼 未來演進規格書 (v4.0 — Agent Swarm Economy)
+## 🇹🇼 未來演進規格書 (v9.0 現況 + 下一門樹)
 
-本文件描述了 Role × Multi-Agent 智能體集群經濟的技術深度與業務目標。
+> [!IMPORTANT]
+> **v9.0 已完成項目**：
+> - [x] `SwarmOrchestrator` + `asyncio.gather` 並行基底已落地 ✅
+> - [x] Fast / Smart / Advanced 3-tier 動態路由 (`CouncilTierRouter`) 已上線 ✅
+> - [x] `ActionExtractorAgent` 取代所有 Regex 解析，結構化 JSON 輸出 ✅
+> - [x] Role × Multi-Tier Agent（並行數 = N Sub-Agent × 3 Tiers）已實證 ✅
+> - [x] `CognitiveMemoryManager` Phase 7 已落地 ✅
+> - [x] `account_id` B2C 多租戶隔離已全面導入 ✅
+> - [x] Channel Adapter (LINE / Telegram / Slack) 建置完成 ✅
+> - [x] `SettingsService` 錢白 — 所有設定層唯一入口 ✅
+
+**🚧 下一關鍵演進：**
 
 ### 1. 問題與目標 (Problem & Goals)
-- **核心挑戰**: 單體 Agent 模式下，每個角色以序列方式處理複雜研究任務（一份財報、一則宏觀事件），導致延遲瓶頸與單點決策風險。
-- **目標**: 將每個 Agent 角色拆分為 **Role × Multi-Agent** — 角色不變，背後由專注 Sub-Agent 群體併發執行，追求效率與正確性。
+- **核心挑戰**: v9.0 基底已就緒，下一階段目標為 **B2C SaaS 商業化**、**多用戶平台設計**、**自主復盤支援 Agent 權重校準**。
+- **目標**: B2C SaaS 訂閱制 + Next.js 前端全面遷移 + Stripe Billing。
 
 ### 2. 功能詳述 (Features & Functionality)
 

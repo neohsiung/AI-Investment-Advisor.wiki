@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-06 | v2.0 | **v8.x 全面更新**：所有 `call_api` / `send_async_email` 語法已對齊；`X-API-Key` header 加入標準約定；`SettingsService` 直接讀取 SMTP 設定（取代 env）；`httpx.AsyncClient` 這 reuse 附返考慣。 | Antigravity |
 | 2026-02-20 | v4.5 | Document audit and history alignment | Neo |
 
 
@@ -41,13 +42,15 @@ Description: Introduction to the core async communication libraries `httpx` and 
 ### 2.1 httpx 基本用法 (Basic Usage)
 ```python
 import httpx
+from src.infrastructure.services.settings_service import SettingsService
 
-async def call_api():
+async def call_api(user_id: str, account_id: str, payload: dict, headers: dict):
+    # ✅ v8.x: 建議在應用層剭建一個共享 AsyncClient 實例
     async with httpx.AsyncClient() as client:
         response = await client.post(
             "https://api.line.me/v2/bot/message/push",
             json=payload,
-            headers=headers
+            headers={**headers, "X-API-Key": await SettingsService.get(user_id, "internal_api_key")}
         )
         return response.status_code == 200
 ```
@@ -56,8 +59,16 @@ async def call_api():
 ```python
 import aiosmtplib
 from email.message import EmailMessage
+from src.infrastructure.services.settings_service import SettingsService
 
-async def send_async_email(msg: EmailMessage, config: dict):
+async def send_async_email(msg: EmailMessage, user_id: str, account_id: str):
+    # ✅ v8.x: SMTP 設定從 SettingsService 讀取，禁止直接讀 env
+    config = {
+        "server": await SettingsService.get(user_id, "smtp_server"),
+        "port": int(await SettingsService.get(user_id, "smtp_port")),
+        "user": await SettingsService.get(user_id, "smtp_user"),
+        "password": await SettingsService.get(user_id, "smtp_password"),
+    }
     await aiosmtplib.send(
         msg,
         hostname=config['server'],
