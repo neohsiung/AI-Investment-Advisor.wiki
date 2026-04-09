@@ -33,17 +33,17 @@
 
 ```mermaid
 graph LR
-    User["使用者/Webhook"] -->|"訊號/輸入\n(X-API-Key auth)"| Entry["FastAPI / MCP Server"]
-    Entry -->|"asyncio.gather"| Swarm["Agent Swarm (11 Roles)\nAll async def run()"]
-    Swarm -->|"ActionExtractorAgent\n結構化 JSON"| ATS{"AutomatedTradingService"}
-    ATS -->|"confidence > threshold"| Exec["自動下單\n(eToro/IBKR)"]
-    ATS -->|"confidence <= threshold"| Appr["等待人工審批\n(LINE/Telegram 5 min)"]
+    User["使用者/Webhook]"] -->|"訊號/輸入\n(X-API-Key auth)"| Entry["FastAPI / MCP Server]"]
+    Entry -->|"asyncio.gather"| Swarm["Agent Swarm (11 Roles)\nAll async def run()]"]
+    Swarm -->|"ActionExtractorAgent\n結構化 JSON"| ATS{"AutomatedTradingService}"}
+    ATS -->|"confidence > threshold"| Exec["自動下單\n(eToro/IBKR)]"]
+    ATS -->|"confidence <= threshold"| Appr["等待人工審批\n(LINE/Telegram 5 min)]"]
 
     subgraph "ITierRouter 路由"
-        Swarm --> Nano["Nano (分類)"]
-        Swarm --> Fast["Fast (情緒掃描)"]
-        Swarm --> Smart["Smart (標準分析)"]
-        Swarm --> Advanced["Advanced (CIO 裁決)"]
+        Swarm --> Nano["Nano (分類)]"]
+        Swarm --> Fast["Fast (情緒掃描)]"]
+        Swarm --> Smart["Smart (標準分析)]"]
+        Swarm --> Advanced["Advanced (CIO 裁決)]"]
     end
 ```
 
@@ -166,7 +166,7 @@ sequenceDiagram
     participant ACT as ActionExtractorAgent
     participant ATS as AutoTradingService
 
-    TV->>WHS: POST /webhook/tradingview\n(X-API-Key: <personal_key>)
+    TV->>WHS: POST /webhook/tradingview\n("X-API-Key: <personal_key>")
     WHS->>WHS: find_user_by_webhook_secret(key) → user_id
     WHS->>SEN: process_event(user_id, event)
     SEN->>ACT: extract_action(event_text)

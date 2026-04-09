@@ -24,22 +24,22 @@
 ```mermaid
 graph TD
     subgraph "GitHub CI/CD"
-        Code["Source Code"] -->|"Python 3.11 matrix\nmanual trigger"| Actions["GitHub Actions\n(ci.yml / ci-cd.yml)"]
-        Secrets["GitHub Secrets"] -.-> Actions
+        Code["Source Code]"] -->|"Python 3.11 matrix\nmanual trigger"| Actions["GitHub Actions\n(ci.yml / ci-cd.yml)]"]
+        Secrets["GitHub Secrets]"] -.-> Actions
     end
 
     subgraph "GCP / K8s Cluster"
-        Actions -->|"Docker Build & Push"| Registry["Artifact Registry"]
-        Registry -->|"Deploy"| Main["主應用 Pod\n(FastAPI + Streamlit :8501)"]
-        Registry -->|"Deploy"| MCP["MCP Server Pod\n(:8000)"]
-        Registry -->|"Deploy"| Notif["通知微服務 Pod\n(:8001)"]
-        Registry -->|"Deploy"| Sched["排程器 Pod\n(Celery / APScheduler)"]
-        Main & MCP & Notif & Sched --> SQL["Cloud SQL\n(PostgreSQL + pgvector)"]
-        Main & MCP --> Redis["Redis\n(:6379)"]
+        Actions -->|"Docker Build & Push"| Registry["Artifact Registry]"]
+        Registry -->|"Deploy"| Main["主應用 Pod\n("FastAPI + Streamlit :8501")]"]
+        Registry -->|"Deploy"| MCP["MCP Server Pod\n(":8000")]"]
+        Registry -->|"Deploy"| Notif["通知微服務 Pod\n(":8001")]"]
+        Registry -->|"Deploy"| Sched["排程器 Pod\n(Celery / APScheduler)]"]
+        Main & MCP & Notif & Sched --> SQL["Cloud SQL\n(PostgreSQL + pgvector)]"]
+        Main & MCP --> Redis["Redis\n(":6379")]"]
     end
 
     subgraph "External"
-        SQL -.- PG["pgvector extension"]
+        SQL -.- PG["pgvector extension]"]
     end
 ```
 

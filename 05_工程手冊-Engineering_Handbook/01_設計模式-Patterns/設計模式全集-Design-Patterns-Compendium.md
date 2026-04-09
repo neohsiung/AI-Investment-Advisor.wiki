@@ -133,7 +133,7 @@ agent = SentinelAgent(repo=AsyncMock(spec=IRepository))
 classDiagram
     class BaseAgent {
         +repo: IRepository
-        +__init__(repo: IRepository)
+        +__init__("repo: IRepository")
     }
     class IRepository {
         <<interface>>

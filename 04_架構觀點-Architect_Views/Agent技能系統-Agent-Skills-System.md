@@ -43,33 +43,33 @@ Agent 技能系統（OpenClaw Skill System）是一套**宣告式的工具擴展
 ```mermaid
 graph TB
     subgraph "Skill Definitions (src/agents/skills/)"
-        SM1["search_web/SKILL.md"]
-        SM2["market_data/SKILL.md"]
-        SM3["position_sizing/SKILL.md"]
-        SM4["auto_discover_learning/SKILL.md"]
-        SMMORE["...15+ more skills"]
+        SM1["search_web/SKILL.md]"]
+        SM2["market_data/SKILL.md]"]
+        SM3["position_sizing/SKILL.md]"]
+        SM4["auto_discover_learning/SKILL.md]"]
+        SMMORE["...15+ more skills]"]
     end
 
     subgraph "Skill System"
-        SL["SkillLoader\n(3-tier progressive)"]
-        SR["SkillRegistry\n(hot-plug + impl.py scan)"]
+        SL["SkillLoader\n(3-tier progressive)]"]
+        SR["SkillRegistry\n(hot-plug + impl.py scan)]"]
     end
 
     subgraph "Runtime Bindings"
-        BI["_ensure_builtins()\n(10 core skills)"]
-        AUTO["_load_from_impl_files()\n(auto-scan impl.py)"]
+        BI["_ensure_builtins()\n(10 core skills)]"]
+        AUTO["_load_from_impl_files()\n(auto-scan impl.py)]"]
     end
 
     subgraph "Agent System"
-        BA["BaseAgent\n(async run)"]
-        MCP["McpServer"]
+        BA["BaseAgent\n(async run)]"]
+        MCP["McpServer]"]
     end
 
     subgraph "Service Layer"
-        SS["SearchService"]
-        MDS["MarketDataService"]
-        TR["TransactionRepository"]
-        BF["BrokerFactory"]
+        SS["SearchService]"]
+        MDS["MarketDataService]"]
+        TR["TransactionRepository]"]
+        BF["BrokerFactory]"]
     end
 
     SM1 & SM2 & SM3 & SM4 & SMMORE --> SL
@@ -107,16 +107,16 @@ class Skill:
 
 ```mermaid
 flowchart TD
-    START["load_skills()"] --> WALK["os.walk 遞迴掃描"]
-    WALK --> META{"找到 metadata.json?"}
-    META -->|Layer 1| LIGHT["輕量發現\n(name, version, schema, tags)"]
-    LIGHT --> SKILL_MD{"找到 SKILL.md?"}
-    SKILL_MD -->|Layer 2| FRONT["解析 YAML Frontmatter\n(name, description, metadata)"]
-    FRONT -->|Layer 3| BODY["讀取 Markdown Body\n(instruction, examples)"]
-    BODY --> OS["OS 限制檢查"]
-    OS -->|符合| CREATE["建立 Skill 物件"]
-    OS -->|不符合| SKIP["跳過"]
-    CREATE --> REGISTER["加入 self.skills"]
+    START["load_skills()]"] --> WALK["os.walk 遞迴掃描]"]
+    WALK --> META{"找到 metadata.json?}"}
+    META -->|Layer 1| LIGHT["輕量發現\n(name, version, schema, tags)]"]
+    LIGHT --> SKILL_MD{"找到 SKILL.md?}"}
+    SKILL_MD -->|Layer 2| FRONT["解析 YAML Frontmatter\n(name, description, metadata)]"]
+    FRONT -->|Layer 3| BODY["讀取 Markdown Body\n(instruction, examples)]"]
+    BODY --> OS["OS 限制檢查]"]
+    OS -->|符合| CREATE["建立 Skill 物件]"]
+    OS -->|不符合| SKIP["跳過]"]
+    CREATE --> REGISTER["加入 self.skills]"]
 ```
 
 ---

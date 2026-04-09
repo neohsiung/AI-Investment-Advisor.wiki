@@ -66,11 +66,11 @@ class SettingsService:
 
 ```mermaid
 graph LR
-    A["Service Init"] --> B{"SettingsService.get()"}
-    B -- DB 找到 --> E["Apply Config"]
-    B -- 未找到 --> C{"Environment Variable"}
+    A["Service Init]"] --> B{"SettingsService.get()}"}
+    B -- DB 找到 --> E["Apply Config]"]
+    B -- 未找到 --> C{"Environment Variable}"}
     C -- 找到 --> E
-    C -- 未找到 --> D["Hardcoded Default"]
+    C -- 未找到 --> D["Hardcoded Default]"]
     D --> E
 ```
 

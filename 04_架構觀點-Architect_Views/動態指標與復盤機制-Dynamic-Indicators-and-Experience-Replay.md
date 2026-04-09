@@ -35,19 +35,19 @@
 
 ```mermaid
 graph TD
-    A["Agent 發出訊號"] --> B{"PerformanceService<br/>即時準確度分析"}
-    B --> |記錄 price_at_signal + ROI| C["recommendations 表"]
+    A["Agent 發出訊號]"] --> B{"PerformanceService<br/>即時準確度分析}"}
+    B --> |記錄 price_at_signal + ROI| C["recommendations 表]"]
 
-    D["SentinelService"] --> |記錄觸發事件| E["event_logs 表"]
+    D["SentinelService]"] --> |記錄觸發事件| E["event_logs 表]"]
 
-    C --> F["ExperienceReplayService<br/>（每週定期執行）"]
+    C --> F["ExperienceReplayService<br/>（每週定期執行）]"]
     E --> F
 
-    F --> |敘事漂移偵測| G["核對 conviction_level vs time_horizon"]
-    F --> |噪訊抑制| H["自動調高高頻觸發閾值 (+5%)"]
-    F --> |現金優化| I["optimize_cash_ratio()"]
+    F --> |敘事漂移偵測| G["核對 conviction_level vs time_horizon]"]
+    F --> |噪訊抑制| H["自動調高高頻觸發閾值 (+5%)]"]
+    F --> |現金優化| I["optimize_cash_ratio()]"]
 
-    H --> J["sentinel_thresholds 表"]
+    H --> J["sentinel_thresholds 表]"]
     I --> J
 ```
 

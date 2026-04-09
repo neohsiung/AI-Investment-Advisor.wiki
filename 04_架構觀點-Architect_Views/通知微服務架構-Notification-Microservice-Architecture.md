@@ -22,23 +22,23 @@
 ```mermaid
 graph TB
     subgraph "主應用 / MCP Server"
-        WF["WorkflowService\n(async)"]
-        Sent["SentinelService v5.4\n(async + ActionExtractor)"]
-        WHS["WebhookService\n(dynamic account_id routing)"]
+        WF["WorkflowService\n(async)]"]
+        Sent["SentinelService v5.4\n(async + ActionExtractor)]"]
+        WHS["WebhookService\n(dynamic account_id routing)]"]
     end
 
     subgraph "通知微服務 :8001"
-        API["FastAPI\n(X-API-Key auth)"]
-        NS["NotificationService\n(asyncio.gather)"]
-        NF["InterestBasedFilter"]
-        CF["ChannelFactory"]
+        API["FastAPI\n(X-API-Key auth)]"]
+        NS["NotificationService\n(asyncio.gather)]"]
+        NF["InterestBasedFilter]"]
+        CF["ChannelFactory]"]
 
         subgraph "管道適配器 (all async)"
-            LINE["LineAdapter\n(strip Markdown)"]
-            TG["TelegramAdapter\n(HTML mode)"]
-            EMAIL["EmailAdapter\n(aiosmtplib)"]
-            SLACK["SlackAdapter"]
-            WEB["WebAdapter\n(SSE)"]
+            LINE["LineAdapter\n(strip Markdown)]"]
+            TG["TelegramAdapter\n(HTML mode)]"]
+            EMAIL["EmailAdapter\n(aiosmtplib)]"]
+            SLACK["SlackAdapter]"]
+            WEB["WebAdapter\n(SSE)]"]
         end
     end
 
@@ -193,13 +193,13 @@ class WebhookService:
 ```mermaid
 graph LR
     subgraph "K8s Cluster"
-        Main["主應用 :8501"]
-        MCP["MCP Server :8000"]
-        Notif["通知微服務 :8001"]
-        Sched["排程器"]
+        Main["主應用 :8501]"]
+        MCP["MCP Server :8000]"]
+        Notif["通知微服務 :8001]"]
+        Sched["排程器]"]
     end
     Main & MCP & Sched -->|"POST /api/v1/notify\n(X-API-Key)"| Notif
-    Notif --> PG["PostgreSQL"]
+    Notif --> PG["PostgreSQL]"]
     Main & MCP --> PG
 ```
 

@@ -43,7 +43,7 @@ flowchart TD
     
     %% 主進程
     subgraph Agentic Orchestrator [Agent System (Temporal Workflow + Gateway)]
-        Gateway <--> SessionManager["Session Manager & Lane FIFO]]"]
+        Gateway <--> SessionManager["Session Manager & Lane FIFO]]]"]
         Heartbeat["Selective Heartbeat \n(Critical Agents Only")] -.->|Silent Turn| SessionManager
     end
 
@@ -56,8 +56,8 @@ flowchart TD
     
     %% 混合記憶架構 (獨立分離)
     subgraph Storage [Independent Brain architecture (Cost Optimized)]
-        ReAct <--> Workspace["<b>Workspace: /agent-1/</b><br/>- IDENTITY.md<br/>- HEARTBEAT.md<br/>- WAL/STATE.md]]"]
-        ReAct <--> DB["PostgreSQL + pgvector<br/><b>QMD Sidecar Logic</b><br/> 0.7 Vector + 0.3 BM25<br/> + Temporal Decay<br/> + MMR Re-ranking]]"]
+        ReAct <--> Workspace["<b>Workspace: /agent-1/</b><br/>- IDENTITY.md<br/>- HEARTBEAT.md<br/>- WAL/STATE.md]]]"]
+        ReAct <--> DB["PostgreSQL + pgvector<br/><b>QMD Sidecar Logic</b><br/> 0.7 Vector + 0.3 BM25<br/> + Temporal Decay<br/> + MMR Re-ranking]]]"]
         ReAct <--> Redis[Redis Cache]
     end
     
