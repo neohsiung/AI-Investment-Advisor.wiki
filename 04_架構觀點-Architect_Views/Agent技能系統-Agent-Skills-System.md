@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-10 | v4.0 | **純動態載入架構 (Phase 4)**：徹底移除 `registry.py`，採用完全基於 `SKILL.md` 的 YAML 解析，強制使用 `cli.py` 隔離執行入口。 |
 | 2026-04-06 | v3.0 | **技能目錄擴充至 15+ Skills**：新增 `auto_discover_learning`、`investment_skill`、`cash_deployment`、`evaluate_trade`、`get_macro_summary`、`get_user_holdings`、`run_momentum_analysis`、`run_sentinel_check`、`ticker_discovery`、`knowledge_vault`；`impl.py` 自動掃描機制；Runtime / Agent Dev Skill 分類正式確立；`ci-test` Agent Dev Skill 新增。 | Antigravity |
 | 2026-03-21 | v2.3 | 新增 `strategic_envisioning`、`attacker_lens_validation`、`alpha_judgment_synthesis` 分析框架 Skills。 | Antigravity |
 | 2026-03-21 | v2.2 | 新增 `get_historical_report` Runtime Skill。 | Antigravity |
@@ -25,16 +26,16 @@ Agent 技能系統（OpenClaw Skill System）是一套**宣告式的工具擴展
 | 元件 | 檔案 | 職責 |
 | :--- | :--- | :--- |
 | **SkillLoader** | `src/agents/skills/skill_loader.py` | **3-Tier 漸進式載入**：Layer 1 (`metadata.json`) → Layer 2 (SKILL.md frontmatter) → Layer 3 (SKILL.md body) |
-| **SkillRegistry** | `src/agents/skills/registry.py` | **動態插件系統**：`register`/`unregister` 熱插拔；`impl.py` 自動掃描；lazy builtin 延遲載入 |
+| **CLI Entrypoint** | `src/agents/skills/*/cli.py` | **隔離執行環境**：各 Skill 做為獨立 Python 進程執行，防止沙箱逃逸。 |
 | **metadata.json** | 各 Skill 目錄下 | Layer 1 輕量元資料：`name`、`version`、`input/output schema`、`category`、`tier`、`tags` |
 | **SKILL.md** | 各 Skill 目錄下 | Layer 2+3 宣告式 Skill 定義（YAML Frontmatter + Markdown） |
 
 ### 設計理念
 
 1. **三層漸進式揭露 (Progressive Disclosure)**：`discover_skills()` 只讀 `metadata.json` 提供輕量發現；`load_skills()` 完整載入 SKILL.md。
-2. **動態插件 (Hot-plug)**：`SkillRegistry` 支援 `register()`/`unregister()` 運行時增減技能，**無需重啟**。
-3. **impl.py 自動掃描**：新 Skill 目錄若含 `impl.py`，`SkillRegistry` 在 `_load_from_impl_files()` 自動掃描並注冊，無需手動加入 `_ensure_builtins()`。
-4. **關注點分離**：Skill 定義（SKILL.md）與實作（registry.py / impl.py）分離。
+2. **動態讀取 (Dynamic Loader)**：新增的 Skill 目錄只要包含 `SKILL.md`，運行時就會自動被 `SkillLoader` 解析與載入，完全移除舊式程式碼綁定。
+3. **執行隔離 (CLI Isolation)**：所有 Runtime 技能透過 `base_agent.run_script()` 以子進程呼叫 `cli.py` 進行，確保進程隔離與平行安全。
+4. **關注點分離**：Skill 定義（SKILL.md）與實作（cli.py / main.py）分離。
 
 ---
 
@@ -51,13 +52,8 @@ graph TB
     end
 
     subgraph "Skill System"
-        SL["SkillLoader\n(3-tier progressive)]"]
-        SR["SkillRegistry\n(hot-plug + impl.py scan)]"]
-    end
-
-    subgraph "Runtime Bindings"
-        BI["_ensure_builtins()\n(10 core skills)]"]
-        AUTO["_load_from_impl_files()\n(auto-scan impl.py)]"]
+        SL["SkillLoader\n(YAML + SKILL.md 解析)]"]
+        CLI["CLI Entrypoint\n(cli.py subprocess)]"]
     end
 
     subgraph "Agent System"
@@ -73,11 +69,9 @@ graph TB
     end
 
     SM1 & SM2 & SM3 & SM4 & SMMORE --> SL
-    SL -->|parse| SR
-    SR --> BI
-    SR --> AUTO
-    BI & AUTO --> SS & MDS & TR & BF
-    SR -->|bind_skills_to_agent| BA
+    SL --> BA
+    BA -->|run_script| CLI
+    CLI --> SS & MDS & TR & BF
     BA --> MCP
 ```
 
@@ -121,13 +115,11 @@ flowchart TD
 
 ---
 
-### 2. SkillRegistry — Skill 註冊中心
+### 2. 子進程執行與隔離 (Subprocess Execution)
 
-**檔案位置**：`src/agents/skills/registry.py`
+所有技能皆廢棄舊有 `impl.py` 函式綁定，改為於 `base_agent.py` 中利用 `run_script` 引發隔離的 `cli.py` 執行。
 
-負責將 Skill 定義與實際 Python 函式綁定，並注冊到 Agent 的 `McpServer`。
-
-#### 已注冊的 Builtin Skills（`_ensure_builtins`）
+#### 核心 Runtime Skills清單
 
 | Skill 名稱 | 函式 | 依賴服務 | 所在目錄 |
 | :--- | :--- | :--- | :--- |
@@ -142,9 +134,9 @@ flowchart TD
 | `attacker_lens_validation` | `_attacker_lens_validation()` | — (Markdown framework) | `attacker_lens_validation/` |
 | `alpha_judgment_synthesis` | `_alpha_judgment_synthesis()` | — (Markdown framework) | `alpha_judgment_synthesis/` |
 
-#### impl.py 自動掃描的 Skills（`_load_from_impl_files`）
+#### 動態探索 Skills
 
-以下 Skill 目錄含 `impl.py`，由 SkillRegistry 自動掃描注冊，**無需手動加入 `_ensure_builtins`**：
+以下 Skill 目錄包含 `cli.py`，由 SkillLoader 自動掃描注冊，並可動態使用：
 
 | Skill 目錄 | 功能摘要 |
 | :--- | :--- |
@@ -157,19 +149,7 @@ flowchart TD
 | `ticker_discovery/` | 標的探索（主題相關股） |
 | `knowledge_vault/` | 知識庫查詢 |
 
-#### 服務懶載入
 
-```python
-_search_service = None
-
-def _get_search_service():
-    global _search_service
-    if not _search_service:
-        _search_service = SearchService()
-    return _search_service
-```
-
----
 
 ### 3. SKILL.md — Skill 定義規範
 
@@ -195,7 +175,7 @@ Assistant: <tool_code>tool_name(param="value")</tool_code>
 
 | 欄位 | 必填 | 說明 |
 | :--- | :--- | :--- |
-| `name` | ✅ | 工具的唯一名稱，必須與 `SKILL_IMPLEMENTATIONS` 或 `impl.py` 函式名稱一致 |
+| `name` | ✅ | 工具的唯一名稱，與目錄名稱對應 |
 | `description` | ✅ | 工具描述，供 LLM 理解何時呼叫 |
 | `metadata.openclaw.os` | ❌ | 支援的作業系統（`linux`, `darwin`），空則不限制 |
 | `## Instruction` | ✅ | Markdown 指令，注入 Agent System Prompt |
@@ -268,7 +248,7 @@ Agent Dev Skills 是開發者層工具包，管理 Agent 的開發規範、CI �
 
 ## 如何新增自定義 Runtime Skill
 
-### 方法 A：impl.py 自動掃描（推薦）
+### 方法 A：快速 CLI 結構建立（推薦）
 
 ```bash
 # Step 1: 建立目錄
@@ -296,42 +276,32 @@ cat > src/agents/skills/<skill_name>/metadata.json << 'EOF'
 EOF
 
 # Step 3: 建立 SKILL.md
-# Step 4: 建立 impl.py（自動掃描，無需修改 registry.py）
+# Step 4: 建立 cli.py（獨立執行入口）
 ```
 
-#### impl.py 範本
+#### cli.py 範本
 
 ```python
-# src/agents/skills/<skill_name>/impl.py
-import logging
+# src/agents/skills/<skill_name>/cli.py
+import argparse
+import asyncio
 
-logger = logging.getLogger(__name__)
+async def main(user_id, param1):
+    from src.services.<module> import <Service>
+    svc = <Service>(user_id=user_id)
+    return await svc.<method>(param1)
 
-def <skill_name>(user_id: str, param1: str) -> str:
-    """Skill 實作函式，名稱必須與 metadata.json name 一致"""
-    try:
-        from src.services.<module> import <Service>
-        svc = <Service>()
-        result = svc.<method>(param1)
-        return str(result)
-    except Exception as e:
-        logger.error(f"Skill <skill_name> failed: {e}")
-        return f"Error: {e}"
+if __name__ == __main__:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(--user_id, required=True)
+    parser.add_argument(--param1, required=True)
+    args = parser.parse_args()
+    result = asyncio.run(main(args.user_id, args.param1))
+    print(result)
 ```
 
 > [!TIP]
-> `impl.py` 中的主函式名稱**必須與 Skill 目錄名稱一致**，SkillRegistry 依此名稱自動注冊。
-
-### 方法 B：手動注冊到 `_ensure_builtins()`（向後兼容）
-
-在 `registry.py` 中手動加入：
-```python
-def _my_skill(user_id: str, param: str) -> str:
-    ...
-
-# 在 _ensure_builtins() 加入
-self.register("my_skill", _my_skill)
-```
+> `cli.py` 將自動被 `run_script` 呼叫執行。必須確保可以使用 `python src/agents/skills/<skill_name>/cli.py` 成功運行。
 
 ### 驗證
 
@@ -378,7 +348,7 @@ LLM 透過 `CALL: tool_name({"arg": "val"})` 語法觸發 Skill 調用，`BaseAg
 The **Agent Skills System** (OpenClaw Skill System) is a declarative tool extension framework:
 
 - **SkillLoader** (`skill_loader.py`): 3-tier progressive loading (`metadata.json` → SKILL.md frontmatter → SKILL.md body). OS-based filtering supported.
-- **SkillRegistry** (`registry.py`): Dynamic plugin system. Two registration paths: (1) `_ensure_builtins()` for 10 core skills; (2) `_load_from_impl_files()` for auto-scanning `impl.py` files.
+- **CLI Execution**: Subprocess isolation. Tool payloads are directed to `cli.py` scripts inside distinct skill directories for maximum security.
 - **SKILL.md**: Declarative definition injected as XML into Agent System Prompts via `get_skill_registry_xml()`.
 
 **Current Runtime Skills (v3.0, 17+ skills)**:

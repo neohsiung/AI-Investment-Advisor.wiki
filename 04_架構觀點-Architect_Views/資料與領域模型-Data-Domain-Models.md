@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-10 | v5.2 | **v9.0 架構**：更新 SkillLoader 取代 SkillRegistry，移除 SQLite 殘留與 Registry 耦合。 | Antigravity |
 | 2026-04-06 | v5.1 | **v8.x 補充**：新增 `channel_verifications` 表；`IBroker` async 方法簽名更新；Futu 從 `BrokerType` 移除（`FUTU` enum 廢棄）；`webhook_api_key` 到 `settings` schema；`account_id` 在 `daily_snapshots` 說明強化；`SettingsService` 唯一入口明確化。 | Antigravity |
 | 2026-04-03 | v5.0 | **Cognitive Governance**: Added `llm_usage_logs` and `cognitive_memories` for Rule #8 cost/memory tiering. Stabilized Phase 7 CI. | Antigravity |
 | 2026-03-29 | v4.9 | **Performance Alignment**: Synchronized `PerformanceService.reconstruct_history` with Dashboard logic by enforcing weighted average leverage tracking and precise Net Equity (NLV) calculations. | Antigravity |
@@ -170,7 +171,7 @@ classDiagram
 | `ReportRepository` | `report_repository.py` | 分析報告管理。 |
 | `VectorRepository` | `vector_repository.py` | 通用向量操作底層。 |
 | `IngestorFactory` | `ingestors/factory.py` | 券商攝取策略註冊表。 |
-| `SkillRegistry` | `skills/registry.py` | Agent 本地功能 (Local Skills) 註冊表。 |
+| `SkillLoader` | `skills/skill_loader.py` | Agent 動態技能庫 (SKILL.md) 解析與載入器。 |
 | `MemoryRepository` | `memory_repository.py` | 認知記憶持久化 (**SQLAlchemy ORM**) |
 | `UsageRepository` | `usage_repository.py` | LLM 成本追蹤持久化 (**SQLAlchemy ORM**) |
 
