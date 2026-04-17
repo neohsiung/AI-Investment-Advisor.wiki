@@ -1,8 +1,8 @@
 # 代理人戰略協定與認知授權 (Agent Swarm Protocol & Cognitive Mandates)
 
-### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-17 | v6.1 | **Sentinel Context & Push-Down Intelligence** (v9.2): SentinelAgent emits `trigger_type` in JSON. `CouncilService` injects `council_directive` into CIO's `final_context`. | Antigravity |
 | 2026-04-06 | v6.0 | **v8.x 全非同步化**：所有 Agent `run()` 均為 `async def`；`CouncilAgentAdapter` 完整 async；`asyncio.Task.cancel()` + `await` 強制執行避免孤兒進程；`ThreadPoolExecutor` bridge for sync context；Phase 7 Cognitive Governance fail-safe diagnostics。 | Antigravity |
 | 2026-03-20 | v5.1 | **Phase 4 重構**：可插拔聚合策略、`DegradationChain`、`run_consensus()` 共識 API。 | Antigravity |
 | 2026-03-12 | v5.0 | **Universal Prioritization**: Integrated `SentinelAgent` as entry gate (P1-P5). | Antigravity |
@@ -20,12 +20,12 @@
 
 **代理人蜂群架構 (Async Agent Swarm)** 將投資顧問從同步線性流程升級為採用 `asyncio.gather` 真並行的協作生態系統。系統全面非同步化（v8.x milestone，964 tests / 0 failures），`BaseAgent.run()` 均為 `async def`。
 
-### 🏛️ 架構圖 (Architecture Diagram — v6.0)
+### 🏛️ 架構圖 (Architecture Diagram — v6.1)
 
 ```mermaid
 graph TD
-    user["(User/Webhook)]"] -->|Triggers| SENT["SentinelAgent\n(P1-P5 分流)]"]
-    SENT -->|Classification & Priority| CIO["CIO Agent\n(async def run)]"]
+    user["(User/Webhook)]"] -->|Triggers| SENT["SentinelAgent\n(P1-P5 分流 + trigger_type 分類)]"]
+    SENT -->|Classification & Priority| CIO["CIO Agent\n(接收 council_directive 指令)]"]
     CIO -->|asyncio.gather| ORCH{"SwarmOrchestrator\n(Async Fanout)}"}
 
 subgraph "Role × Multi-Tier Swarm (v6.0)"
@@ -179,7 +179,10 @@ Agent 優先調用本地 `Skills` Registry 避免過度 LLM 推理：
 
 #### 碎形辯論 (Fractal Debate — Council, async)
 - **觸發**: Sentinel 偵測異常 或 Agent 意見分歧 > 閾值。
-- **流程**: `CouncilService.async run()` 對持倉逐一執行正反辯論 → 加權結論 → CIO 最終裁決。
+- **上下文傳遞 (Context Propagation)**:
+  - SentinelService 產生針對特定觸發類型 (如 news, price_move) 的 `msg_prefix`。
+  - CouncilService 取出 `msg_prefix` 並將其封裝為 `council_directive` 注入到 CIO 的 `final_context`，確保指令確實傳達。
+- **流程**: `CouncilService.async run()` 對持倉逐一執行正反辯論 → 加權結論 → CIO (根據 `council_directive`) 最終裁決。
 - **v8.x 修復**: `workflow_service.py` 中修復缺失 `await` 的 `translator._call_real_llm`。
 
 #### R.P.A. 思維鏈強制

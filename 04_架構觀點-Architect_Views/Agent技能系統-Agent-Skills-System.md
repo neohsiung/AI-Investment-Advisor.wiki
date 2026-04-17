@@ -1,9 +1,8 @@
 # Agent 技能系統 (Agent Skills System)
 
-### 版本紀錄 (Version History)
-
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-17 | v4.1 | **Sentinel Action Pipeline Skillification**: 新增 `event_research` (事件研究分析) 與 `distill_insight` (重點萃取寫入記憶)，解決硬編碼問題並提升重用性。 | Antigravity |
 | 2026-04-10 | v4.0 | **純動態載入架構 (Phase 4)**：徹底移除 `registry.py`，採用完全基於 `SKILL.md` 的 YAML 解析，強制使用 `cli.py` 隔離執行入口。 |
 | 2026-04-06 | v3.0 | **技能目錄擴充至 15+ Skills**：新增 `auto_discover_learning`、`investment_skill`、`cash_deployment`、`evaluate_trade`、`get_macro_summary`、`get_user_holdings`、`run_momentum_analysis`、`run_sentinel_check`、`ticker_discovery`、`knowledge_vault`；`impl.py` 自動掃描機制；Runtime / Agent Dev Skill 分類正式確立；`ci-test` Agent Dev Skill 新增。 | Antigravity |
 | 2026-03-21 | v2.3 | 新增 `strategic_envisioning`、`attacker_lens_validation`、`alpha_judgment_synthesis` 分析框架 Skills。 | Antigravity |
@@ -142,6 +141,8 @@ flowchart TD
 | :--- | :--- |
 | `cash_deployment/` | 現金部署策略計算 |
 | `evaluate_trade/` | 交易評估（信心分數驗證）|
+| `event_research/` | **[NEW]** 事件導向深度研究 (EventAnalysisWorkflow) |
+| `distill_insight/` | **[NEW]** 萃取決策洞察並寫入 `cognitive_memories` |
 | `get_macro_summary/` | 總经概況摘取 |
 | `get_user_holdings/` | 用戶持倉詳細摘取 |
 | `run_momentum_analysis/` | 動量分析執行 |
@@ -351,14 +352,14 @@ The **Agent Skills System** (OpenClaw Skill System) is a declarative tool extens
 - **CLI Execution**: Subprocess isolation. Tool payloads are directed to `cli.py` scripts inside distinct skill directories for maximum security.
 - **SKILL.md**: Declarative definition injected as XML into Agent System Prompts via `get_skill_registry_xml()`.
 
-**Current Runtime Skills (v3.0, 17+ skills)**:
+**Current Runtime Skills (v4.1, 19+ skills)**:
 
 | Category | Skills |
 |:---|:---|
-| Data & Research | `search_web`, `get_market_data`, `get_user_holdings`, `get_portfolio`, `get_macro_summary`, `run_momentum_analysis`, `get_historical_report`, `ticker_discovery`, `knowledge_vault` |
+| Data & Research | `search_web`, `get_market_data`, `get_user_holdings`, `get_portfolio`, `get_macro_summary`, `run_momentum_analysis`, `get_historical_report`, `ticker_discovery`, `knowledge_vault`, `event_research` |
 | Trading | `position_sizing`, `evaluate_trade`, `cash_deployment`, `run_sentinel_check` |
 | Analysis Frameworks | `strategic_envisioning`, `attacker_lens_validation`, `alpha_judgment_synthesis` |
-| Learning | `auto_discover_learning`, `investment_skill` |
+| Learning & Memory | `auto_discover_learning`, `investment_skill`, `distill_insight` |
 
 **Agent Dev Skills** (`.agent/skills/`): `wiki-maintainer`, `ci-test` (NEW), `trunk-based-commit`, `dependency-management`, `environment-doctor`, `agent-secret-redaction`, `postgres-raw-sql`, `data-source-integration`, `swarm-orchestration-pattern`, `skill-scaffolding`, `feature-implementation-preflight`, `troubleshooting-isolated-mcp`.
 

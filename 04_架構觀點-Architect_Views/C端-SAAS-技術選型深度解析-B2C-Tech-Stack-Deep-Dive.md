@@ -134,20 +134,21 @@
 
 ## 八、 落地計畫推演 (Implementation Roadmap)
 
-1. **Phase 1: API 解耦與 Monorepo 基礎建設 (Weeks 1-2)**
-   - 抽出 Streamlit 邏輯全面向下沉積至 FastAPI Router。
-   - 淘汰 `requirements.txt`，導入 `uv` 構建現代化 Monorepo 依賴與 Workspace。
-   - 資料庫層級導入多租戶識別 (tenant_id)。
-2. **Phase 2: 新前端 MVP 與獨立文檔微服務 (Weeks 3-5)**
-   - 啟動 Next.js 專案，結合 Tailwind 建立現代化 Fintech 介面。
+1. **✅ Phase 1: API 解耦與 Monorepo 基礎建設 (已完成 Sprint 2)**
+   - 抽出 Streamlit 邏輯全面向下沉積至 FastAPI Router (`/api/v1`)。
+   - 導入 `uv` 構建現代化 Monorepo 依賴與 Workspace。
+   - 資料庫層級導入多租戶識別 (`user_id` / Bearer Token 隔離)。
+2. **✅ Phase 2: 新前端 MVP 與 OAuth 會話對接 (已完成 Sprint 3)**
+   - 啟動 Next.js 專案，結合 Tailwind V4 建立現代化 Fintech 戰術介面。
+   - 導入 SWR 與 WebSocket / SSE 串流，實作 AI 顧問即時打字機對話 (Terminal)。
    - 將 OpenAPI (Swagger) 與 Wiki 收攏為 Monorepo 內的「開發者文檔微服務 (Docs Service)」。
-3. **Phase 3: 容器編排 K8s 演進與壓測 (Weeks 6-7)**
-   - 建立 Kubernetes Helm Charts。針對 Client 端與 Cloud 端建立對稱設定 (差異僅在副本數 Scale / HPA 配置)。
-   - 連接外部 Auth (Clerk) 並將有狀態資料庫移交 Serverless 平台。
-4. **Phase 4: 多智能體協同引擎重構 (Weeks 8-10)**
+3. **✅ Phase 3: 生產級單機集群與零成本認證 (已完成 Sprint 4)**
+   - 延後 K8s 容器疊加，最佳化 `docker-compose.prod.yml` 作為單機高可用的 SaaS 生產叢集 (移除開發冗餘服務並啟用 restart守衛)。
+   - 實作絕對零成本 (Zero-Cost) 認證機制，採用 FastAPI 原生整合 Google OAuth2 + JWT 雙流核發，並落實 `.env` 白名單機制保護運算預算。
+4. **➡️ Phase 4: 多智能體協同引擎重構 (即將進行)**
    - 參照多智能體平行審查模式，重構目前的 DSPy AI 核心執行單元，實踐平行調度與辯論。
-5. **Phase 5: 全面切換與 C 端推廣 (Weeks 11+)**
-   - 系統發布於 K8s 正式雲端環境，並推送 PWA 版本給 C端 使用者。
+5. **Phase 5: 全面切換與 C 端推廣**
+   - 系統發布正式雲端環境，並推送 PWA 版本給 C端 使用者。
 
 ## 九、 B2C SaaS 架構演進實踐 (User-Centric Architecture Evolution)
 

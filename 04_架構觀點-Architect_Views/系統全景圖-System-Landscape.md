@@ -6,6 +6,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-10 | v10.0| **B2C MVP & Decoupling**: 完成 Phase 1/2。API v1 解耦、Next.js 戰術戰車上線、SWR 加上 SSE/WS 即時整合，拋棄 Streamlit 單體。 | Antigravity |
 | 2026-04-06 | v9.0 | **v8.x Async Overhaul**: 全系統非同步化完成（964 tests / 0 failures）；Phase 7 認知治理落地；`BudgetAwareModelRouter` 遷移至 infra 層；`ITierRouter` Strategy Pattern；`MCP Server` SettingsService 重構；36 項安全警報修復；Python 3.11 Only 矩陣。 | Antigravity |
 | 2026-04-05 | v6.0 | **The B2C SaaS Evolution**: Next.js PWA, BillingService, Secret Scrubbing Middleware. | Antigravity |
 | 2026-03-01 | v5.2 | **Tech Stack Modernization**: 移除 futu-api，升級 OTel。 | Antigravity |
