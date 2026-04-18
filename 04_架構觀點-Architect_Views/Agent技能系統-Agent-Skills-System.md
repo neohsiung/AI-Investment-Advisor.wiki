@@ -2,6 +2,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-18 | v4.2 | **Comprehensive Sync (The Great Sync)**: 補齊 `etoro_trade`, `financial_modeling_prep`, `mcp_discovery`, `extract_actions` 等新進技能；移除非正式維護的 `search_web`。 | Antigravity |
 | 2026-04-17 | v4.1 | **Sentinel Action Pipeline Skillification**: 新增 `event_research` (事件研究分析) 與 `distill_insight` (重點萃取寫入記憶)，解決硬編碼問題並提升重用性。 | Antigravity |
 | 2026-04-10 | v4.0 | **純動態載入架構 (Phase 4)**：徹底移除 `registry.py`，採用完全基於 `SKILL.md` 的 YAML 解析，強制使用 `cli.py` 隔離執行入口。 |
 | 2026-04-06 | v3.0 | **技能目錄擴充至 15+ Skills**：新增 `auto_discover_learning`、`investment_skill`、`cash_deployment`、`evaluate_trade`、`get_macro_summary`、`get_user_holdings`、`run_momentum_analysis`、`run_sentinel_check`、`ticker_discovery`、`knowledge_vault`；`impl.py` 自動掃描機制；Runtime / Agent Dev Skill 分類正式確立；`ci-test` Agent Dev Skill 新增。 | Antigravity |
@@ -122,9 +123,10 @@ flowchart TD
 
 | Skill 名稱 | 函式 | 依賴服務 | 所在目錄 |
 | :--- | :--- | :--- | :--- |
-| `search_web` | `_search_web(user_id, query)` | `SearchService` | `search_web/` |
 | `get_market_data` | `_get_market_data(user_id, ticker)` | `MarketDataService` | `market_data/` |
 | `get_portfolio` | `_get_portfolio(user_id)` | `AlchemyTransactionRepository` | `portfolio/` |
+| `etoro_trade` | `_etoro_trade(user_id, action, ...)` | `BrokerFactory` | `etoro_trade/` |
+| `financial_modeling_prep` | `_financial_modeling_prep(action, ticker)` | `FMPService` | `financial_modeling_prep/` |
 | `investment_skill` | `_investment_skill(...)` | `IntelligenceService` | `investment_skill/` |
 | `position_sizing` | `_position_sizing(user_id, ticker, action, intent)` | `BrokerFactory`, `AlchemySettingsRepository` | `position_sizing/` |
 | `auto_discover_learning` | `_auto_discover_learning(user_id)` | `InvestmentSkillLearningService` | `auto_discover_learning/` |
@@ -143,12 +145,17 @@ flowchart TD
 | `evaluate_trade/` | 交易評估（信心分數驗證）|
 | `event_research/` | **[NEW]** 事件導向深度研究 (EventAnalysisWorkflow) |
 | `distill_insight/` | **[NEW]** 萃取決策洞察並寫入 `cognitive_memories` |
+| `extract_actions/` | **[NEW]** 結構化交易指令解析 (取代遺留 Agent) |
+| `mcp_discovery/` | **[NEW]** 外部 MCP Server 能力探索 |
 | `get_macro_summary/` | 總经概況摘取 |
 | `get_user_holdings/` | 用戶持倉詳細摘取 |
 | `run_momentum_analysis/` | 動量分析執行 |
 | `run_sentinel_check/` | Sentinel 即時檢查 |
 | `ticker_discovery/` | 標的探索（主題相關股） |
 | `knowledge_vault/` | 知識庫查詢 |
+| `macro-data-ingestion/` | **[Guideline]** 總經數據擷取與清洗規範 |
+| `portfolio-data-verification/` | **[Guideline]** 投資組合數據對帳與校準 SOP |
+| `investment-skill-learning/` | **[Manual]** 每日投資技能學習系統操作指南 |
 
 
 
@@ -190,7 +197,6 @@ Assistant: <tool_code>tool_name(param="value")</tool_code>
 
 | Skill | 目錄 | 參數 | 回傳 |
 | :--- | :--- | :--- | :--- |
-| `search_web` | `search_web/` | `query: str` | 前 3 筆搜尋結果（標題+摘要+連結） |
 | `get_market_data` | `market_data/` | `ticker: str` | 價格 + RSI + MACD + 均線 |
 | `get_user_holdings` | `get_user_holdings/` | `user_id: str` | 持倉清單與損益 |
 | `get_portfolio` | `portfolio/` | `user_id: str` | 槓桿率 + NLV + 持倉摘要 |
@@ -199,15 +205,19 @@ Assistant: <tool_code>tool_name(param="value")</tool_code>
 | `get_historical_report` | `historical_report/` | `user_id, report_type, weeks_ago` | 過去 N 週投資報告文字 |
 | `ticker_discovery` | `ticker_discovery/` | `theme: str` | 主題相關股票列表 |
 | `knowledge_vault` | `knowledge_vault/` | `query: str` | 知識庫查詢結果 |
+| `financial_modeling_prep` | `financial_modeling_prep/` | `action, ticker` | FMP 財務數據、同行比對、公司概況 |
+| `mcp_discovery` | `mcp_discovery/` | `user_id, query` | 外部 MCP 推薦列表 |
 
 ### 交易執行 (Trading & Execution)
 
 | Skill | 目錄 | 參數 | 回傳 |
 | :--- | :--- | :--- | :--- |
 | `position_sizing` | `position_sizing/` | `user_id, ticker, action (BUY/SELL), intent` | JSON: `recommended_quantity, cash_ratio_before, reason` |
-| `evaluate_trade` | `evaluate_trade/` | `user_id, ticker, action, confidence` | 交易可行性評估 JSON |
-| `cash_deployment` | `cash_deployment/` | `user_id` | 現金部署建議（VIX-aware） |
+| `evaluate_trade` | `evaluate_trade/` | `user_id, ticker, action, confidence` | 交易評估結果 JSON |
+| `etoro_trade` | `etoro_trade/` | `user_id, action, ticker, ...` | eToro 交易執行結果或狀態 |
+| `cash_deployment` | `cash_deployment/` | `user_id` | 現金部署建議 (VIX-aware) |
 | `run_sentinel_check` | `run_sentinel_check/` | `user_id` | 即時 Sentinel 事件掃描結果 |
+| `extract_actions` | `extract_actions/` | — | 從文本中萃取的結構化交易指令 |
 
 ### 分析框架 (Analysis Frameworks — LLM-injected)
 
@@ -352,14 +362,14 @@ The **Agent Skills System** (OpenClaw Skill System) is a declarative tool extens
 - **CLI Execution**: Subprocess isolation. Tool payloads are directed to `cli.py` scripts inside distinct skill directories for maximum security.
 - **SKILL.md**: Declarative definition injected as XML into Agent System Prompts via `get_skill_registry_xml()`.
 
-**Current Runtime Skills (v4.1, 19+ skills)**:
+**Current Runtime Skills (v4.2, 23+ skills)**:
 
 | Category | Skills |
 |:---|:---|
-| Data & Research | `search_web`, `get_market_data`, `get_user_holdings`, `get_portfolio`, `get_macro_summary`, `run_momentum_analysis`, `get_historical_report`, `ticker_discovery`, `knowledge_vault`, `event_research` |
-| Trading | `position_sizing`, `evaluate_trade`, `cash_deployment`, `run_sentinel_check` |
+| Data & Research | `get_market_data`, `get_user_holdings`, `get_portfolio`, `get_macro_summary`, `run_momentum_analysis`, `get_historical_report`, `ticker_discovery`, `knowledge_vault`, `event_research`, `financial_modeling_prep`, `mcp_discovery` |
+| Trading | `position_sizing`, `evaluate_trade`, `cash_deployment`, `run_sentinel_check`, `etoro_trade`, `extract_actions` |
 | Analysis Frameworks | `strategic_envisioning`, `attacker_lens_validation`, `alpha_judgment_synthesis` |
-| Learning & Memory | `auto_discover_learning`, `investment_skill`, `distill_insight` |
+| Learning & Memory | `auto_discover_learning`, `investment_skill`, `distill_insight`, `investment-skill-learning` |
 
 **Agent Dev Skills** (`.agent/skills/`): `wiki-maintainer`, `ci-test` (NEW), `trunk-based-commit`, `dependency-management`, `environment-doctor`, `agent-secret-redaction`, `postgres-raw-sql`, `data-source-integration`, `swarm-orchestration-pattern`, `skill-scaffolding`, `feature-implementation-preflight`, `troubleshooting-isolated-mcp`.
 

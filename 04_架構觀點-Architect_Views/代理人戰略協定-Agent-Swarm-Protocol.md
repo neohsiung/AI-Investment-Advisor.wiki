@@ -2,6 +2,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-18 | v6.2 | **Comprehensive Sync (The Great Sync)**: 移除已退役的 `ActionExtractorAgent`（轉為 `extract_actions` Skill）；強化 B2C SaaS `user_id` 強制隔離規範說明。 | Antigravity |
 | 2026-04-17 | v6.1 | **Sentinel Context & Push-Down Intelligence** (v9.2): SentinelAgent emits `trigger_type` in JSON. `CouncilService` injects `council_directive` into CIO's `final_context`. | Antigravity |
 | 2026-04-06 | v6.0 | **v8.x 全非同步化**：所有 Agent `run()` 均為 `async def`；`CouncilAgentAdapter` 完整 async；`asyncio.Task.cancel()` + `await` 強制執行避免孤兒進程；`ThreadPoolExecutor` bridge for sync context；Phase 7 Cognitive Governance fail-safe diagnostics。 | Antigravity |
 | 2026-03-20 | v5.1 | **Phase 4 重構**：可插拔聚合策略、`DegradationChain`、`run_consensus()` 共識 API。 | Antigravity |
@@ -68,8 +69,8 @@ end
     ENG -->|Alpha Code & Backtest| SETTINGS
     FAILSAFE -.->|Diagnostics| ORCH
 
-    DECISION["Final Decision]"] -->|Extract Trades| ACT_EXT["ActionExtractorAgent\n(Structured JSON)]"]
-    ACT_EXT -->|Trade Orders| ATS["AutomatedTradingService]"]
+    DECISION["Final Decision]"] -->|Skill: extract_actions| ACT_EXT_SKILL["Extract Trade Orders\n(Structured JSON)]"]
+    ACT_EXT_SKILL -->|Trade Orders| ATS["AutomatedTradingService]"]
 ```
 
 ### 1. 代理人建構 (Agent Construction — v6.0)
@@ -78,6 +79,7 @@ end
 
 - **Factory**: `src/agents/factory.py` → `create_agent(name, tier)` 動態建立。
 - **依賴注入**: 自動注入 `feedback_repo`、`market_tools`、`mcp_server`。
+- **B2C SaaS 強制隔離 (user_id)**: 所有 Agent 建構**強制要求傳入 `user_id`**。嚴禁建立全域單例 (Global Singleton) 代理人。
 - **Tier 系統**: `Fast` (Flash) / `Smart` (Pro) / `Advanced` (Thinking)。
 - **LLM 路由**: 透過 `ITierRouter` 介面，由 `CouncilTierRouter` + `BudgetAwareModelRouter` 組合決定。
 - **安全上下文管理 (Context Guard & WAL Protocol)**: Token 預留墊 (4,000 tokens)；逼近上限觸發 `_perform_silent_flush` → 保存 `STATE.md` → 截斷歷史。
@@ -98,8 +100,8 @@ end
 | **Engineer** | 自我進化工程師 | 分析 Agent 績效、自動生成 Alpha 因子 | 量化策略代碼 | `system_engineer_agent.py` |
 | **Thematic** | 供應鏈優化師 | 動態更新主題股票清單與知識圖譜 | 主題清單 (`updated_tickers`) | `thematic.py` |
 | **Narrative Drift** | System 2 審計師 | 識別敘事偏離，提供修正建議 | Accuracy Score、修正建議 | `prompts/narrative_drift...` |
-| **ActionExtractor** | 結構化翻譯員 | 解析評議文本 → 符合交易規格的 JSON | 結構化交易指令 | `action_extractor.py` |
 | **Council** | 評議會仲裁 | `async def run()` 碎形辯論 | 加權辯論結論 | `council_adapter.py` |
+| **Skill: extract_actions** | 結構化翻譯員 | 解析評議文本 → 符合交易規格的 JSON | 結構化交易指令 | `skills/extract_actions/` |
 
 ### 3. 全非同步編排 (Async Swarm Orchestration — v6.0)
 
@@ -218,8 +220,8 @@ Agent 優先調用本地 `Skills` Registry 避免過度 LLM 推理：
 | Engineer | Self-Evolution | `system_engineer_agent.py` |
 | Thematic | Theme & Supply Chain | `thematic.py` |
 | NarrativeDrift | System 2 Auditor | `prompts/narrative_drift_agent.txt` |
-| ActionExtractor | Structured Translator | `action_extractor.py` |
 | Council | Fractal Debate | `council_adapter.py` |
+| extract_actions (Skill) | Structured Translator | `src/agents/skills/extract_actions/` |
 
 ### ITierRouter Strategy Pattern
 New in v9.0: all LLM routing goes through `ITierRouter` interface:

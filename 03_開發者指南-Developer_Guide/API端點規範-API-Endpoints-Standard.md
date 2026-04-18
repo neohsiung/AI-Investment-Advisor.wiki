@@ -6,6 +6,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-18 | v1.1 | **Comprehensive Sync (The Great Sync)**: 補齊 `Auth` (Google OAuth/JWT) 與 `Chat` (SSE Streaming) 核心端點規範。 | Antigravity |
 | 2026-04-06 | v1.0 | **[NEW]** 首次建立：整合 v9.0 系統所有 MCP Server RESTful 端點規範；`X-API-Key` 認證標準；`account_id` 多租戶路由；Webhook 入站規範；健康檢查端點格式；OpenAPI schema 生成指引。 | Antigravity |
 
 > [!NOTE]
@@ -112,9 +113,28 @@ Content-Type: application/json
 | `POST` | `/webhook/line` | LINE Platform | LINE 消息回調 |
 | `POST` | `/webhook/telegram` | Telegram | Telegram Bot 回調 |
 | `POST` | `/webhook/slack` | Slack | Slack 交互回調 |
-| `POST` | `/webhook/tradingview` | TradingView Alert | 技術指標信號 |
 | `POST` | `/webhook/stripe` | Stripe | 訂閱付款事件（`account_id` 初始化）|
 | `GET` | `/webhook/rss-sources` | n8n / 內部 | RSS 來源配置動態列表 |
+
+### 2.7 認證與身分 (Auth & Identity)
+
+| Method | Path | 說明 |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/auth/google/login` | 發起 Google OAuth2 流程 |
+| `GET` | `/api/v1/auth/google/callback` | Google 授權回傳處理 |
+| `POST` | `/api/v1/auth/refresh` | 續約 Access Token |
+| `GET` | `/api/v1/auth/me` | 獲取當前登入者資訊 |
+| `POST` | `/api/v1/auth/logout` | 帳號登出 |
+
+### 2.8 對話與諮詢 (Chat & Advisory)
+
+| Method | Path | 說明 |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/chat` | AI 投資顧問對話 (即時回應) |
+| `POST` | `/api/v1/chat/stream` | **SSE 串流模式**：包含工具調用狀態 (Pulse) 與文字輸出 |
+
+> [!TIP]
+> `/chat/stream` 端點採用 Server-Sent Events (SSE) 協議，前端可透過 `EventSource` 或 `fetch` streaming 讀取 `metadata`（如 `tool_call`）與 `chunk`。
 
 ---
 

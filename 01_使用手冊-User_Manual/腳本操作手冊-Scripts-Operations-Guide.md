@@ -46,6 +46,7 @@ graph LR
     subgraph 維護類 Maintenance
         UDS[update_dynamic_settings.py]
         PH[patch_history.py]
+        CLM[check_llm_usage.py]
     end
 ```
 
@@ -409,7 +410,31 @@ python scripts/patch_history.py
 
 ---
 
-### 17. `bridge_state.json` — 橋接狀態檔
+### 17. `check_llm_usage.py` — LLM 使用量監控
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **檔案** | [`scripts/check_llm_usage.py`](check_llm_usage.py) |
+| **語言** | Python |
+| **用途** | 監控與統計所有用戶的 LLM 調用紀錄、Token 用量與預估成本 |
+
+**執行方式**：
+```bash
+python scripts/check_llm_usage.py
+```
+
+**進階參數**：
+- `--user <USER_ID>`: 篩選特定用戶的使用情況。
+- `--days <DAYS>`: 統計最近 N 天的使用量 (預設 30 天)。
+
+**核心特性**：
+- **DB 韌性驅動**: 優先查詢 PostgreSQL，若無法連線則自動退回至本地 `data/portfolio.db` (SQLite)。
+- **自動補丁**: 若 SQLite 結構過舊，會自動修補資料表欄位。
+- **透明度**: 提供詳細的各層級 (Nano/Fast/Smart/Advanced) 呼叫次數與成本百分比。
+
+---
+
+### 18. `bridge_state.json` — 橋接狀態檔
 
 | 項目 | 說明 |
 | :--- | :--- |
@@ -443,6 +468,7 @@ python scripts/patch_history.py
 | `gcp_teardown.sh` | Deployment | Bash | Delete GCP resources |
 | `update_dynamic_settings.py` | Maintenance | Python | Update supply chain and themes |
 | `patch_history.py` | Maintenance | Python | Add version history to wiki files |
+| `check_llm_usage.py` | Maintenance | Python | Monitor LLM usage & costs |
 
 ## 🔗 相關文件 (Related Documents)
 - **環境設定**: [[環境設定與本地開發-Environment-Local-Dev]]

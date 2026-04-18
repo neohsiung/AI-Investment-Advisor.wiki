@@ -6,6 +6,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-18 | v6.1 | **Comprehensive Sync (The Great Sync)**: 補齊 `ThemeService`, `MCPInstallationGuard`, `CompetitorService`, `RefinementService` 等服務；更新 `SentinelService` 說明（改用 `extract_actions` Skill）。 | Antigravity |
 | 2026-04-06 | v6.0 | **全非同步化 (v8.x)**：`WorkflowService` 修復 `await` 缺失；`SentinelService` v5.4 ActionExtractorAgent 整合；`BudgetAwareModelRouter` 遷移至 infra；`SettingsService` 重構（MCP Server 穩定）；`IntelligenceService` 修復；`MemoryDistillationService` / `RiskKeywordService` 透過 `ThreadPoolExecutor` bridge async；`CognitiveMemoryManager` 正式引入。 | Antigravity |
 | 2026-03-22 | v5.3 | **Security Hardening**: `SentinelService` redact_secrets 日誌安全。 | Antigravity |
 | 2026-03-19 | v5.2 | **Dynamic Architect**: `EtoroService` 動態標的解析；`BaseWorkflow` 統一解析邏輯。 | Antigravity |
@@ -39,6 +40,7 @@
 | `MarketDataService` | `market_data_service.py` | 聚合 Polygon/FMP/YFinance，含退避策略與 TTL=300s 快取。 |
 | `FredService` | `fred_service.py` | FRED 總經指標 (利率/CPI/GDP)。 |
 | `SearchService` | `search_service.py` | Tavily (主) + DuckDuckGo (備)。Tavily enabled 讀自 DB str("True") 比較。 |
+| `CompetitorService` | `competitor_service.py` | 個股競爭對手與同行業績比對。 |
 | `BrowserService` | `browser_service.py` | 網頁內容擷取與解析。 |
 | `SupplyChainService` | `supply_chain_service.py` | CoWoS/HBM 供應鏈知識圖譜與短缺溢價估算。 |
 | `IntelligenceService` | `intelligence_service.py` | **[v6.0 重構]** 使用 `SettingsService` 讀取設定（非 `SettingsRepository`）。 |
@@ -77,14 +79,16 @@ graph TD
 | `EvaluationService` | `evaluation_service.py` | Agent 產出品質評估。 |
 | `AttributionAnalyzer` | `attribution_analyzer.py` | 自動歸因與動態權重校準 — Raw SQL 掃描歷史推薦、計算勝率與 Alpha。 |
 | `ExperienceReplayService` | `experience_replay_service.py` | **[v6.0 async]** 復盤服務 — 分析警報歷史，動態調整 SNR 閾值。 |
+| `RefinementService` | `refinement_service.py` | **[NEW]** 投資論述優化與自我修訂服務。 |
 | `InvestmentSkillLearningService` | `investment_skill_learning_service.py` | **[NEW]** Skill 學習引擎；`_auto_discover_content()` fallback；`extract_skill_from_content` 使用 `_call_real_llm`（非 `Engineer.run()`）。 |
 
 #### 2.4 監控與仲裁 (Monitoring & Arbitration)
 
 | 服務 | 檔案 | 核心職責 |
 | :--- | :--- | :--- |
-| `SentinelService` | `sentinel_service.py` | **[v5.4]** 7×24 市場監聽；`ActionExtractorAgent` 整合；P1-P5 優先級智慧分流；日誌脫敏 (`redact_secrets`)。 |
+| `SentinelService` | `sentinel_service.py` | **[v5.4]** 7×24 市場監聽；`extract_actions` Skill 整合；P1-P5 優先級智慧分流；日誌脫敏 (`redact_secrets`)。 |
 | `CouncilService` | `council_service.py` | **[v6.0 async]** 碎形辯論；`CouncilAgentAdapter.run()` 完整 async；`ITierRouter` 注入。 |
+| `MCPInstallationGuard` | `mcp_installation_guard.py` | **[Safety]** 監控並攔截不安全的 MCP Server 安裝請求。 |
 | `VerificationService` | `verification_service.py` | Challenge-Response 驗證；非同步驗證碼；全局回覆匹配。 |
 
 #### 2.5 持久化與記憶 (Persistence & Memory)
@@ -105,6 +109,7 @@ graph TD
 | `DashboardService` | `dashboard_service.py` | Dashboard 數據聚合與即時指標。 |
 | `PerformanceService` | `performance_service.py` | **[v5.2]** 自動轉型 `MarketDataService` 字典格式 (`close` → `Close`)；`account_id` 隔離；修復 DataFrame type explosion。 |
 | `BillingService` | `billing_service.py` | B2C 計費追蹤 (LLM cost + API calls)。 |
+| `ThemeService` | `theme_service.py` | **[UI]** 處理多租戶自定義 Theme 與配色方案。 |
 | `BacktestService` | `backtest_service.py` | 策略回測引擎。 |
 
 #### 2.7 互動與通知 (Interaction & Notifications)

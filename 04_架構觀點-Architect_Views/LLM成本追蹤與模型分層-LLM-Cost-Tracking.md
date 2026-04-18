@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-18 | v3.1 | **自動備援與使用追蹤 (Fallback & Usage)**：導入 `TierAccessDeniedError` 自動降級與 `429` 技術性備援機制；新增 `check_llm_usage.py` 監控工具與本地 SQLite 韌性支援。 | Antigravity |
 | 2026-04-06 | v3.0 | **ITierRouter Strategy Pattern + infra 遷移**：`BudgetAwareModelRouter` 移至 `src/infrastructure/llm/`；Tier 任務分配全面調整 (downgrade intensive tasks)；`LoggingLLMGateway` 全面 `async def chat()`；修復 `AI_PROVIDER` env var 測試洩漏。 | Antigravity |
 | 2026-03-20 | v2.0 | `CouncilTierRouter` + 4-Tier 架構初版。 | Antigravity |
 
@@ -154,6 +155,33 @@ LLM_WEEKLY_BUDGET_USD=20.0
 | `LoggingLLMGateway` | `src/infrastructure/llm/llm_gateway.py` | async chat + token logging |
 | `CouncilTierRouter` | `src/services/council_service.py` | 情境感知路由邏輯 |
 | `agent_llm_provider` | `src/infrastructure/agent_llm_provider.py` | Agent 級 LLM 提供者綁定 |
+| `UsageRepository` | `src/repositories/usage_repository.py` | 成本與使用量資料存取層 |
+
+---
+
+## 8. 自動化備援機制 (Automated Fallback Architecture)
+
+為確保系統在高負載或權限變動時仍能運作，`LoggingLLMGateway` 實作了雙軌備援邏輯：
+
+### 8.1 訂閱權限降級 (Billing Fallback)
+- **觸發條件**: 捕捉到 `TierAccessDeniedError` (用戶嘗試調用未含在其訂閱計畫內的等級)。
+- **行為**: 自動降級至 `fast` 層級模型。
+- **通知**: 在回傳內容頂部標註 `*(注意：...您的計畫尚未包含此層級...已自動切換)*`。
+
+### 8.2 技術性負載備援 (Technical Fallback)
+- **觸發條件**: 捕捉到 API 拋出 `429` (Rate Limit) 或 `Quota Exceeded` 錯誤。
+- **行為**: 對於 `smart` 或 `advanced` 的請求，自動切換至 `fast` 模型作為備援。
+- **通知**: 在回傳內容頂部標註 `*(注意：由於高階模型目前負載過高...由高速模型生成備援)*`。
+
+---
+
+## 9. 使用監控與本地韌性 (Monitoring & Local Resilience)
+
+系統提供 `scripts/check_llm_usage.py` 工具，具備以下特性：
+- **環境自動偵測**: 優先連接實體 PostgreSQL，若容器環境不可用則自動回退至本地 `data/portfolio.db` (SQLite)。
+- **自動補丁 (Auto-Patching)**: 對於舊版 SQLite，工具會自動修補缺少的 `subscription_id` 等欄位，確保報表生成不中斷。
+- **多維度分析**: 支援依用戶 (`--user`)、日期範圍或訂閱計費週期進行成本統計。
+
 
 ## 🔗 Bidirectional Links
 - **Architecture**: [System Landscape](系統全景圖-System-Landscape)

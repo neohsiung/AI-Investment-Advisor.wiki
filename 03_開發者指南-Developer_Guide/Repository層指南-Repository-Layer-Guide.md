@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-18 | v2.1 | **Comprehensive Sync (The Great Sync)**: 補齊 `UsageRepository` (計費), `PulseRepository` (社交情緒), `VectorCacheRepository` (向量快取) 等新進儲存庫。 | Antigravity |
 | 2026-04-06 | v2.0 | **v8.x Async 落地**：`AsyncBaseRepository` health-check mock（CI 無需真實 DB）；`SettingsService` 取代直接存取 `SettingsRepository`（MCP Server）；`AlchemyVectorRepository` Raw SQL 參數化強制；`find_user_by_webhook_secret` 動態路由；多帳號 `account_id` 到 `SnapshotRepository` / `TransactionRepository`；PostgreSQL 唯一 DB（SQLite 測試相容移除）。 | Antigravity |
 | 2026-03-11 | v1.7 | **B2C Multi-Tenant**: `SettingsRepository` 新增 API Key 使用者映射功能。`UserRepository` 強化 C 端註冊與身分連結。 | Antigravity |
 | 2026-03-08 | v1.6 | **Security & Multi-Account**: 全面落實 **Rule #10 (Safe-SQL-Only)**，消除 SQL 注入風險。`SnapshotRepository` 支援 `account_id` 隔離與正規化。 | Antigravity |
@@ -459,6 +460,37 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 - `get_pending_verification(user_id, channel)` — 取得特定頻道未過期的待處理驗證 (v1.5)
 - `get_any_pending_verification(user_id)` — 取得任何頻道未過期的待處理驗證 (v1.5)
 - `update_status(verification_id, status, error_message)` — 更新驗證狀態
+
+---
+
+### 18. UsageRepository — 計費與配額儲存庫 [NEW]
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **檔案** | [`src/repositories/usage_repository.py`](usage_repository.py) |
+| **資料表** | `api_usage_logs` |
+| **職責** | 紀錄 LLM Token 消耗、API 調用次數、B2C 訂閱配額管理 |
+
+---
+
+### 19. PulseRepository — 社交情緒快照儲存庫 [NEW]
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **檔案** | [`src/repositories/pulse_repository.py`](pulse_repository.py) |
+| **資料表** | `social_pulse_snapshots` |
+| **職責** | 儲存來自 Twitter/Reddit 等外部內容的情緒指標與熱度快照 |
+
+---
+
+### 20. VectorCacheRepository — 向量快取儲存庫 [NEW]
+
+| 項目 | 說明 |
+| :--- | :--- |
+| **檔案** | [`src/repositories/vector_cache_repository.py`](vector_cache_repository.py) |
+| **職責** | 提供 Embedding 的 Fast-Cache，減少重複向量運算成本 |
+
+---
 
 ---
 
