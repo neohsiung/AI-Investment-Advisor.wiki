@@ -3,7 +3,7 @@
 > **文件版本**：v1.0
 > **最後更新**：2026-04-18
 > **適用系統版本**：投資顧問系統 Phase A / B / C（多模型多提供商完整實作）
-> **相關設計文件**：[`docs/architecture/multi_provider_multi_model_design.md`](architecture/multi_provider_multi_model_design.md)
+> **相關設計文件**：[多模型多提供商設計-Multi-Provider-Multi-Model-Design](multi_provider_multi_model_design.md)
 
 ---
 
@@ -709,15 +709,12 @@ alembic downgrade a02089c0968b
 
 ### 6.3 Seed 腳本使用方式
 
-[`scripts/seed_llm_defaults.py`](../scripts/seed_llm_defaults.py) — 冪等 Seed 腳本，安全地多次執行：
+[`scripts/seed_llm_defaults.py`](../scripts/seed_llm_defaults.py) — 冪等 Seed 腳本，安全地多次執行。
 
-```bash
-python scripts/seed_llm_defaults.py           # 標準執行（跳過已存在的資料）
-python scripts/seed_llm_defaults.py --force   # 強制覆寫 Tier Bindings
-SEED_USER_ID=<uuid> python scripts/seed_llm_defaults.py
-```
+> [!IMPORTANT]
+> 由於系統已移除所有 hardcoded 模型字串（以避免 API 變更導致 404 錯誤），執行 Seed 腳本對於新安裝或新使用者的運作至關重要。
 
-**預設 Tier 鏈**：
+**預設 Tier 鏈 (Seed 提供)**：
 
 | Tier | Primary | Fallback |
 |------|---------|---------|

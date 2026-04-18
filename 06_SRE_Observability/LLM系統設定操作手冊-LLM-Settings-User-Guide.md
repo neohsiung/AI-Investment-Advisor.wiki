@@ -117,6 +117,9 @@ Provider（供應商）
    - 拖曳排序 Fallback 鏈的優先順序
 3. 點選「**儲存 Tier 綁定**」
 
+> [!IMPORTANT]
+> **重要通知 (2026-04-18)**：系統已移除所有後端硬編碼的模型預設值。若未在 Tab C 完成綁定且未執行過 `seed_llm_defaults.py`，系統將無法自動連結到任何模型（可能導致 404 錯誤或 Consensus 失敗）。
+
 ### Fallback 鏈運作原理
 
 當主模型失敗時（429 Rate Limit、503 連線失敗等），系統會自動切換到下一個 Fallback 候選：

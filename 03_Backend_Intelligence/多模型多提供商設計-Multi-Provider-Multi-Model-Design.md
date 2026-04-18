@@ -26,8 +26,8 @@
 ### 0.1 目標
 
 1. 讓系統能透過**設定**（DB / Next.js UI / 環境變數）動態切換 LLM Provider 與模型，無需改 code。
-2. **Provider、Model、Tier 三層可獨立建制與管理**：使用者能單純「新增一個 Provider」、「在某 Provider 下新增一個 Model」，而不必同時決定「這個 Model 要綁到哪個 Tier」。Tier 只是**引用層**。
-3. 將現有「Tier → 單一模型字串」升級為「**Tier → 主 Model (FK) + fallback Model 鏈 (FK 陣列)**」，當主模型故障、超時或觸發 rate-limit 時自動切到下一候選。
+3. 將現有「Tier → 單一模型字串」升級為「**Tier → 主 Model (FK) + fallback Model 鏈 (FK 陣列)**」，當主模型故障、超時或觸發 rate-limit（或 404 Model Not Found）時自動切到下一候選。
+4. **移除硬編碼預設值**：自 v2.1 起，系統不再於 `tier_config.py` 提供硬編碼模型預設值（避免 404），強制使用 DB 或環境變數設定。
 4. 提供 per-Agent **覆寫層**，允許特定 Agent（例如 CIO）強制走高階雲端模型，或允許高頻 Agent（SkillRouter）偏向本地 Ollama。
 5. 擴充前端 Next.js [`AIEnginePanel`](../../frontend/src/app/settings/page.tsx:1) 為四個獨立 Tab；**移除 Streamlit 的 `ai_config_tab`**，統一由 Next.js 管理 LLM 設定。
 6. 整合 Ollama 本地模型（P0：`qwen2.5:7b` / P1：`qwen2.5:14b`）、保留 Anthropic 原生與 Groq 擴充點。
@@ -836,6 +836,8 @@ class LLMConfigChain:
 
 - `provider_id` 必須存在且 `enabled=true`（禁用的 Provider 不能新增 Model）
 - `(provider_id, model_code)` unique
+
+> **相關設計文件**：[多模型多提供商設計](docs/design/multi-provider-multi-model.md)
 
 **回應 201**：`{"status": "success", "data": { ...建立後... }}`
 
