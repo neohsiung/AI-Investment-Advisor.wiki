@@ -8,6 +8,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-04-25 | v9.0 | **V9 Release Finalization**: 導入 **Dynamic Cash Alert** (基於 VIX/通膨調節的目標現金比率)；架構轉向 **T3 (Direct Dispatch)**，Sentinel 直接協調 NotificationService 以提升可靠性。 | Antigravity |
 | 2026-04-06 | v7.0 | **v8.x/v9.0 async 全面更新**：`SentinelService.process_tick()` 全面改為 `async def`；`RiskConsistencyGuard` 取代 `RiskManager`；`CognitiveMemoryManager` Phase 7 落地；`account_id` 多租戶隔離；`ActionExtractorAgent` 強制結構化 JSON；`SecretRedactor` 日誌脫敏全面化。 | Antigravity |
 | 2026-03-22 | v6.2 | 獲取 | 實作日誌脫敏 (Redaction) 以防 Trace ID 洩漏；更新依賴項資安。 |
 | 2026-03-22 | v6.1 | 升級 | Pending Orders 攔截、Aggressive 現金管理優化。 |
@@ -63,6 +64,7 @@
 | 📉 持倉異動 | `_check_position_moves()` | TransactionService | 日內跌 > 5% 或漲 > 8% |
 | 📰 突發新聞 | `_check_breaking_news()` | Tavily (SearchService) | **加權分數 ≥ 0.6** (DB Keywords) |
 | 🏦 宏觀異動 | `_check_macro_shifts()` | FRED (FredService) | 利率上升趨勢 / 殖利率曲線倒掛 |
+| 💰 現金管理 | `_check_dynamic_cash()` | SettingsService + VIX | **現金比例 > 目標值** (經 VIX/通膨調節) |
 | 💡 知識提煉 | `_poll_single_source("readwise")` | ReadwiseHighlights | `requires_action=True` |
 | ⚡ 外部事件 | `process_event()` | Webhooks (MktRecap/TV) | **即時觸發** |
 
@@ -80,6 +82,12 @@
         - **TradingView**: 處理技術指標訊號 (BUY/SELL)。
         - **RSS Bridge**: 處理來自 IFTTT 或 RSS.app 的財經新聞。
     - **機制**: Webhook 接收後 normalized 為 `SentinelEvent` 並透過 `asyncio.create_task` 進行非同步處理，確保高吞吐。
+
+*   **2.1.0b 直連分發架構 (T3 Direct Dispatch — v9.0)**:
+    為了提升系統可靠性並減少微服務間的 HTTP 延遲與潛在失敗點，系統從「Webhook 轉發」模式進化為 **Direct Dispatch**：
+    1. **直接協調**: `SentinelService` 在偵測到異常後，不再透過 HTTP 呼叫通知服務，而是直接注入 `NotificationService` 實例。
+    2. **私有方法分發**: 透過 `_dispatch_notifications_direct()` 內部方法，統一處理所有頻道的推送邏輯。
+    3. **異步隔離**: 使用 `asyncio.create_task` 包裹通知發送，確保通知延遲（如 LINE API 慢）不會阻塞 Sentinel 的主循環監控。
 
 * **每維度錯誤隔離 (Per-Dimension Error Isolation)**: 任一維度失敗不影響其他維度。
   1. **GCP (Cloud Run)**: 透過 `Cloud Scheduler` 每分鐘發送 HTTP Request 觸發 API Endpoint。
@@ -336,7 +344,7 @@ graph LR
 
 <a id="en"></a>
 
-## 🇺🇸 Sentinel & Council Architecture (v3.8)
+## 🇺🇸 Sentinel & Council Architecture (v9.1)
 
 ### 1. Architecture Overview (System 1 & 2)
 
@@ -344,7 +352,7 @@ Inspired by Daniel Kahneman's *Thinking, Fast and Slow*, the system is divided i
 
 #### System 1: The Sentinel (Fast)
 - **Role**: Intuition, Reflex, Pattern Matching.
-- **Implementation**: `SentinelService` with **4 trigger dimensions**.
+- **Implementation**: `SentinelService` with **5 trigger dimensions**.
 - **Characteristics**: Always-on, low cost. Matches patterns and wakes up System 2.
 
 #### System 2: The Council (Slow)
@@ -355,6 +363,7 @@ Inspired by Daniel Kahneman's *Thinking, Fast and Slow*, the system is divided i
 ### 2. Sentinel Multi-Trigger Evolution
 - **Multi-Tier Buffering (v5.3.0)**: Replaced single window with P1-P5 tiers (15m to 24h).
 - **Immediate Path**: Webhooks and Critical alerts bypass all buffers.
+- **T3 Direct Dispatch (v9.0)**: Sentinel directly coordinates `NotificationService` via `_dispatch_notifications_direct()` to bypass microservice HTTP overhead.
 
 | Dimension | Method | Source | Threshold |
 | :--- | :--- | :--- | :--- |
@@ -362,6 +371,7 @@ Inspired by Daniel Kahneman's *Thinking, Fast and Slow*, the system is divided i
 | Position Moves | `_check_position_moves()` | TransactionService | Drop > 5% or Spike > 8% |
 | Breaking News | `_check_breaking_news()` | Tavily (SearchService) | **Weighted score ≥ 0.6** (DB keywords) |
 | Macro Shifts | `_check_macro_shifts()` | FRED | Fed rate up / Yield curve inversion |
+| Dynamic Cash | `_check_dynamic_cash()` | SettingsService + VIX | **Cash Ratio > Target** (VIX/CPI Adjusted) |
 | Readwise Insights | `_poll_single_source("readwise")` | ReadwiseHighlights | `requires_action=True` |
 
 #### 2.1 Weighted Risk Keyword System

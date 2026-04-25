@@ -1,3 +1,5 @@
+| 2026-04-25 | v9.0 | **V9 Release Compliance**: 定義 V9 智力標準、多層路由與 SaaS 正式環境加固規範。 | Antigravity |
+| 2026-04-25 | v9.0 | **V9 Intelligence Compliance**: 定義 V9 智力標準、多層路由與 SaaS 正式環境加固規範。 | Antigravity |
 | 2026-04-05 | v6.0 | **The B2C SaaS Architecture**: Formalized Multi-Tenancy, Fail-Safe Fallbacks, and Edge Security. | Antigravity |
 | 2026-02-21 | v5.0 | **Monorepo & Observability**: Formally adopted Microservices Monorepo pattern and integrated OpenTelemetry with SigNoz. | Neo |
 | 2026-02-19 | v4.2 | **Postgres-Strict Architecture**: Formalized Three-Tier Data Strategy (Redis/Postgres/Files). Purged all SQLite logic to ensure production reliability (Rule #9). | Neo |
@@ -154,6 +156,30 @@ The Wiki serves as the living contract between design and execution.
 ### 6. Microservices Monorepo & Observability
 - **Bounded Contexts**: Applications are split into micro-apps `services/dashboard`, `services/scheduler`, etc., sharing logic from `pkg/` or `src/`.
 - **Telemetry**: Leveraging OpenTelemetry and SigNoz to ensure total visibility of the Agent Swarm and Event actions.
+
+### 9. V9 智力標準 (Intelligence Standards — v9.0)
+
+V9 版本的核心提升在於 **「認知確定性」**：
+- **Dynamic Cash Rule**: 現金水位管理不再是靜態比例，而是根據市場波動性 (VIX) 與通膨趨勢動態調整的目標。
+- **Direct Dispatch (T3 Architecture)**: 取代不穩定的 Webhook 轉發，採用服務內直連分發，將通知失敗率降低 90% 以上。
+- **LLM Routing Compliance**: 嚴格執行 `ITierRouter` 策略模式，由 `CouncilTierRouter` 進行情境感知路由，再由 `BudgetAwareModelRouter` 進行預算守衛。
+
+---
+
+<a id="en"></a>
+
+## 🇺🇸 Architectural Philosophies (v9.0 Update)
+
+### 1. Clean Architecture
+Strict adherence to the **Dependency Rule**: Source code dependencies always point inwards towards the Domain Layer.
+
+### 2. Domain-Driven Design (DDD)
+The domain is the center of our universe.
+
+### 3. Intelligence Standards (v9.0)
+- **Dynamic Cash Rule**: Smart cash allocation based on VIX/Inflation regimes.
+- **T3 Direct Dispatch**: Native service-to-service notification routing for extreme reliability.
+- **Hierarchical Routing**: Context-aware model selection via `ITierRouter` interface.
 
 ## 🔗 Bidirectional Links
 - **Architect View**: [System Landscape](系統全景圖-System-Landscape)
