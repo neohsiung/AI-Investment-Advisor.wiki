@@ -3,7 +3,7 @@
 > **文件版本**：v1.0
 > **最後更新**：2026-04-18
 > **適用系統版本**：投資顧問系統 Phase A / B / C（多模型多提供商完整實作）
-> **相關設計文件**：[多模型多提供商設計-Multi-Provider-Multi-Model-Design](multi_provider_multi_model_design.md)
+> **相關設計文件**：[多模型多提供商設計-Multi-Provider-Multi-Model-Design](multi_provider_multi_model_design)
 
 ---
 

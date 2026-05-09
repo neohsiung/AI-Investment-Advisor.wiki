@@ -1,0 +1,156 @@
+---
+title: 哨兵與風控服務 (Sentinel & Risk Services)
+description: 24/7 多維監控、事件驅動觸發、自動避險與風控執行
+tags: [sentinel, risk, monitoring, service-layer]
+---
+
+# 🔔 哨兵與風控服務 (Sentinel & Risk Services)
+
+> Sentinel（哨兵）是 PAD 的神經中樞 — 24/7 不間斷監控市場波動、持倉異動、新聞風險和宏觀指標，並自動驅動避險與再平衡決策。
+
+---
+
+## 系統架構概覽
+
+```
+                     process_tick() 主動輪詢
+                           │
+               ┌───────────┼───────────┐
+               │           │           │
+          VIX Z-Score   Position    Breaking
+          (2.5σ 門檻)    Moves       News
+               │      (跌>5%/漲>8%)  (Tiingo→Tavily)
+               │           │           │
+          Macro Shifts    Global      Allocation
+          (FRED 25bps)    Events      Drift
+               │           │           │
+               └───────────┼───────────┘
+                           │
+                    ┌──────┴──────┐
+                    │   Triggers  │
+                    │ (P1 ~ P5)   │
+                    └──────┬──────┘
+                           │
+                    ┌──────┴──────┐
+                    │ SentinelAgent│─→ Consultation (P1/P2)
+                    │ (Priority)   │
+                    └──────┬──────┘
+                           │
+              ┌────────────┼────────────┐
+              │            │            │
+         Council       Notifications  Emergency
+         Service       (LINE/Slack/   Protocol
+         (分析 /         Telegram/    (清倉+避險)
+          避險)           Web)
+```
+
+---
+
+## 核心服務
+
+### 1. SentinelService (`src/services/sentinel_service.py`, 2140 行)
+
+**10 大監控維度：**
+
+| # | 維度 | 頻率 | 門檻 | 優先級 |
+|:---|:---|:---:|:---|:---:|
+| 1 | VIX Regime (Z-Score) | 每次 tick | 2.5σ / 90th 百分位 | P1 |
+| 2 | Position Price Moves | 每次 tick | 跌>5% / 漲>8% | P2/P3 |
+| 3 | Breaking News | 每 10 min | Keyword Score >= 0.6 | P3 |
+| 4 | Macro Shifts (FRED) | 每小時 | 利率>25bps | P2 |
+| 5 | Active Polling | 依設定 | — | Varies |
+| 6 | Global Geopolitical | 每 30 min | Tavily 搜尋 | P2 |
+| 7 | Risk Consistency | 每次 tick | 槓桿/現金一致 | P1 |
+| 8 | Capital Deployment | 每次 tick | 超額現金 | P4 |
+| 9 | Infrastructure Health | 每 5 min | 服務可用性 | P1 |
+| 10 | Allocation Drift | 每次 tick | 偏離 >5% | P3 |
+
+**關鍵特性：**
+- **VIX 動態校準**：使用 90 天滾動視窗 Z-Score，門檻基於 90th/97.5th 百分位自動調整
+- **場景邏輯 (Scenario Logic)**：關稅→庫存回補、PPA→AI Energy、FSD→Physical AI 三種主題觸發
+- **緊急防禦 (Emergency Protocol)**：全用戶清倉 + SQQQ 自動對沖，門檻可從 Settings 動態調整
+- **通知分發**：透過 NotificationSettingsManager 查詢用戶偏好通道，零硬編碼
+
+### 2. RiskKeywordService (`src/services/risk_keyword_service.py`, 666 行)
+
+**三大關鍵字發現來源：**
+
+| 來源 | 方法 | 成本 | 頻率 |
+|:---|:---|:---:|:---:|
+| Reports | LLM GPT-4o-mini 批次提取 | ~$0.005/次 | 每次 refine |
+| Webhook News | TF-IDF (自實作) | $0 | 每次 refine |
+| Community Trends | ApeWisdom→Finnhub→pytrends fallback | $0 | 每次 refine |
+
+**生命週期管理：**
+- 自動種子 (seed defaults) → 3 來源發現 → 去重插入 → 修剪 (max 1000) → 精煉 (衰減/提升)
+- 5 分鐘 TTL 快取，減少 DB 查詢
+
+### 3. RiskManager (`src/infrastructure/risk_manager.py`, 230 行)
+
+**動態風控門檻 (Rule #8)：**
+- `max_daily_trades`：過去 30 天日均 + 1.5σ
+- `loss_streak_limit`：連續虧損次數 (預設 3)
+- `holding_days_limit`：持倉天數上限 (預設 21 天)
+- `loss_pct_threshold`：虧損百分比門檻 (預設 15%)
+
+**熔斷機制 (Circuit Breaker)：**
+1. 檢查連續虧損次數 (history-based)
+2. 檢查持倉深度套牢 (position-based)
+3. 觸發時自動 `ai_trading_enabled = false`
+
+### 4. PortfolioGuard (`src/domain/portfolio_guard.py`, 51 行)
+
+確定性規則執行：使用 Regex 掃描 Markdown 表格，將超限權重 (>20%) 替換為 `20.0%*(依風控原則限制最大權重)*`
+
+---
+
+## 優先級系統 (Priority System)
+
+| 等級 | 時限 | 典型場景 |
+|:---|:---:|:---|
+| P1 🔴 | 15 分鐘 | VIX 暴漲、市場熔斷、緊急避險 |
+| P2 🟠 | 60 分鐘 | 價格急跌、重大新聞、利率異動 |
+| P3 🟡 | 240 分鐘 | 個股異動、輕微新聞、再平衡需求 |
+| P4 🟢 | 720 分鐘 | 排程任務、現金部署 |
+| P5 🔵 | 1440 分鐘 | 日常報告、資訊更新 |
+
+---
+
+## 事件驅動架構
+
+### Webhook 處理流程
+1. `process_event(event)` 接收外部事件
+2. 識別 source (`news`, `earnings_call`, `polygon_websocket`)
+3. 執行 Supply Chain Impact 查詢 (針對財報事件)
+4. 透過 `_escalate()` 昇級至 SentinelAgent
+
+### WebSocket 即時回調
+1. `on_realtime_event(event)` 接收 Polygon WebSocket 資料
+2. Trade (T) 和 Aggregate (A) 兩類事件
+3. 橋接至 `process_event()` 統一處理
+
+---
+
+## 重要資料庫表
+
+| 表名 | 用途 | 關鍵欄位 |
+|:---|:---|:---|
+| `sentinel_thresholds` | 動態門檻值 | key, value, last_optimized_by, roi_hint |
+| `event_logs` | 事件日誌 (JSONB) | event_type, severity, title, content, metadata |
+| `risk_keywords` | 風險關鍵字 | keyword, weight, category, hit_count, last_hit_at |
+
+---
+
+## 相關 Agent
+
+| Agent | 檔案 | Tier | TTL | 用途 |
+|:---|:---|:---:|:---:|:---|
+| SentinelAgent | `src/agents/sentinel.py` | smart | 1h | 事件優先級分類 |
+| RiskAgent | `src/agents/risk.py` | fast | 4h | 評議會 VIX/資本保全分析 |
+
+---
+
+## 知識圖譜入口
+
+- [🏠 全局知識圖譜 (KG)](全局知識圖譜-Knowledge-Graph)
+- [📋 理解任務進度表](理解任務進度表-Task-Board)

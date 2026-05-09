@@ -837,7 +837,7 @@ class LLMConfigChain:
 - `provider_id` 必須存在且 `enabled=true`（禁用的 Provider 不能新增 Model）
 - `(provider_id, model_code)` unique
 
-> **相關設計文件**：[多模型多提供商設計](docs/design/multi-provider-multi-model.md)
+> **相關設計文件**：[多模型多提供商設計](multi-provider-multi-model)
 
 **回應 201**：`{"status": "success", "data": { ...建立後... }}`
 

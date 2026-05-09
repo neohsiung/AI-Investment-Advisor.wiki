@@ -64,6 +64,26 @@ response, model, meta = await router.call_llm_with_auto_fallback(
 
 ---
 
+## 🧪 認知分層路由 (Cognitive Layer Routing)
+
+Phase 6 新增了 `SemanticComplexityDetector` (V1) 和 `SemanticComplexityDetectorV2` (V2) 雙引擎認知分層系統：
+
+| 認知層 (Layer) | 對應 Tier | 觸發條件 |
+| :--- | :--- | :--- |
+| **REFLEXIVE** | nano | 字數 < 40，無領域關鍵字 |
+| **FAST_THINK** | fast | 字數 40–150，簡單列表/摘要 |
+| **MEMORY_DIG** | smart | 字數 150–500，含時間/數值分析 |
+| **DEEP_RESEARCH** | advanced | 字數 > 500 或含 strategy/allocation/decide 等高權重關鍵字 |
+
+### 核心檔案
+- V1: `src/infrastructure/llm/complexity_detector.py`
+- V2: `src/infrastructure/llm/semantic_complexity_detector_v2.py`
+
+### 信心度備援 (Confidence Fallback)
+當分類信心度 < 0.4 時，系統自動將 Tier 回退至 `smart`，避免低信心度的極端分類。
+
+---
+
 ## 🔗 相關連結
-- [五階段非同步管線](../01_System_Architecture/五階段非同步管線-5-Stage-Pipeline.md)
-- [多模型多提供商設計](./多模型多提供商設計-Multi-Provider-Multi-Model-Design.md)
+- [五階段非同步管線](五階段非同步管線-5-Stage-Pipeline)
+- [多模型多提供商設計](多模型多提供商設計-Multi-Provider-Multi-Model-Design)

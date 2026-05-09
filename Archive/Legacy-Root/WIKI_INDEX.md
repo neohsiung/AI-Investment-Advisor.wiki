@@ -12,12 +12,16 @@
 
 | 文檔 | 目的 | 讀者 |
 |------|------|------|
-| [ENTERPRISE_ARCHITECTURE.md](./ENTERPRISE_ARCHITECTURE.md) | 系統架構概覽、8 階段管道、技術決策 | 架構師、Tech Lead |
-| [五階段非同步管線](./01_System_Architecture/五階段非同步管線-5-Stage-Pipeline.md) | 詳解 5-Stage 管道、檢查點與恢復邏輯 | 開發者、架構師 |
-| [企業級 LLM 路由與容錯](./03_Backend_Intelligence/企業級LLM路由與容錯-Enterprise-LLM-Routing.md) | 模型降級鏈、超時管理與成本控制 | 開發者、Tech Lead |
-| [安全存儲與 Redis 任務隊列](./04_Data_Storage/安全存儲與Redis任務隊列-Secure-Storage-Redis-Queue.md) | 數據加密 (Fernet)、Redis ZSET 隊列與 DLQ | DevOps、後端開發 |
-| [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) | 完整部署步驟、Docker 配置、環境設置 | DevOps / SRE |
-| [OPERATIONS_MANUAL.md](./OPERATIONS_MANUAL.md) | 日常運維、故障排除、性能調優 | 運營團隊 / on-call |
+| [ENTERPRISE_ARCHITECTURE.md](ENTERPRISE_ARCHITECTURE) | 系統架構概覽、8 階段管道、技術決策 | 架構師、Tech Lead |
+| [五階段非同步管線](五階段非同步管線-5-Stage-Pipeline) | 詳解 5-Stage 管道、檢查點與恢復邏輯 | 開發者、架構師 |
+| [企業級 LLM 路由與容錯](企業級LLM路由與容錯-Enterprise-LLM-Routing) | 模型降級鏈、超時管理與成本控制 | 開發者、Tech Lead |
+| [安全存儲與 Redis 任務隊列](安全存儲與Redis任務隊列-Secure-Storage-Redis-Queue) | 數據加密 (Fernet)、Redis ZSET 隊列與 DLQ | DevOps、後端開發 |
+| [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE) | 完整部署步驟、Docker 配置、環境設置 | DevOps / SRE |
+| [INFRASTRUCTURE_STABILIZATION_V10.md](INFRASTRUCTURE_STABILIZATION_V10) | **(NEW)** Celery 遷移與動態風險控管邏輯 | DevOps、架構師 |
+| [OPERATIONS_MANUAL.md](OPERATIONS_MANUAL) | 日常運維、故障排除、性能調優 | 運營團隊 / on-call |
+| [Agent-Playbook.md](Agent-Playbook) | **(NEW)** AI Agent 操作手冊、基礎設施配置與故障排除工作流 | 接手 Agent、維運團隊 |
+| [Gamma 成本優化規劃](Gamma成本優化規劃-Gamma-Cost-Optimization-Plan) | LLM 認知分層、語義快取、動態 Tier 降級策略 | 架構師、Tech Lead |
+| [前端整合待辦](前端整合待辦-Frontend-Integration-TODO) | 後端已就緒但前端尚未對接的功能清單 | 前端開發 |
 
 ### 📊 數據模型
 
@@ -387,7 +391,7 @@ docker stop advisor_prod_worker_temp && docker rm advisor_prod_worker_temp
 
 遇到問題？
 
-1. **查閱文檔** → 先檢查 [OPERATIONS_MANUAL.md](./OPERATIONS_MANUAL.md)
+1. **查閱文檔** → 先檢查 [OPERATIONS_MANUAL.md](OPERATIONS_MANUAL)
 2. **檢查日誌** → `docker logs advisor_prod_worker_1`
 3. **測試連接** → Redis/DB/LLM API
 4. **聯繫團隊** → Slack #pad-alerts

@@ -1,7 +1,7 @@
 # LLM 設定使用手冊
 
 > **適用版本**：投資顧問系統 Phase C（多提供商多模型架構 v2.0）
-> **相關設計文件**：[`docs/architecture/multi_provider_multi_model_design.md`](../architecture/multi_provider_multi_model_design.md)
+> **相關設計文件**：[`docs/architecture/multi_provider_multi_model_design.md`](multi_provider_multi_model_design)
 > **入口**：Next.js 前端 → `/settings` → 「AI 引擎」面板
 
 ---
@@ -74,7 +74,7 @@ Provider（供應商）
 5. 在彈出的 Modal 中勾選要匯入的模型
 6. 點選「**批次匯入所選**」
 
-> **Ollama 提示**：需先執行 `ollama pull <model>` 再使用 Discover 匯入。詳見 [Ollama 安裝指南](./ollama_setup.md)。
+> **Ollama 提示**：需先執行 `ollama pull <model>` 再使用 Discover 匯入。詳見 [Ollama 安裝指南](ollama_setup)。
 
 ### 方法二：手動新增 Model
 

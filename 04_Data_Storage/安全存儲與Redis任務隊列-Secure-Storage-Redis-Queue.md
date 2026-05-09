@@ -62,5 +62,5 @@ await queue_manager.resume_from_checkpoint(job_id, from_stage=1)
 ---
 
 ## 🔗 相關連結
-- [五階段非同步管線](../01_System_Architecture/五階段非同步管線-5-Stage-Pipeline.md)
+- [五階段非同步管線](五階段非同步管線-5-Stage-Pipeline)
 - [部署拓撲與擴展](../ENTERPRISE_ARCHITECTURE.md#部署拓撲)

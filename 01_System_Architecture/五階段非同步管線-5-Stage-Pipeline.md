@@ -55,5 +55,5 @@ await queue_manager.resume_from_checkpoint(job_id, from_stage=4)
 ---
 
 ## 🔗 相關連結
-- [企業級 LLM 路由與容錯](./03_Backend_Intelligence/企業級LLM路由與容錯-Enterprise-LLM-Routing.md)
-- [Redis 任務隊列設計](./04_Data_Storage/安全存儲與Redis任務隊列-Secure-Storage-Redis-Queue.md)
+- [企業級 LLM 路由與容錯](企業級LLM路由與容錯-Enterprise-LLM-Routing)
+- [Redis 任務隊列設計](安全存儲與Redis任務隊列-Secure-Storage-Redis-Queue)

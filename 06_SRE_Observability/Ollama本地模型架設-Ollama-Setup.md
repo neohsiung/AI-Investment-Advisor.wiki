@@ -1,7 +1,7 @@
 # Ollama 本地模型安裝與設定指南
 
 > **適用版本**：投資顧問系統 Phase C（多提供商多模型架構）
-> **相關設計文件**：[`docs/architecture/multi_provider_multi_model_design.md`](../architecture/multi_provider_multi_model_design.md)
+> **相關設計文件**：[`docs/architecture/multi_provider_multi_model_design.md`](multi_provider_multi_model_design)
 
 ---
 
@@ -181,5 +181,5 @@ ollama stop qwen2.5:14b
 
 ## 10. 相關文件
 
-- [LLM 設定使用手冊](./llm_settings_user_guide.md)
-- [多提供商架構設計](../architecture/multi_provider_multi_model_design.md)
+- [LLM 設定使用手冊](llm_settings_user_guide)
+- [多提供商架構設計](multi_provider_multi_model_design)

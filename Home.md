@@ -71,6 +71,7 @@ mindmap
 - **[系統可觀測性與通知規範](系統可觀測性與通知規範-Observability-Notification-Standards)**: 定義 OTel 打點、SigNoz 集中監控以及通知服務非同步化的標準。
 - **[資料庫設計與代碼規範](資料庫設計與代碼規範-Database-Git-Standards)**: 嚴格執行 Schema Migration 審查、原子化 Commit (Atomic Commits) 紀律。
 - **[資安管理與基礎映像檔規範](資安管理與基礎映像檔規範-Security-and-Base-Image-Standard)**: 從 Docker Hardened Image 選型到 .env 密鑰隔離的最高指導方針。
+- **[Agent Playbook](Agent-Playbook)**: 針對接手 Agent 的快速上手指南、部署流程與故障排除手冊。
 
 ---
 

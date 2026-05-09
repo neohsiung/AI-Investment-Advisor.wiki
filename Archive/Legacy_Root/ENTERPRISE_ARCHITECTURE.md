@@ -247,7 +247,7 @@ CREATE INDEX idx_reports_job_id ON reports(job_id);
 
 ## 隊列層架構
 
-詳細文件：[安全存儲與 Redis 任務隊列](./04_Data_Storage/安全存儲與Redis任務隊列-Secure-Storage-Redis-Queue.md)
+詳細文件：[安全存儲與 Redis 任務隊列](安全存儲與Redis任務隊列-Secure-Storage-Redis-Queue)
 
 ### Redis 隊列設計
 

@@ -2,6 +2,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-05-01 | v4.3 | **Agent Consolidation (Phase 3)**: 合併 `macro_agent` 至 `macro_scout_agent`，移除 `fundamental_scout_agent.txt` 與 `momentum_scout_agent.txt` 冗餘 prompt。 | Antigravity |
 | 2026-04-18 | v4.2 | **Comprehensive Sync (The Great Sync)**: 補齊 `etoro_trade`, `financial_modeling_prep`, `mcp_discovery`, `extract_actions` 等新進技能；移除非正式維護的 `search_web`。 | Antigravity |
 | 2026-04-17 | v4.1 | **Sentinel Action Pipeline Skillification**: 新增 `event_research` (事件研究分析) 與 `distill_insight` (重點萃取寫入記憶)，解決硬編碼問題並提升重用性。 | Antigravity |
 | 2026-04-10 | v4.0 | **純動態載入架構 (Phase 4)**：徹底移除 `registry.py`，採用完全基於 `SKILL.md` 的 YAML 解析，強制使用 `cli.py` 隔離執行入口。 |
@@ -381,3 +382,40 @@ The **Agent Skills System** (OpenClaw Skill System) is a declarative tool extens
 - **Tools Layer**: [工具層指南-Tools-Layer-Guide](工具層指南-Tools-Layer-Guide)
 - **Intent Classification**: [意圖分類與NLP引擎-Intent-Classification-NLP-Engine](意圖分類與NLP引擎-Intent-Classification-NLP-Engine)
 - **Sentinel**: [哨兵與評議會架構-Sentinel-Council-Architecture](哨兵與評議會架構-Sentinel-Council-Architecture)
+
+---
+
+## Agent 功能矩陣 v2 (Agent Function Matrix v2)
+
+為了降低維護成本與架構複雜度，系統已將重複功能的 Agent 進行整合與正規化。
+
+### 1. 核心決策層 (Core Decision Layer)
+
+| Agent | 原有檔案 | 整合後檔案 | 模式切換 (Mode) | 說明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **CIO (投資長)** | `cio_daily.txt`, `cio_weekly.txt`, `cio_sentinel.txt` | `cio_agent.txt` | `Daily Tactical`, `Weekly Strategic` | 最終決策者，整合所有團隊成員輸入，產出結構化交易指令。 |
+
+### 2. 宏觀與主題層 (Macro & Thematic Layer)
+
+| Agent | 原有檔案 | 整合後檔案 | 模式切換 (Mode) | 說明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Macro Scout (總經偵查)** | `macro_agent.txt`, `macro_scout_agent.txt` | `macro_scout_agent.txt` | `Cycle Architect`, `Theme Scout` | 判斷經濟週期、板塊輪動，並尋找受惠於宏觀主題的具體標的。 |
+| **Thematic (主題分析)** | `thematic_agent.txt` | `thematic_agent.txt` | — | 專注於特定技術主題（如 AI 能源、實體 AI）的深度挖掘。 |
+
+### 3. 戰術分析層 (Tactical Analysis Layer)
+
+| Agent | 原有檔案 | 整合後檔案 | 模式切換 (Mode) | 說明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Momentum (動能)** | `momentum_agent.txt`, `momentum_scout_agent.txt` | `momentum_agent.txt` | `Signal Check`, `Trend Scout` | 提供技術面分析與動能回測。 |
+| **Fundamental (基本面)** | `fundamental_agent.txt`, `fundamental_scout_agent.txt` | `fundamental_agent.txt` | `Health Check`, `Alpha Discovery` | 提供企業估值與成長性分析。 |
+
+### 4. 系統保障層 (System Assurance Layer)
+
+| Agent | 原有檔案 | 整合後檔案 | 說明 |
+| :--- | :--- | :--- | :--- |
+| **Sentinel (哨兵)** | `sentinel_agent.txt` | `sentinel_agent.txt` | 監控市場突發事件與系統異常。 |
+| **Risk (風險)** | `risk_agent.txt` | `risk_agent.txt` | 槓桿控管與集中度風險評估。 |
+| **Evaluator (評估者)** | — (Code-based) | `evaluator_agent.py` | 最終報告合規性與一致性檢查。 |
+
+---
+
