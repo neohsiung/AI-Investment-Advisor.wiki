@@ -78,7 +78,8 @@
 | 🔍 問題 | `engineer.py`（提示優化）vs `system_engineer_agent.py`（alpha 發現）職責重疊 |
 | 📋 任務 | 規劃重構計劃：合併 / 職責切分 / 介面統一 |
 | 📂 涉及檔案 | `src/agents/engineer.py`, `src/agents/system_engineer_agent.py` |
-| 📊 狀態 | 🔴 待辦 |
+| 📊 狀態 | ✅ 完成 |
+| 📝 方案 | 提取 PromptOptimizerAgent，標記 AlphaDiscovery 為 deprecated。方案見 wiki design-proposals/T7-* |
 | ⏱ 預估 | ~45min（設計型） |
 
 ### T8 — CouncilService vs SwarmOrchestrator 整併
@@ -87,7 +88,8 @@
 | 🔍 問題 | 兩者都負責多 Agent 協調，功能高度重疊 |
 | 📋 任務 | 分析差異，提出最佳整併方案（含 migration plan） |
 | 📂 涉及檔案 | `src/agents/council_service.py`, `src/agents/swarm/swarm_orchestrator.py` |
-| 📊 狀態 | 🔴 待辦 |
+| 📊 狀態 | ✅ 完成 |
+| 📝 方案 | 保持分離 + 統一介面 IAgentOrchestrator，CouncilService 專注高階決策辯論，SwarmOrchestrator 專注通用 3-Tier 調度。方案見 design-proposals/T8-* |
 | ⏱ 預估 | ~60min（設計型） |
 
 ### T9 — CIO ticker_data 釐清
@@ -133,7 +135,7 @@
 | 📋 任務 | 改為從 context/session 獲取真實 `user_id` |
 | ⚠️ 風險 | 中 — 多租戶環境下交易記錄錯誤 |
 | 📂 涉及檔案 | `src/services/etoro_service.py` |
-| 📊 狀態 | 🔴 待辦 |
+| 📊 狀態 | ✅ 完成 |
 | ⏱ 預估 | ~20min（Bug 修復） |
 
 ### T14 — EtoroService._sync_cash_balance sync/async 不一致
@@ -183,7 +185,8 @@
 | 🔍 問題 | 兩種 Repository 混用，職責不明 |
 | 📋 任務 | 提出統一方案（擇一或抽象化 Repository 介面） |
 | 📂 涉及檔案 | `src/repositories/sentinel_repository.py`, `src/data/repositories/alchemy_sentinel_repository.py` |
-| 📊 狀態 | 🔴 待辦 |
+| 📊 狀態 | ✅ 完成 |
+| 📝 結論 | 已統一 — 單一檔案含 ISentinelRepository 介面 + AlchemySentinelRepository + 別名。無需額外修改。方案見 design-proposals/T18-* |
 | ⏱ 預估 | ~30min（設計型） |
 
 ### T19 — RiskKeywordService TF-IDF 建議
@@ -220,4 +223,4 @@
 
 ---
 
-*最後更新: 2026-05-09 13:40*
+*最後更新: 2026-05-10 13:40 (Slot 2 — Design: T7, T8, T18 ✅)*
