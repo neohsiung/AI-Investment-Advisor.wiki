@@ -13,6 +13,7 @@
  - [[00_Product_Strategy/Specs/架構總綱-Architecture-Blueprint|架構總綱 (Architecture Blueprint)]]
  - [[00_Product_Strategy/Specs/核心系統規格-Core-System-Specs|核心系統規格 (Core System Specs)]]
  - [[00_Product_Strategy/Specs/產品演進藍圖-Evolutionary-Roadmap|產品演進藍圖 (Evolutionary Roadmap)]]
+ - [[00_Product_Strategy/Specs/標的池管理架構-Ticker-Universe-Architecture|標的池管理架構 (Ticker Universe Architecture)]]
  
  ## 🏗️ 系統架構 (System Architecture)
  - [[01_System_Architecture/Agent骨架-Agent-Skeleton|Agent 骨架 (Agent Skeleton)]]
