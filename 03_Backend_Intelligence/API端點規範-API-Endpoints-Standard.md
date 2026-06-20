@@ -206,6 +206,26 @@ All endpoints return `{"status": "ok/error", "data": {...}, "request_id": "..."}
 
 ## 🔗 Bidirectional Links
 
+---
+
+## 5. 已知問題與修復 (Known Issues & Fixes)
+
+### 2026-06-14 修復清單
+
+| 問題 | 根因 | 修復 | 檔案 |
+| :--- | :--- | :--- | :--- |
+| `GET /api/v1/transactions` → HTTP 500 | `TransactionRecord` schema 的 `quantity`/`price` 使用 `gt=0`，DEPOSIT 交易的 0/0 被 Pydantic 擋下 | 改為 `ge=0`，允許現金操作 | `src/api/v1/schemas/transaction_schemas.py` |
+| `GET /api/v1/transactions` → date 為空字串 | Endpoint 用 `row.get('date')` 但 DB 欄位是 `trade_date` | 改為 `row.get('trade_date')` | `src/api/v1/endpoints/transactions.py` |
+| `GET /api/v1/dashboard/performance/agents` → HTTP 500 | `get_agent_performance()` 是 `async def` 但呼叫時缺少 `await` | 加上 `await` | `src/api/v1/endpoints/dashboard.py` |
+| `GET /api/v1/dashboard/performance/history` → 全零 | 舊交易 `leverage=NULL` (NaN)，`qty*price/NaN` 使 `current_cash` 變 NaN，`fillna(0.0)` 歸零 | 加 NaN/0 防衛，預設 `leverage=1.0` | `src/services/performance_service.py` |
+
+### 對應單元測試
+
+- `tests/unit/test_transaction_schema.py` — 8 個測試：schema 驗證 DEPOSIT 零值通過
+- `tests/unit/test_performance_reconstruct.py` — 5 個測試：NaN/None/0 leverage 處理
+- `tests/unit/test_transaction_schema.py` — 8 tests: schema validation for DEPOSIT with zero values
+- `tests/unit/test_performance_reconstruct.py` — 5 tests: NaN/None/0 leverage handling
+
 - **[底層通信協議](底層通信協議-Agent-Mesh-Protocols)**: MCP Server 架構與 async 通信詳情
 - **[全通路適配器規範](全通路適配器規範-Omni-Channel-Adapter-Standards)**: 各頻道 Webhook 回調處理
 - **[系統設定與金鑰管理](系統設定與金鑰管理-System-Configuration)**: `webhook_api_key` 管理

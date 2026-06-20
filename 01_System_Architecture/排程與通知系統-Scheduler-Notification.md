@@ -6,11 +6,13 @@ version: 1.0.0
 created: 2026-05-05
 ---
 
-# 排程與通知系統 (Scheduler + Notification System)
-
-> 本文件涵蓋 P3.4：Scheduler 與 Notification Channels — 負責定時任務觸發與多管道通知派送。
+| 日期 (Date) | 版本 (Version) | 變更說明 (Description) | 作者 (Author) |
+| :--- | :--- | :--- | :--- |
+| 2026-06-20 | v1.1.0 | 迭代 Telegram 適配器說明，加入 HTML 格式保留與安全轉義邏輯。 / Updated Telegram adapter docs with HTML formatting preservation and safe escaping logic. | Antigravity |
 
 ---
+
+# 排程與通知系統 (Scheduler + Notification System)
 
 ## 架構總覽 (System Overview)
 
@@ -136,6 +138,10 @@ NotificationService(
 | `MessengerAdapter` | 6.9K | Facebook Messenger | `channel_messenger_enabled`, `channel_messenger_page_token` |
 | `GoogleChatAdapter` | 2.3K | Google Chat Webhook | `channel_google_chat_enabled`, `channel_google_chat_webhook_url` |
 | `WebAdapter` | 3.1K | Web 事件日誌 | 永遠啟用 |
+
+#### TelegramAdapter HTML 格式保留說明 (TelegramAdapter HTML Formatting)
+- **繁體中文 (Traditional Chinese)**: `TelegramAdapter` 內建 `_TelegramHTMLFormatter(HTMLParser)`，會自動解析完整 HTML 報告並轉換為 Telegram 支援的安全 HTML 片段。它會保留重要的格式標籤（例如 `<b>`, `<i>`, `<u>`, `<a>`, `<code>`, `<pre>`），對其餘非標記的原始文字內容進行 HTML 安全轉義，以避免 Telegram API 因為非法標籤而報錯。
+- **English**: `TelegramAdapter` integrates `_TelegramHTMLFormatter(HTMLParser)` which processes raw HTML reports to produce Telegram-friendly safe HTML blocks. It retains key styling tags (such as `<b>`, `<i>`, `<u>`, `<a>`, `<code>`, `<pre>`) while encoding plain text elements to prevent Telegram API request errors caused by illegal tags.
 
 ### ChannelFactory (`src/infrastructure/channels/channel_factory.py`)
 

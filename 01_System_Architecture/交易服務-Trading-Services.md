@@ -7,7 +7,9 @@ created: 2026-05-04
 updated: 2026-05-04
 ---
 
-> 本文件由 Hermes Agent 於 cronjob P3.1 自動產出，掃描 `src/services/` 與 `src/domain/` 交易相關程式碼。
+| 日期 (Date) | 版本 (Version) | 變更說明 (Description) | 作者 (Author) |
+| :--- | :--- | :--- | :--- |
+| 2026-06-20 | v1.1.0 | 迭代 eToro 服務說明，加入多租戶動態 API 基底網址與安全 loopback 埠口死鎖檢查邏輯。 / Updated eToro service docs with multi-tenant dynamic API base URL and port-aware loopback deadlock check logic. | Antigravity |
 
 ---
 
@@ -172,14 +174,28 @@ graph TD
 
 eToro 券商完整實作，透過 eToro Public API v1 或 Local Bridge 通訊：
 - **憑證管理**: 優先級 Arg → DB Settings (加密儲存) → 環境變數
+- **動態 API 基底網址 (Dynamic Base URL)**: 支援從 `settings` 資料庫中載入租戶專屬的 `etoro_api_base_url` 或 `etoro_base_url` 設定，符合多租戶由用戶自定義配置原則。
+- **安全 Loopback 死鎖阻擋 (Loopback Deadlock Check)**: 僅在連向 loopback 主機（`localhost`/`127.0.0.1`）且埠口與目前服務（預設 `8000`）相同時才進行死鎖阻擋，允許開發者在本地使用不同埠口（如 `8080`）對接 eToro mock 服務。
 - **帳戶查詢**: `get_account()` 從 clientPortfolio 計算 NLV (淨值) = Cash + Market Value
 - **持倉查詢**: `get_positions()` 支援 AggregatedMirror/clientPortfolio 兩種回應格式
 - **ID 解析系統**: 儀器 ID ↔ Symbol 雙向映射，含 JSON 檔案緩存 (`data/etoro_id_cache.json`)
-- **訂單執行**: `execute_order()` 包含預飛檢查 → 風險檢查 → 解析 ID → 下單 → 通知
+- **訂單執行**: `execute_order()` 包含預飛檢查 → 風險檢查 → 解析 ID → 下單 → 狀態回檢與通知 (狀態 ID: 1=處理中, 2=已執行)。
 - **歷史同步**: `sync_history()` 使用簽章去重 (`trade_date_action_quantity_price`)，支援 initial_sync
 - **現金同步**: `_sync_cash_balance()` 自動調整本地現金餘額，含安全上限 ($5,000)
 - **Position Lots**: `_sync_position_lots()` FIFO 全量重播
 - **當前價格**: `_fetch_current_prices()` 使用 yfinance 異步回補
+
+[English]
+Full implementation for eToro broker, communicating via eToro Public API v1 or Local Bridge:
+- **Credentials Management**: Priority: Arg → DB Settings (encrypted) → Env.
+- **Dynamic API Base URL**: Resolves tenant-specific `etoro_api_base_url` or `etoro_base_url` from the database `settings` table.
+- **Port-Aware Loopback Deadlock Check**: Deadlock warning blocks requests only if the target points to loopback (`localhost`/`127.0.0.1`) and matches the active service port (default `8000`). This permits using local mock bridges on different ports (e.g. `8080`).
+- **Account Queries**: `get_account()` calculates Net Liquidation Value (NLV) = Cash + Market Value.
+- **Position Queries**: `get_positions()` supports AggregatedMirror and clientPortfolio response formats.
+- **ID Resolution**: Two-way mapping between instrument IDs and symbols using JSON cache (`data/etoro_id_cache.json`).
+- **Order Execution**: `execute_order()` covers pre-flight checks → risk check → instrument ID resolution → order placement → status check and notification (Status IDs: 1=Pending, 2=Executed).
+- **History Sync**: `sync_history()` de-duplicates using signatures (`trade_date_action_quantity_price`), supporting initial syncs.
+
 
 ### 3.3 BrokerFactory (`src/services/broker_factory.py`, 90 行)
 
@@ -247,3 +263,26 @@ sequenceDiagram
 2. **EtoroService.execute_order** 中 `user_id` 被硬編碼為 `"default_user"` — 應改為由參數傳入
 3. **AutomatedTradingService._get_current_price** — 當 broker 無 get_quote 時回傳 None，權重計算退回到 quantity=1.0
 4. **EtoroService._sync_cash_balance** 使用 `self.get_account()` (sync) 而非 `await self.get_account()` (async) — 第 939 行可能為潛在 bug
+
+---
+
+## 6. 已知問題與修復 (Known Issues & Fixes)
+
+### 2026-06-14: Performance History NaN Leverage
+
+**問題**: `reconstruct_history()` 中，舊交易（手動匯入）的 `leverage` 欄位為 `NULL`（DataFrame 中為 `NaN`）。計算 `current_cash -= ((qty * price) / leverage) + fees` 時，`NaN` 除法導致 `current_cash` 永久變為 `NaN`，最終 `fillna(0.0)` 使所有績效數據歸零。
+
+**Problem**: Legacy transactions (manually imported) have `leverage=NULL` (NaN in DataFrame). When computing `current_cash -= ((qty * price) / leverage) + fees`, NaN division permanently corrupts `current_cash`, and `fillna(0.0)` zeroes out all performance data.
+
+**修復**: 在 `src/services/performance_service.py` 的 `reconstruct_history()` 中，讀取 `leverage` 後增加 NaN/0 防衛
+
+**Fix**: Added NaN/0 guard after reading `leverage` in `reconstruct_history()`:
+```python
+leverage = row.get('leverage', 1.0) or 1.0
+if isinstance(leverage, float) and (pd.isna(leverage) or leverage == 0):
+    leverage = 1.0
+```
+
+**測試**: `tests/unit/test_performance_reconstruct.py` — 5 個測試涵蓋 NaN、None、0、正常、混合 leverage 情境
+
+**Tests**: `tests/unit/test_performance_reconstruct.py` — 5 tests covering NaN, None, 0, normal, and mixed leverage scenarios.

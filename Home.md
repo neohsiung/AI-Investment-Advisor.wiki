@@ -3,7 +3,8 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
-| 2026-04-06 | v6.1 | **Wiki 結構重整 (P1-P3)**：74 → 57 文件（-23%）。設計模式 8 合 1、配置管理 3 合 1、記憶系統 3 合 1、行動端 2 合 1、策略復盤納入動態指標。_Sidebar.md 全面同步。 | Antigravity |
+| 2026-06-14 | v6.2 | **Bug Fix Release**: Fixed 4 issues — (1) TransactionRecord schema allowed qty=0/price=0 for DEPOSIT, (2) Transaction API date field mapped wrong column (`date`→`trade_date`), (3) Performance history NaN leverage caused all-zero output, (4) Dashboard agent performance missing `await` on async function. Added unit tests.
+**錯誤修復版本**：修復 4 個問題 — (1) TransactionRecord schema 允許 DEPOSIT 的 qty=0/price=0, (2) Transaction API date 欄位映射錯誤, (3) 績效歷史 NaN leverage 導致全零輸出, (4) Dashboard agent performance 缺少 await。新增單元測試。 | Hermes Agent |
 | 2026-04-05 | v6.0 | **The B2C SaaS Evolution**: Implemented Multi-tenant Subscriptions (`BillingService`), Proactive Alerting (`SensoryAgent` + Web Push), Rate-Limit Fallbacks, and PII Scrubbing Middleware for Production-readiness. | Antigravity |
 | 2026-03-13 | v5.6 | **Universal Prioritization Upgrade**: Integrated `SentinelAgent` for all-source event prioritization, introduced `[CONVINCING_ACTION]` structured decision triggers, and synchronized cross-wiki architecture blueprints. | Antigravity |
 | 2026-02-21 | v5.1 | **Stability & Accuracy Release (v1.2.0+)**: Refactored test suite to native `pytest-asyncio`, optimized Sentinel monitoring via batch fetching, and implemented real-time accuracy analytics based on `price_at_signal`. | Neo |
