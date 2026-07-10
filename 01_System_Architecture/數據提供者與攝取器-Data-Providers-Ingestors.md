@@ -7,7 +7,7 @@ updated: 2026-05-04
 # 數據提供者與攝取器
 
 > 位置: `src/data/providers/` + `src/data/ingestors/` + `src/data/ingestor.py`
-> 依賴: [ORM Models](ORM-Models) | [Repositories](Repositories)
+> 依賴: [ORM Models](P1.1-ORM-Models) | [Repositories](P1.2-Repositories)
 > 類型: 資料獲取與攝取層 (Provider Pattern + Strategy Pattern)
 
 ---

@@ -280,7 +280,7 @@ pytest tests/ -W error::RuntimeWarning
 ## 🔗 Bidirectional Links
 
 - **Architecture**: [哨兵與評議會架構](哨兵與評議會架構-Sentinel-Council-Architecture)
-- **Testing**: [CI 測試策略](測試策略與CI-Testing-Strategy-And-CI)
+- **Testing**: [CI 測試策略](測試與外部服務整合-Testing-External-Services)
 - **Async Libraries**: [非同步開發庫指南](非同步開發庫指南-Async-Libraries-Guide)
 - **Swarm Pattern**: [智能體調度與通訊規範](智能體調度與通訊規範-Agentic-Orchestration-Specs)
 - **Tech Debt**: [技術債與待辦清單](技術債與待辦清單-Technical-Debt-And-Todos)

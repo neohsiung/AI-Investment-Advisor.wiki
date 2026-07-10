@@ -226,7 +226,7 @@ All endpoints return `{"status": "ok/error", "data": {...}, "request_id": "..."}
 - `tests/unit/test_transaction_schema.py` — 8 tests: schema validation for DEPOSIT with zero values
 - `tests/unit/test_performance_reconstruct.py` — 5 tests: NaN/None/0 leverage handling
 
-- **[底層通信協議](底層通信協議-Agent-Mesh-Protocols)**: MCP Server 架構與 async 通信詳情
+- **[底層通信協議](智能體調度與通訊規範-Agentic-Orchestration-Specs)**: MCP Server 架構與 async 通信詳情
 - **[全通路適配器規範](全通路適配器規範-Omni-Channel-Adapter-Standards)**: 各頻道 Webhook 回調處理
 - **[系統設定與金鑰管理](系統設定與金鑰管理-System-Configuration)**: `webhook_api_key` 管理
 - **[系統可觀測性規範](系統可觀測性與通知規範-Observability-Notification-Standards)**: API 請求追蹤與日誌

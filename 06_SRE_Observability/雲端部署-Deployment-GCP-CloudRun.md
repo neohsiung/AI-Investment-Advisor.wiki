@@ -204,6 +204,6 @@ CMD ["node", "server.js"]
 
 - **CI Testing**: [Testing & External Services](測試與外部服務整合-Testing-External-Services)
 - **Security**: [Security and Base Image Standard](資安管理與基礎映像檔規範-Security-and-Base-Image-Standard)
-- **Config**: [Configuration Management](配置管理架構-Configuration-Management)
+- **Config**: [Configuration Management](系統設定與金鑰管理-System-Configuration)
 - **Frontend**: [Frontend & UX Layer](前端架構與UX層-Frontend-UX-Layer)
 - **System**: [System Landscape](系統全景圖-System-Landscape)

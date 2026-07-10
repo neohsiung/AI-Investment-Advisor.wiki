@@ -206,7 +206,7 @@ grep -rn "f\"SELECT" src/ --include="*.py" | wc -l  # must be 0
 ## 🔗 Bidirectional Links
 
 - **API Standard**: [API端點規範](API端點規範-API-Endpoints-Standard)
-- **Config Management**: [配置管理與動態演化](配置管理與動態演化-Config-and-Evolution-Spec)
-- **CI Testing**: [CI 測試策略](測試策略與CI-Testing-Strategy-And-CI)
+- **Config Management**: [配置管理與動態演化](系統設定與金鑰管理-System-Configuration)
+- **CI Testing**: [CI 測試策略](測試與外部服務整合-Testing-External-Services)
 - **Tech Debt**: [技術債與待辦清單](技術債與待辦清單-Technical-Debt-And-Todos)
 - **Engineering Rules**: [資料庫設計與代碼規範](資料庫設計與代碼規範-Database-Git-Standards)

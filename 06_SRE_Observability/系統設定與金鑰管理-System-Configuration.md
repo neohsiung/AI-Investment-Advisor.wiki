@@ -150,7 +150,7 @@ OTEL_SERVICE_NAME=investment-advisor
 
 ## 🔗 Bidirectional Links
 
-- **配置管理架構**: [Configuration Management](配置管理架構-Configuration-Management)
+- **配置管理架構**: [Configuration Management](系統設定與金鑰管理-System-Configuration)
 - **快速啟動**: [Quickstart Guide](快速啟動與操作指南-Quickstart-User-Guide)
 - **資安規範**: [Security Standard](資安管理與基礎映像檔規範-Security-and-Base-Image-Standard)
 - **LLM 路由**: [LLM Cost Tracking](LLM成本追蹤與模型分層-LLM-Cost-Tracking)

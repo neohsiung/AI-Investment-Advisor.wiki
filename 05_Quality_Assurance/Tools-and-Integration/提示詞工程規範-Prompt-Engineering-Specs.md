@@ -65,6 +65,6 @@ The `Engineer Agent` utilizes a reflection loop to analyze past decision accurac
 - **Traceability**: Optimized prompts are versioned in the `optimized/` subdirectory.
 
 ## 🔗 Bidirectional Links
-- **Engineering Handbook**: [Design Patterns Intro](設計模式導讀-Design-Patterns-Intro)
-- **Agent Mesh**: [Agent Mesh Protocols](底層通信協議-Agent-Mesh-Protocols)
+- **Engineering Handbook**: [Design Patterns Intro](設計模式全集-Design-Patterns-Compendium)
+- **Agent Mesh**: [Agent Mesh Protocols](智能體調度與通訊規範-Agentic-Orchestration-Specs)
 - **PM Specs**: [Core System Specs](核心系統規格-Core-System-Specs)

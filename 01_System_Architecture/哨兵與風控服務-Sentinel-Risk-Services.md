@@ -153,4 +153,4 @@ tags: [sentinel, risk, monitoring, service-layer]
 ## 知識圖譜入口
 
 - [🏠 全局知識圖譜 (KG)](全局知識圖譜-Knowledge-Graph)
-- [📋 理解任務進度表](理解任務進度表-Task-Board)
+- [📋 理解任務進度表](代碼理解進度表-Code-Understanding-Task-Board)

@@ -63,7 +63,7 @@ mindmap
 *聚焦於高併發系統設計、微服務邊界劃分、以及為何選擇如此混搭 (PostgreSQL + Redis + pgvector) 的數據庫拓樸。*
 - **[系統全景圖](系統全景圖-System-Landscape)**: 系統 C4 模型拓樸，展示 Webhook 觸發、Agent 喚醒與券商下單的全局數據流向。
 - **[架構哲學](架構哲學-Architectural-Philosophies)**: 探討 Clean Architecture 與 Domain-Driven Design (DDD) 在本專案中的落地權衡與決策 (ADR)。
-- **[底層通信協議](底層通信協議-Agent-Mesh-Protocols)**: 詳解 Model Context Protocol (MCP) 與 Swarm 內部 Tool Calling 的通訊標準。
+- **[底層通信協議](智能體調度與通訊規範-Agentic-Orchestration-Specs)**: 詳解 Model Context Protocol (MCP) 與 Swarm 內部 Tool Calling 的通訊標準。
 - **[哨兵與評議會架構](哨兵與評議會架構-Sentinel-Council-Architecture)**: 剖析 Fast/Smart/Advanced 3-Tier 降級引擎與碎形辯論機制的底層實作。
 
 ### 🛡️ 維護者 (Maintainer - Governance)
@@ -84,4 +84,4 @@ mindmap
 - **交付目標**: 100% Dockerized, > 75% Test Coverage
 
 ---
-*欲瀏覽完整文件清單，請使用左側導引列 (Sidebar)。如有需要查看歷史文檔，請參閱 [封存-Archive](封存-Archive)。*
+*欲瀏覽完整文件清單，請使用左側導引列 (Sidebar)。如有需要查看歷史文檔，請參閱 [封存-Archive](WIKI_INDEX)。*

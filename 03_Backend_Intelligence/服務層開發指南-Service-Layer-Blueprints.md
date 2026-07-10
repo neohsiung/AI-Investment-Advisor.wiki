@@ -19,7 +19,7 @@
 
 ## 🇹🇼 服務層開發指南 (v6.0 — Async-First)
 
-本文件依據 [文件框架定義](文件框架定義-Document-Frameworks) 編寫，詳解 `src/services/` 下核心業務邏輯的實作規範。
+本文件依據 [文件框架定義](文件規範-Wiki-Standard) 編寫，詳解 `src/services/` 下核心業務邏輯的實作規範。
 
 ### 1. 架構概覽 (Overview)
 
@@ -28,7 +28,7 @@
 - **非同步優先 (Async-First)**: v8.x 起所有 Agent 相關服務均為 `async def`。
 - **無狀態設計 (Stateless)**: 不持有用戶狀態，透過 Repository 或參數傳入。
 - **故障轉移 (Failover)**: `MarketDataService` 具備多層級 Provider 退避策略。
-- **依賴注入 (DI)**: Service 接受 Repository 介面注入。詳見 [DI Pattern](設計模式-依賴注入-DI-Pattern)。
+- **依賴注入 (DI)**: Service 接受 Repository 介面注入。詳見 [DI Pattern](設計模式全集-Design-Patterns-Compendium)。
 - **`SettingsService` 為唯一設定存取層**: `MCP Server` 中所有設定讀取須透過 `SettingsService`，不可直接使用 `SettingsRepository`。
 
 ### 2. 服務總覽 (Service Registry — v6.0, 40+ Services)
@@ -231,5 +231,5 @@ def sync_method_calling_async(self, prompt: str) -> str:
 - **Agent Swarm**: [Agent Swarm Protocol](代理人戰略協定-Agent-Swarm-Protocol)
 - **LLM Routing**: [LLM Cost Tracking & Model Tiering](LLM成本追蹤與模型分層-LLM-Cost-Tracking)
 - **Dev Guide**: [Local Dev Setup](環境設定與本地開發-Environment-Local-Dev)
-- **Patterns**: [Design Patterns Intro](設計模式導讀-Design-Patterns-Intro)
+- **Patterns**: [Design Patterns Intro](設計模式全集-Design-Patterns-Compendium)
 - **Repository Layer**: [Repository Layer Guide](Repository層指南-Repository-Layer-Guide)

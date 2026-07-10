@@ -532,8 +532,8 @@ The Repository Layer implements the **Repository Pattern** as defined in ADR-002
 
 ## 🔗 相關文件 (Related Documents)
 
-- **設計模式**: [[設計模式-存儲庫-Repository-Pattern]]
+- **設計模式**: [[設計模式全集-Design-Patterns-Compendium]]
 - **服務層**: [[服務層開發指南-Service-Layer-Blueprints]]
 - **資料模型**: [[資料與領域模型-Data-Domain-Models]]
-- **記憶架構**: [[記憶系統與Redis架構-Memory-Redis-Architecture]]
-- **配置管理**: [[配置管理架構-Configuration-Management]]
+- **記憶架構**: [[安全存儲與Redis任務隊列-Secure-Storage-Redis-Queue]]
+- **配置管理**: [[系統設定與金鑰管理-System-Configuration]]

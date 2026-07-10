@@ -308,7 +308,6 @@ Analysis Agent.run(context)
     ├─ ThematicAgent → SettingsService → Theme Update
     ├─ RiskAgent → ReAct Loop → Risk Assessment
     └─ SensoryAgent → JSON output → Alert
-        ↓ (Swarm mode)
     SwarmOrchestrator.broadcast / batch_run / run_parallel_tiers
         ↓
     AggregationStrategy.aggregate → Final Synthesis
@@ -316,12 +315,19 @@ Analysis Agent.run(context)
 
 ---
 
+## MetaPromptAgent (提示詞優化元智能體)
+
+- **檔案**: `src/agents/meta_prompt_agent.py`
+- **說明**: MetaPromptAgent 負責對其他 Agent 的 System Prompt 進行元優化。它基於 LLM 的自我反思與優化邏輯，接收 Agent 的當前 Prompt 與測試集表現，自動生成經過結構化修剪與增強的新 Prompt。
+
+---
+
 ## 依賴關係
 
 - [Agent 骨架](Agent骨架-Agent-Skeleton) — 所有 Agent 繼承 BaseAgent
-- [ORM Models](01_System_Architecture/ORM-Models) — 使用 AgentState 等資料表
-- [Repositories](01_System_Architecture/Repositories) — 使用 AlchemyAgentRepository
-- [數據提供者與攝取器](01_System_Architecture/數據提供者與攝取器-Data-Providers-Ingestors) — 透過 MarketDataProvider 取得數據
+- [ORM Models](P1.1-ORM-Models) — 使用 AgentState 等資料表
+- [Repositories](P1.2-Repositories) — 使用 AlchemyAgentRepository
+- [數據提供者與攝取器](數據提供者與攝取器-Data-Providers-Ingestors) — 透過 MarketDataProvider 取得數據
 
 ---
 

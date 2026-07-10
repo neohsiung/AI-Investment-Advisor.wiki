@@ -25,15 +25,15 @@ updated: 2026-05-05
 | ID | Task | Status | KG Page | Wiki Doc |
 |:---|:---|:---:|:---|:---|
 | P0.1 | 專案輪廓圖 (Project Profile) | ✅ | [pad-project-overview](https://gbrain) | [專案輪廓](專案輪廓-Project-Profile) |
-| P0.2 | 模組地圖 (Module Boundary Scan) | ✅ | pad-data-layer, pad-agent-layer, pad-service-layer, pad-infrastructure-layer, pad-deployment-layer | [模組地圖](01_System_Architecture/模組地圖-Module-Map) |
+| P0.2 | 模組地圖 (Module Boundary Scan) | ✅ | pad-data-layer, pad-agent-layer, pad-service-layer, pad-infrastructure-layer, pad-deployment-layer | [模組地圖](模組地圖-Module-Map) |
 
 ## P1: 資料層 (Data Layer)
 
 | ID | Task | Status | KG Page | Wiki Doc |
 |:---|:---|:---:|:---|:---|
-| P1.1 | ORM Models (src/data/models.py) | ✅ | [pad-orm-models](https://gbrain) | [ORM Models](01_System_Architecture/ORM-Models) |
-| P1.2 | Repositories (21 repos) | ✅ | [pad-repositories](https://gbrain) | [Repositories](01_System_Architecture/Repositories) |
-|| P1.3 | Data Providers (9 providers + ingestors) | ✅ | [pad-data-providers-ingestors](https://gbrain) | [數據提供者與攝取器](01_System_Architecture/數據提供者與攝取器-Data-Providers-Ingestors) |
+| P1.1 | ORM Models (src/data/models.py) | ✅ | [pad-orm-models](https://gbrain) | [ORM Models](P1.1-ORM-Models) |
+| P1.2 | Repositories (21 repos) | ✅ | [pad-repositories](https://gbrain) | [Repositories](P1.2-Repositories) |
+|| P1.3 | Data Providers (9 providers + ingestors) | ✅ | [pad-data-providers-ingestors](https://gbrain) | [數據提供者與攝取器](數據提供者與攝取器-Data-Providers-Ingestors) |
 
 ## P2: Agent 層 (Agent Layer)
 
@@ -43,24 +43,24 @@ updated: 2026-05-05
 ||| P2.2 | Analysis Agents (macro/sentiment/momentum...) | ✅ | [pad-analysis-agents](https://gbrain) | [分析型 Agent](分析型Agent-Analysis-Agents) |
 || P2.3 | Decision Agents (CIO/Engineer/Council) | ✅ | [pad-decision-agents](https://gbrain) | [Decision Agents](決策層智能體-Decision-Agents) |
 || P2.4 | Scout + Swarm System | ✅ | [pad-scout-swarm-system](https://gbrain) | — |
-|| P2.5 | Agent Skills (20 skills + 3 meta-modules) | ✅ | [pad-agent-skills](https://gbrain) | [Agent Skills](01_System_Architecture/Agent-Skills) |
+|| P2.5 | Agent Skills (20 skills + 3 meta-modules) | ✅ | [pad-agent-skills](https://gbrain) | [Agent Skills](Agent技能系統-Agent-Skills-System) |
 
 ## P3: 服務層 (Service Layer)
 
 | ID | Task | Status | KG Page | Wiki Doc |
 |:---|:---|:---:|:---|:---|
-| P3.1 | Trading Services (etoro/ATS/broker) | ✅ | [pad-trading-services](https://gbrain) | [交易服務](01_System_Architecture/交易服務-Trading-Services) |
-|| P3.2 | Sentinel + Risk Services | ✅ | [pad-sentinel-risk-services](https://gbrain) | [哨兵與風控服務](01_System_Architecture/哨兵與風控服務-Sentinel-Risk-Services) |
-|| P3.3 | LLM Infrastructure (router/gateway/tier) | ✅ | [pad-service-llm-infrastructure](https://gbrain) | [LLM管理服務](01_System_Architecture/LLM管理服務-LLM-Infrastructure) |
-||| P3.4 | Scheduler + Notification Channels | ✅ | [pad-scheduler-notification-system](https://gbrain) | [排程與通知系統](01_System_Architecture/排程與通知系統-Scheduler-Notification) |
-|| P3.5 | Other Key Services (~30) | ✅ | [pad-other-key-services](https://gbrain) | [其他關鍵服務](01_System_Architecture/其他關鍵服務-Other-Key-Services) |
+| P3.1 | Trading Services (etoro/ATS/broker) | ✅ | [pad-trading-services](https://gbrain) | [交易服務](交易服務-Trading-Services) |
+|| P3.2 | Sentinel + Risk Services | ✅ | [pad-sentinel-risk-services](https://gbrain) | [哨兵與風控服務](哨兵與風控服務-Sentinel-Risk-Services) |
+|| P3.3 | LLM Infrastructure (router/gateway/tier) | ✅ | [pad-service-llm-infrastructure](https://gbrain) | [LLM管理服務](LLM管理服務-LLM-Infrastructure) |
+||| P3.4 | Scheduler + Notification Channels | ✅ | [pad-scheduler-notification-system](https://gbrain) | [排程與通知系統](排程與通知系統-Scheduler-Notification) |
+|| P3.5 | Other Key Services (~30) | ✅ | [pad-other-key-services](https://gbrain) | [其他關鍵服務](其他關鍵服務-Other-Key-Services) |
 
 ## P4: 基礎設施層 (Infrastructure Layer)
 
 | ID | Task | Status | KG Page | Wiki Doc |
 |:---|:---|:---:|:---|:---|
-|| P4.1 | MCP Server + SSE | ✅ | [pad-mcp-sse-infrastructure](https://gbrain) | [MCP Server + SSE 基礎設施](01_System_Architecture/MCP-Server-SSE基礎設施-MCP-Server-SSE-Infrastructure) |
-||| P4.2 | Memory System (3-tier + cognitive) | ✅ | [pad-memory-system](https://gbrain) | [三層認知記憶系統](01_System_Architecture/三層認知記憶系統-3-Tier-Cognitive-Memory-System) |
+|| P4.1 | MCP Server + SSE | ✅ | [pad-mcp-sse-infrastructure](https://gbrain) | [MCP Server + SSE 基礎設施](MCP-Server-SSE基礎設施-MCP-Server-SSE-Infrastructure) |
+||| P4.2 | Memory System (3-tier + cognitive) | ✅ | [pad-memory-system](https://gbrain) | [三層認知記憶系統](三層認知記憶系統-3-Tier-Cognitive-Memory-System) |
 || P4.3 | API Endpoints + Dashboard Router | ✅ | [pad-api-endpoints-dashboard](https://gbrain) | — |
 
 ## P5: 全局整合 (Global Integration)
@@ -68,7 +68,7 @@ updated: 2026-05-05
 | ID | Task | Status | KG Page | Wiki Doc |
 |:---|:---|:---:|:---|:---|
 || P5.1 | Global Data Flow Map (KG 草稿) | ✅ | [pad-data-flow-map](https://gbrain) | — |
-|| P5.2 | KG Health Check + 待釐清事項統整 | ✅ | [pad-project-overview](https://gbrain), [pad-data-flow-map](https://gbrain), [pad-infrastructure-layer](https://gbrain), [pad-memory-system](https://gbrain), [pad-mcp-sse-infrastructure](https://gbrain), [pad-api-endpoints-dashboard](https://gbrain) | [全局知識圖譜](01_System_Architecture/全局知識圖譜-Knowledge-Graph) |
+|| P5.2 | KG Health Check + 待釐清事項統整 | ✅ | [pad-project-overview](https://gbrain), [pad-data-flow-map](https://gbrain), [pad-infrastructure-layer](https://gbrain), [pad-memory-system](https://gbrain), [pad-mcp-sse-infrastructure](https://gbrain), [pad-api-endpoints-dashboard](https://gbrain) | [全局知識圖譜](全局知識圖譜-Knowledge-Graph) |
 | P5.3 | Final Report: 全局知識圖譜產出 | ✅ | 所有 23 PAD KG pages + 跨層 links | 本報告 |
 
 ---

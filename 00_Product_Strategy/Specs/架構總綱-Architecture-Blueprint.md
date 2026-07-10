@@ -143,6 +143,6 @@ graph TD
 - **Agent Swarm**: [Agent Swarm Protocol](代理人戰略協定-Agent-Swarm-Protocol)
 - **LLM Tiering**: [LLM Cost Tracking](LLM成本追蹤與模型分層-LLM-Cost-Tracking)
 - **Agents**: [Agentic Orchestration Specs](智能體調度與通訊規範-Agentic-Orchestration-Specs)
-- **Data**: [Data & Memory Core Specs](數據與記憶核心架構-Data-Memory-Core-Specs)
+- **Data**: [Data & Memory Core Specs](三層認知記憶系統-3-Tier-Cognitive-Memory-System)
 - **Standard**: [Database & Git Standards](資料庫設計與代碼規範-Database-Git-Standards)
 - **Security**: [Security and Base Image Standard](資安管理與基礎映像檔規範-Security-and-Base-Image-Standard)

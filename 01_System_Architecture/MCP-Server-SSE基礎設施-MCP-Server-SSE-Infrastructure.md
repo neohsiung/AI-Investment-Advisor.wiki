@@ -125,13 +125,13 @@ graph TB
 
 ### 架構關係
 
-- [基礎設施層](基礎設施層-Infrastructure-Layer) — 所屬層級
+- [基礎設施層](系統全景圖-System-Landscape) — 所屬層級
 - [交易服務](交易服務-Trading-Services) — MCP Server 啟用 PolygonStream + Sentinel
 - [哨兵與風控服務](哨兵與風控服務-Sentinel-Risk-Services) — MCP Server 運行背景哨兵評估
 - [排程與通知系統](排程與通知系統-Scheduler-Notification) — MCP Server 初始化通知通道
 - [其他關鍵服務](其他關鍵服務-Other-Key-Services) — MCP Server 啟動 InteractionService
 - [LLM 管理服務](LLM管理服務-LLM-Infrastructure) — BackgroundCheckService 調用 LLM
-- [部署層](部署層-Deployment-Layer) — Docker 部署配置
+- [部署層](雲端部署-Deployment-GCP-CloudRun) — Docker 部署配置
 
 ---
 

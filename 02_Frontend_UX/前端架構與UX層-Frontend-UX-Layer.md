@@ -223,5 +223,5 @@ graph LR
 - **Architecture**: [System Landscape](系統全景圖-System-Landscape)
 - **Service Layer**: [Service Layer Blueprints](服務層開發指南-Service-Layer-Blueprints)
 - **Data Layer**: [Data Domain Models](資料與領域模型-Data-Domain-Models)
-- **BasePage Pattern**: [Template Method Pattern](設計模式-樣板方法-Template-Method)
+- **BasePage Pattern**: [Template Method Pattern](設計模式全集-Design-Patterns-Compendium)
 - **Deployment**: [Cloud Deployment](雲端部署-Deployment-GCP-CloudRun)

@@ -379,7 +379,7 @@ The **Agent Skills System** (OpenClaw Skill System) is a declarative tool extens
 - **Agent Protocol**: [代理人戰略協定-Agent-Swarm-Protocol](代理人戰略協定-Agent-Swarm-Protocol)
 - **Skill Scaffolding Guide**: `.agent/skills/skill-scaffolding/SKILL.md`
 - **Service Layer**: [服務層開發指南-Service-Layer-Blueprints](服務層開發指南-Service-Layer-Blueprints)
-- **Tools Layer**: [工具層指南-Tools-Layer-Guide](工具層指南-Tools-Layer-Guide)
+- **Tools Layer**: [工具層指南-Tools-Layer-Guide](Agent技能系統-Agent-Skills-System)
 - **Intent Classification**: [意圖分類與NLP引擎-Intent-Classification-NLP-Engine](意圖分類與NLP引擎-Intent-Classification-NLP-Engine)
 - **Sentinel**: [哨兵與評議會架構-Sentinel-Council-Architecture](哨兵與評議會架構-Sentinel-Council-Architecture)
 

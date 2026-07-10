@@ -230,7 +230,7 @@ New in v9.0: all LLM routing goes through `ITierRouter` interface:
 
 ## 🔗 Bidirectional Links
 - **Architecture**: [System Landscape](系統全景圖-System-Landscape)
-- **Communication**: [Agent Mesh Protocols](底層通信協議-Agent-Mesh-Protocols)
+- **Communication**: [Agent Mesh Protocols](智能體調度與通訊規範-Agentic-Orchestration-Specs)
 - **LLM Routing**: [LLM Cost Tracking & Model Tiering](LLM成本追蹤與模型分層-LLM-Cost-Tracking)
 - **Skills**: [Agent Skills System](Agent技能系統-Agent-Skills-System)
 - **Sentinel & Council**: [Sentinel & Council](哨兵與評議會架構-Sentinel-Council-Architecture)

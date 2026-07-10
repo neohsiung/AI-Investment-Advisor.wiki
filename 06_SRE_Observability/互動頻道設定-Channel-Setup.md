@@ -177,4 +177,4 @@ Dashboard → **Settings** → **通道管理** → **Email**：
 - **[快速啟動與操作指南](快速啟動與操作指南-Quickstart-User-Guide)**: 系統整體啟動流程。
 - **[全通路適配器規範](全通路適配器規範-Omni-Channel-Adapter-Standards)**: 深入了解適配器架構。
 - **[系統設定與金鑰管理](系統設定與金鑰管理-System-Configuration)**: API Key 管理與 `webhook_api_key`。
-- **[通知微服務架構](通知微服務架構-Notification-Microservice-Architecture)**: 通知微服務上下文。
+- **[通知微服務架構](排程與通知系統-Scheduler-Notification)**: 通知微服務上下文。

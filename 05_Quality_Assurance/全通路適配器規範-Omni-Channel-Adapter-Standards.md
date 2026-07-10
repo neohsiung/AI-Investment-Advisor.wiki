@@ -144,7 +144,7 @@ async def handle_reply(self, user_id: str, text: str, channel: str):
 ## 🔗 Bidirectional Links
 
 - **User Guide**: [互動頻道設定](互動頻道設定-Channel-Setup)
-- **Notification Architecture**: [通知微服務架構](通知微服務架構-Notification-Microservice-Architecture)
+- **Notification Architecture**: [通知微服務架構](排程與通知系統-Scheduler-Notification)
 - **Service Layer**: [Service Layer Blueprints](服務層開發指南-Service-Layer-Blueprints)
-- **Agent Mesh**: [底層通信協議](底層通信協議-Agent-Mesh-Protocols)
+- **Agent Mesh**: [底層通信協議](智能體調度與通訊規範-Agentic-Orchestration-Specs)
 - **Testing**: [Testing & External Services](測試與外部服務整合-Testing-External-Services)

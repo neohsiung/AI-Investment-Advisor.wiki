@@ -18,7 +18,7 @@
 
 ## 🇹🇼 系統架構全景圖 (v9.0 Architect View)
 
-本文件依據 [文件框架定義](文件框架定義-Document-Frameworks) 編寫，提供系統的高層設計、組件關係與運作指標。
+本文件依據 [文件框架定義](文件規範-Wiki-Standard) 編寫，提供系統的高層設計、組件關係與運作指標。
 
 ### 1. 願景與設計目標 (Problem & Goals)
 - **挑戰**: AI 系統通常是黑盒且難以大規模管理。
@@ -225,11 +225,11 @@ Building a transparent, cloud-native financial agent with 0% hallucination risk 
 - **MTTR**: < 5 minutes via automated fail-safe diagnostics.
 
 ## 🔗 Bidirectional Links
-- **Communication Protocols**: [Agent Mesh Protocols](底層通信協議-Agent-Mesh-Protocols)
+- **Communication Protocols**: [Agent Mesh Protocols](智能體調度與通訊規範-Agentic-Orchestration-Specs)
 - **Frontend Architecture**: [Frontend UX Layer](前端架構與UX層-Frontend-UX-Layer)
 - **LLM Routing**: [LLM Cost Tracking & Model Tiering](LLM成本追蹤與模型分層-LLM-Cost-Tracking)
 - **Agent Swarm**: [Agent Swarm Protocol](代理人戰略協定-Agent-Swarm-Protocol)
 - **Security**: [Security and Base Image Standard](資安管理與基礎映像檔規範-Security-and-Base-Image-Standard)
-- **Memory System**: [Memory & Redis Architecture](記憶系統與Redis架構-Memory-Redis-Architecture)
+- **Memory System**: [Memory & Redis Architecture](安全存儲與Redis任務隊列-Secure-Storage-Redis-Queue)
 - **Sentinel & Council**: [Sentinel & Council Architecture](哨兵與評議會架構-Sentinel-Council-Architecture)
 - **Developer Guide**: [Local Dev Setup](環境設定與本地開發-Environment-Local-Dev)

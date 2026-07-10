@@ -579,7 +579,7 @@ async def evaluate_removal(ticker: str):
 
 ## 10. 相關連結
 
-- [再平衡設計](03_Backend_Intelligence/碎股交易與再平衡-Fractional-Trading-Rebalance)
-- [數據領域模型](04_Data_Storage/資料與領域模型-Data-Domain-Models)
-- [哨兵與評議會架構](00_Product_Strategy/Specs/哨兵與評議會架構-Sentinel-Council-Architecture)
-- [智能體調度規範](00_Product_Strategy/Specs/智能體調度與通訊規範-Agentic-Orchestration-Specs)
+- [再平衡設計](碎股交易與再平衡-Fractional-Trading-Rebalance)
+- [數據領域模型](資料與領域模型-Data-Domain-Models)
+- [哨兵與評議會架構](哨兵與評議會架構-Sentinel-Council-Architecture)
+- [智能體調度規範](智能體調度與通訊規範-Agentic-Orchestration-Specs)

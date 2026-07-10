@@ -156,8 +156,8 @@ response = await agent.call_agent("momentum", "檢查 AAPL 動量")
 
 ## 依賴關係
 
-- [ORM Models](01_System_Architecture/ORM-Models) — 使用 UserCustomPrompt, AgentState 等資料表
-- [Repositories](01_System_Architecture/Repositories) — 使用 SettingsRepository, StateRepository, FeedbackRepository
+- [ORM Models](P1.1-ORM-Models) — 使用 UserCustomPrompt, AgentState 等資料表
+- [Repositories](P1.2-Repositories) — 使用 SettingsRepository, StateRepository, FeedbackRepository
 - [LLM Infrastructure](多提供商LLM架構概覽-Multi-Provider-LLM-Overview) — 使用 ILLMGateway, BudgetAwareModelRouter
 - [Memory System](記憶與儲存系統架構-Memory-Storage-Architecture) — 使用 HybridMemory, CognitiveMemoryManager
 

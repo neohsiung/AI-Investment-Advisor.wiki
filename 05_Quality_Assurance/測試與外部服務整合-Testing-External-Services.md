@@ -228,4 +228,4 @@ Polygon, FMP, FRED, Tavily, DuckDuckGo, **FinancialData.Net** (NEW), **Groq Whis
 - **Security**: [Security and Base Image Standard](資安管理與基礎映像檔規範-Security-and-Base-Image-Standard)
 - **Dev Guide**: [Local Dev Setup](環境設定與本地開發-Environment-Local-Dev)
 - **PM Specs**: [Core System Specs](核心系統規格-Core-System-Specs)
-- **Broker Guide**: [Broker Integration](券商整合指南-Broker-Integration-Guide)
+- **Broker Guide**: [Broker Integration](交易服務-Trading-Services)

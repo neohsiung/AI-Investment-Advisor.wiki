@@ -182,6 +182,6 @@ NotificationService(
 - [全局知識圖譜](全局知識圖譜-Knowledge-Graph)
 - [服務層主頁 (GBrain)](gbrain://pad-service-layer)
 - [Scheduler + Notification KG (GBrain)](gbrain://pad-scheduler-notification-system)
-- [哨兵與風控服務](01_System_Architecture/哨兵與風控服務-Sentinel-Risk-Services)
-- [交易服務](01_System_Architecture/交易服務-Trading-Services)
+- [哨兵與風控服務](哨兵與風控服務-Sentinel-Risk-Services)
+- [交易服務](交易服務-Trading-Services)
 - [Agent 骨架](Agent骨架-Agent-Skeleton)

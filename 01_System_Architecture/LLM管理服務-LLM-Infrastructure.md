@@ -167,9 +167,9 @@ Agent-specific model overrides
 
 ## 依賴關係 (Dependencies)
 
-- [Data Layer](ORM-Models) — ORM Models + Repositories
+- [Data Layer](P1.1-ORM-Models) — ORM Models + Repositories
 - [Agent Layer](Agent骨架-Agent-Skeleton) — Agents consume tier bindings via AgentOverride
-- [Service Layer](01_System_Architecture/模組地圖-Module-Map) — Parent section
+- [Service Layer](模組地圖-Module-Map) — Parent section
 
 ---
 

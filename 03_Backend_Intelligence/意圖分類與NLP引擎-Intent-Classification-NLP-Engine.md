@@ -229,7 +229,7 @@ The **Intent Classifier** (`src/infrastructure/nlp/intent_classifier.py`) is the
 The classifier integrates with `InteractionService` via dependency injection, enabling automated approval workflows across LINE, Slack, and Telegram channels. All errors gracefully degrade to `UNKNOWN` to prevent workflow disruption.
 
 ## 🔗 Bidirectional Links
-- **Interaction Service**: [[通知微服務架構-Notification-Microservice-Architecture]]
+- **Interaction Service**: [[排程與通知系統-Scheduler-Notification]]
 - **Agent Factory**: [[代理人戰略協定-Agent-Swarm-Protocol]]
 - **Channel Adapters**: [[全通路適配器規範-Omni-Channel-Adapter-Standards]]
 - **Domain Interfaces**: [[資料與領域模型-Data-Domain-Models]]

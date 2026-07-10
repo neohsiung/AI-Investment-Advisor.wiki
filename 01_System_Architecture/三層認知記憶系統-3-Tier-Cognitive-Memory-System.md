@@ -90,6 +90,8 @@ graph TB
 | **memory_distillation_service.py** | 152 | 每日原始日誌 → 結構化記憶蒸餾 |
 | **memory_factory.py** | 41 | 後端選擇工廠 (alchemy / redis) |
 | **reflection_manager.py** | 118 | Agent 自主錯誤反射與自癒 |
+| **llama_index_service.py** | - | 基於 LlamaIndex 的 RAG 檢索與外部知識庫文件索引服務 |
+
 
 ### 儲存庫層 (`src/repositories/`)
 

@@ -270,8 +270,8 @@ flowchart LR
 
 - [Agent 骨架](Agent骨架-Agent-Skeleton) — All agents extend BaseAgent
 - [分析型 Agent](分析型Agent-Analysis-Agents) — Analysis agents consumed by Council/CIO
-- [Repositories](01_System_Architecture/Repositories) — Data access layer
-- [全局知識圖譜](01_System_Architecture/全局知識圖譜-Knowledge-Graph) — PAD knowledge graph
+- [Repositories](P1.2-Repositories) — Data access layer
+- [全局知識圖譜](全局知識圖譜-Knowledge-Graph) — PAD knowledge graph
 
 ---
 

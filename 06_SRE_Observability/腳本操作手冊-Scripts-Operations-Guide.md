@@ -473,5 +473,5 @@ python scripts/check_llm_usage.py
 ## 🔗 相關文件 (Related Documents)
 - **環境設定**: [[環境設定與本地開發-Environment-Local-Dev]]
 - **雲端部署**: [[雲端部署-Deployment-GCP-CloudRun]]
-- **配置管理**: [[配置管理架構-Configuration-Management]]
+- **配置管理**: [[系統設定與金鑰管理-System-Configuration]]
 - **快速啟動**: [[快速啟動與操作指南-Quickstart-User-Guide]]

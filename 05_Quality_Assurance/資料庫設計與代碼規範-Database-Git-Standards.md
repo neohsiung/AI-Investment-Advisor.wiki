@@ -107,4 +107,4 @@
 - **Architecture**: [System Landscape](系統全景圖-System-Landscape)
 - **Dev Guide**: [Environment Setup](環境設定與本地開發-Environment-Local-Dev)
 - **Repository Layer**: [Repository Layer Guide](Repository層指南-Repository-Layer-Guide)
-- **Handbook**: [Repository Pattern](設計模式-存儲庫-Repository-Pattern)
+- **Handbook**: [Repository Pattern](設計模式全集-Design-Patterns-Compendium)

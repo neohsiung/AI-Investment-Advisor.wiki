@@ -208,8 +208,14 @@ Full implementation for eToro broker, communicating via eToro Public API v1 or L
 ### 3.4 IBKRService (`src/services/ibkr_service.py`, ~88 行)
 
 > [!WARNING]
-> **Skeleton Implementation** — 當前僅為骨架，所有方法回傳 mock 值。
 > 未來需整合 `ib_insync` 函式庫進行真實 API 呼叫。
+
+### 3.5 CompositorService & ConfidenceRebalanceService (置信度合成與再平衡)
+
+- **檔案**: `src/services/confidence_compositor_service.py` 與 `src/services/confidence_rebalance_service.py`
+- **說明**: 
+  - `CompositorService` 負責將來自多個 Agent Swarm 的交易置信度進行加權合成，產生最終的資產配置評分。
+  - `ConfidenceRebalanceService` 則根據置信度得分與目前投資組合持股狀況，計算所需的再平衡交易訂單，並將其傳遞給 `AutomatedTradingService` 執行。
 
 ---
 

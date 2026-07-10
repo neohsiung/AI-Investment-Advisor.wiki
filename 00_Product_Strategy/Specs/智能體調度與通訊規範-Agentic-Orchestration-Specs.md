@@ -150,4 +150,4 @@ A 7+1 agent ecosystem coordinated by the **CIO Agent**. Each agent holds a speci
 
 ## 🔗 Bidirectional Links
 - **Architecture**: [Architecture Blueprint](架構總綱-Architecture-Blueprint)
-- **Patterns**: [Swarm Patterns](設計模式-智能體集群-Swarm-Patterns)
+- **Patterns**: [Swarm Patterns](設計模式全集-Design-Patterns-Compendium)

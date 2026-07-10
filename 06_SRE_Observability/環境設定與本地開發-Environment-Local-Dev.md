@@ -197,6 +197,6 @@ cd services/dashboard && npm run dev
 ## 🔗 Bidirectional Links
 
 - **Standards**: [Database & Git Standards](資料庫設計與代碼規範-Database-Git-Standards)
-- **Config**: [Configuration Management](配置管理架構-Configuration-Management)
+- **Config**: [Configuration Management](系統設定與金鑰管理-System-Configuration)
 - **Deployment**: [Cloud Deployment](雲端部署-Deployment-GCP-CloudRun)
 - **Quickstart**: [Quickstart Guide](快速啟動與操作指南-Quickstart-User-Guide)

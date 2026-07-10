@@ -156,6 +156,8 @@ LLM_WEEKLY_BUDGET_USD=20.0
 | `CouncilTierRouter` | `src/services/council_service.py` | 情境感知路由邏輯 |
 | `agent_llm_provider` | `src/infrastructure/agent_llm_provider.py` | Agent 級 LLM 提供者綁定 |
 | `UsageRepository` | `src/repositories/usage_repository.py` | 成本與使用量資料存取層 |
+| `TokenLoggerService` | `src/services/token_logger_service.py` | 負責記錄 LLM 呼叫的 Token 使用量與成本的服務 |
+| `LLMUsageLog` | `src/data/models.py` | 記錄每次 LLM 請求的 Token 數與計費金額的資料模型 |
 
 ---
 
@@ -187,4 +189,4 @@ LLM_WEEKLY_BUDGET_USD=20.0
 - **Architecture**: [System Landscape](系統全景圖-System-Landscape)
 - **Agent Swarm**: [Agent Swarm Protocol](代理人戰略協定-Agent-Swarm-Protocol)
 - **Service Layer**: [Service Layer Blueprints](服務層開發指南-Service-Layer-Blueprints)
-- **Config Standards**: [Configuration Management](配置管理架構-Configuration-Management)
+- **Config Standards**: [Configuration Management](系統設定與金鑰管理-System-Configuration)

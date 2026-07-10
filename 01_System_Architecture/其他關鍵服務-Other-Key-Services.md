@@ -75,6 +75,7 @@ tags: [service, architecture, p3.5]
 | **NotificationSettingsManager** | `notification_settings_manager.py` | 397 | 使用者自訂通知頻道與報告類型設定 |
 | **InteractionService** | `interaction_service.py` | 379 | 多通道雙向使用者互動 (審批流程、帳號驗證) |
 | **VerificationService** | `verification_service.py` | 227 | 帳號綁定 OTP 驗證 |
+| **ConnectionManager** | `socket_manager.py` | - | WebSocket 連線生命週期與即時狀態同步管理 |
 
 ### 🧠 5. 學習與記憶 (Learning & Memory)
 
@@ -108,6 +109,9 @@ tags: [service, architecture, p3.5]
 | **FredService** | `fred_service.py` | 103 | FRED 經濟數據整合 |
 | **SupplyChainService** | `supply_chain_service.py` | 182 | 供應鏈數據分析 |
 | **CompetitorService** | `competitor_service.py` | 62 | 競品分析 |
+| **EventAggregator** | `event_aggregator.py` | - | 彙整來自不同事件源的新聞與情報，並管理 `EventQueue` 隊列資料型態 |
+| **TranscriptionService** | `transcription_service.py` | - | 負責音訊/Podcast/Youtube 轉譯為逐字稿，用於進階語意研究 |
+| **ResearchAutomationService** | `research_automation_service.py` | - | 自動化研報撰寫與定時主題研究管線服務 |
 
 **MarketDataService 供應商降級鏈：**
 > Polygon → Tiingo → Finnhub → Financial Modeling Prep → Alpha Vantage → Yahoo Finance (含 provider enablement check)
