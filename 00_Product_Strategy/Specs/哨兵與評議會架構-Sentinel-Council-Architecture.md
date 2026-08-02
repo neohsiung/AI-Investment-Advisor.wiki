@@ -50,7 +50,10 @@
 
 ### 2. 組件設計 (Component Design)
 
-#### 2.1 哨兵服務 — 四維觸發 (Sentinel Service — 4D Multi-Trigger)
+#### 2.1 哨兵服務 — 十維觸發 (Sentinel Service — 10D Multi-Trigger)
+
+> [!NOTE]
+> **2026-07-12 校正**：本節原標題與表格僅列 4/7 維，經程式碼稽核（`process_tick()` L226-297 明確標號 Dimension 1-10）確認實際為 **10 個監控維度**。以下表格已更新為實際狀態，方法名稱與頻率皆以程式碼為準。
 
 位於 `src/services/sentinel_service.py`。
 
@@ -58,15 +61,22 @@
 - **介面**: `async def process_tick(self)`
 - **觸發維度 (Trigger Dimensions)**:
 
-| 維度 | 方法 | 資料源 | 門檻 |
-| :--- | :--- | :--- | :--- |
-| 📊 VIX 體制 | `_check_vix_anomaly()` | MarketDataService | Adaptive Z-Score / 靜態 VIX > 25 |
-| 📉 持倉異動 | `_check_position_moves()` | TransactionService | 日內跌 > 5% 或漲 > 8% |
-| 📰 突發新聞 | `_check_breaking_news()` | Tavily (SearchService) | **加權分數 ≥ 0.6** (DB Keywords) |
-| 🏦 宏觀異動 | `_check_macro_shifts()` | FRED (FredService) | 利率上升趨勢 / 殖利率曲線倒掛 |
-| 💰 現金管理 | `_check_dynamic_cash()` | SettingsService + VIX | **現金比例 > 目標值** (經 VIX/通膨調節) |
-| 💡 知識提煉 | `_poll_single_source("readwise")` | ReadwiseHighlights | `requires_action=True` |
-| ⚡ 外部事件 | `process_event()` | Webhooks (MktRecap/TV) | **即時觸發** |
+| # | 維度 | 方法 | 資料源 | 門檻 | 頻率 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | 📊 VIX 體制 | `_check_vix_anomaly()` | MarketDataService | Adaptive Z-Score (2.5σ) | 每次 tick |
+| 2 | 📉 持倉異動 | `_check_position_moves_v2()` | TransactionService | 日內跌 > 5% 或漲 > 8% | 每次 tick |
+| 3 | 📰 突發新聞 | `_check_breaking_news_v2()` | Tavily (SearchService) | **加權分數 ≥ 0.6** (DB Keywords) | 每 10 分鐘 |
+| 4 | 🏦 宏觀異動 | `_check_macro_shifts()` | FRED (FredService) | 利率上升趨勢 / 殖利率曲線倒掛 | 每小時 |
+| 5 | 🔄 主動輪詢 | `_check_active_sources()` → `_poll_single_source()` | ReadwiseHighlights 等 | `requires_action=True` | 每次 tick |
+| 6 | 🌍 全球宏觀/地緣政治 | `_check_global_macro_events()` | Tavily 搜尋 | 事件偵測 | 每 30 分鐘 |
+| 7 | ⚖️ 風控一致性 | `_check_risk_consistency()` | RiskManager | 槓桿/現金一致性 | 每次 tick |
+| 8 | 💰 資本部署 | `_handle_cash_deployment_logic()` | SettingsService + VIX | 超額現金（經 VIX/通膨調節） | 每次 tick |
+| 9 | 🖥️ 基礎設施健康 | `_check_infrastructure_health()` | 內部服務可用性 | 服務異常偵測 | 每次 tick（Celery `crontab(minute="*")`＝每分鐘，非每5分鐘） |
+| 10 | 📊 配置偏移 | `_check_allocation_drift()` | PortfolioAggregator | 偏離目標 >5% | 每次 tick |
+| ⚡ | 外部事件 | `on_realtime_event()` → `process_event()` | Polygon WebSocket / Webhooks | **即時觸發** | 即時 |
+
+- **優先級判定**：上表門檻僅為初步分類；實際優先級由 `_escalate()` 呼叫 SentinelAgent（LLM, fast tier）**即時動態判定**（P0-P5），維度內建優先級僅在 LLM 呼叫失敗時作為 fallback。
+- **智能冷卻**：實際去重鍵為 `signal_id`（`metadata::jsonb` containment 查詢），非 title+content hash；24 小時窗口數字正確。
 
 #### 2.1.0a 預約單防禦機制 (Pending Order Guard — v6.1)
 
@@ -92,8 +102,8 @@
 * **每維度錯誤隔離 (Per-Dimension Error Isolation)**: 任一維度失敗不影響其他維度。
   1. **GCP (Cloud Run)**: 透過 `Cloud Scheduler` 每分鐘發送 HTTP Request 觸發 API Endpoint。
   2. **智能冷卻 (Smart Cool-down)**: 
-    - 每次觸發前查詢 `event_logs` 資料表。
-    - 若 24 小時內存在完全相同 (Title + Content Hash) 的警報，則自動抑制，避免疲勞轟炸。
+    - 每次觸發前查詢 `event_logs` 資料表，以 `signal_id`（`metadata::jsonb` containment）為去重鍵。
+    - 若 24 小時內存在相同 `signal_id` 的警報，則自動抑制，避免疲勞轟炸。
 
 #### 2.1.1 突發新聞加權與風險關鍵字機制 (Dimension 3)
 
@@ -118,7 +128,7 @@
 
 ##### 2.1.1a 動態關鍵字探索 (Dynamic Keyword Discovery — v5.2.0)
 
-系統支援從 3 個來源自動探索新關鍵字，每週日自動執行：
+系統支援從 3 個來源自動探索新關鍵字，Celery beat 排程為**每週一 07:00**自動執行（`src/infrastructure/celery_app.py` `keyword_refine` task；原文件誤植為週日）：
 
 ```mermaid
 graph LR
@@ -365,14 +375,25 @@ Inspired by Daniel Kahneman's *Thinking, Fast and Slow*, the system is divided i
 - **Immediate Path**: Webhooks and Critical alerts bypass all buffers.
 - **T3 Direct Dispatch (v9.0)**: Sentinel directly coordinates `NotificationService` via `_dispatch_notifications_direct()` to bypass microservice HTTP overhead.
 
-| Dimension | Method | Source | Threshold |
-| :--- | :--- | :--- | :--- |
-| VIX Regime | `_check_vix_anomaly()` | MarketDataService | Adaptive Z-Score / VIX > 25 |
-| Position Moves | `_check_position_moves()` | TransactionService | Drop > 5% or Spike > 8% |
-| Breaking News | `_check_breaking_news()` | Tavily (SearchService) | **Weighted score ≥ 0.6** (DB keywords) |
-| Macro Shifts | `_check_macro_shifts()` | FRED | Fed rate up / Yield curve inversion |
-| Dynamic Cash | `_check_dynamic_cash()` | SettingsService + VIX | **Cash Ratio > Target** (VIX/CPI Adjusted) |
-| Readwise Insights | `_poll_single_source("readwise")` | ReadwiseHighlights | `requires_action=True` |
+> [!NOTE]
+> **2026-07-12 correction**: audited against `process_tick()` (L226-297) — the system actually implements **10 monitoring dimensions**, not the 6 listed below in the original doc. Table updated to match code.
+
+| # | Dimension | Method | Source | Threshold | Frequency |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | VIX Regime | `_check_vix_anomaly()` | MarketDataService | Adaptive Z-Score (2.5σ) | every tick |
+| 2 | Position Moves | `_check_position_moves_v2()` | TransactionService | Drop > 5% or Spike > 8% | every tick |
+| 3 | Breaking News | `_check_breaking_news_v2()` | Tavily (SearchService) | **Weighted score ≥ 0.6** (DB keywords) | every 10 min |
+| 4 | Macro Shifts | `_check_macro_shifts()` | FRED | Fed rate up / Yield curve inversion | hourly |
+| 5 | Active Polling | `_check_active_sources()` → `_poll_single_source()` | ReadwiseHighlights etc. | `requires_action=True` | every tick |
+| 6 | Global Macro/Geopolitical | `_check_global_macro_events()` | Tavily search | event detection | every 30 min |
+| 7 | Risk Consistency | `_check_risk_consistency()` | RiskManager | leverage/cash consistency | every tick |
+| 8 | Capital Deployment | `_handle_cash_deployment_logic()` | SettingsService + VIX | **Cash Ratio > Target** (VIX/CPI Adjusted) | every tick |
+| 9 | Infrastructure Health | `_check_infrastructure_health()` | internal service availability | service anomaly | every tick (Celery `crontab(minute="*")` = every minute, not every 5 min) |
+| 10 | Allocation Drift | `_check_allocation_drift()` | PortfolioAggregator | drift > 5% from target | every tick |
+| ⚡ | External Events | `on_realtime_event()` → `process_event()` | Polygon WebSocket / Webhooks | immediate | real-time |
+
+- **Priority**: not statically bound per dimension — `_escalate()` calls the SentinelAgent (LLM, fast tier) to dynamically classify P0-P5 per trigger; the dimension's built-in priority is only a fallback if the LLM call fails.
+- **Cooldown**: dedup key is actually `signal_id` (JSONB containment on `metadata`), not a title+content hash.
 
 #### 2.1 Weighted Risk Keyword System
 - **Storage**: `risk_keywords` table with `keyword`, `weight` (0-1), `category`, `hit_count`, `is_active`, `source`.

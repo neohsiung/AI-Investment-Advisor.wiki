@@ -62,7 +62,7 @@ tags: [sentinel, risk, monitoring, service-layer]
 | 6 | Global Geopolitical | 每 30 min | Tavily 搜尋 | P2 |
 | 7 | Risk Consistency | 每次 tick | 槓桿/現金一致 | P1 |
 | 8 | Capital Deployment | 每次 tick | 超額現金 | P4 |
-| 9 | Infrastructure Health | 每 5 min | 服務可用性 | P1 |
+| 9 | Infrastructure Health | 每次 tick（**2026-07-12 校正**：Celery `crontab(minute="*")`＝每分鐘，非每5分鐘） | 服務可用性 | P1 |
 | 10 | Allocation Drift | 每次 tick | 偏離 >5% | P3 |
 
 **關鍵特性：**
@@ -70,6 +70,7 @@ tags: [sentinel, risk, monitoring, service-layer]
 - **場景邏輯 (Scenario Logic)**：關稅→庫存回補、PPA→AI Energy、FSD→Physical AI 三種主題觸發
 - **緊急防禦 (Emergency Protocol)**：全用戶清倉 + SQQQ 自動對沖，門檻可從 Settings 動態調整
 - **通知分發**：透過 NotificationSettingsManager 查詢用戶偏好通道，零硬編碼
+- **優先級標註（上表）為初步分類**：實際優先級由 SentinelAgent（LLM, fast tier）於 `_escalate()` 動態判定，上表數字僅為 LLM 呼叫失敗時的 fallback 分類
 
 ### 2. RiskKeywordService (`src/services/risk_keyword_service.py`, 666 行)
 
@@ -88,10 +89,18 @@ tags: [sentinel, risk, monitoring, service-layer]
 ### 3. RiskManager (`src/infrastructure/risk_manager.py`, 230 行)
 
 **動態風控門檻 (Rule #8)：**
-- `max_daily_trades`：過去 30 天日均 + 1.5σ
-- `loss_streak_limit`：連續虧損次數 (預設 3)
-- `holding_days_limit`：持倉天數上限 (預設 21 天)
-- `loss_pct_threshold`：虧損百分比門檻 (預設 15%)
+
+> [!NOTE]
+> **2026-07-12 校正**：門檻並非單一預設值，實際依 `risk_profile` 設定分級（Conservative/Balanced 與 Aggressive 兩組預設不同）：
+
+| 門檻 | Conservative/Balanced 預設 | Aggressive 預設 |
+|:---|:---:|:---:|
+| `max_daily_trades` | 3 | 5 |
+| `loss_streak_limit`（連續虧損次數） | 2 | 3 |
+| `holding_days_limit`（持倉天數上限） | 14 天 | 30 天 |
+| `loss_pct_threshold`（虧損百分比門檻） | 10% | 20% |
+
+- 皆可由使用者於 Settings 個別覆寫（`ai_max_daily_trades`、`cb_loss_streak`、`cb_loss_pct`、`cb_holding_days`）。
 
 **熔斷機制 (Circuit Breaker)：**
 1. 檢查連續虧損次數 (history-based)

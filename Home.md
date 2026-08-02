@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-07-19 | v7.0 | **The Swarm Workflow Refactor**: Implemented `DAGExecutor` for parallel node processing, granular three-level caching, dynamic model tier routing, and JSON-based local cold backups. Added `test_dag_nodes.py`. | Antigravity |
 | 2026-06-14 | v6.2 | **Bug Fix Release**: Fixed 4 issues — (1) TransactionRecord schema allowed qty=0/price=0 for DEPOSIT, (2) Transaction API date field mapped wrong column (`date`→`trade_date`), (3) Performance history NaN leverage caused all-zero output, (4) Dashboard agent performance missing `await` on async function. Added unit tests.
 **錯誤修復版本**：修復 4 個問題 — (1) TransactionRecord schema 允許 DEPOSIT 的 qty=0/price=0, (2) Transaction API date 欄位映射錯誤, (3) 績效歷史 NaN leverage 導致全零輸出, (4) Dashboard agent performance 缺少 await。新增單元測試。 | Hermes Agent |
 | 2026-04-05 | v6.0 | **The B2C SaaS Evolution**: Implemented Multi-tenant Subscriptions (`BillingService`), Proactive Alerting (`SensoryAgent` + Web Push), Rate-Limit Fallbacks, and PII Scrubbing Middleware for Production-readiness. | Antigravity |
@@ -57,18 +58,22 @@ mindmap
 - **[快速啟動與操作指南](快速啟動與操作指南-Quickstart-User-Guide)**: 如何在 5 分鐘內建置環境並透過 Docker Compose 啟動全端點。
 - **[環境設定與本地開發](環境設定與本地開發-Environment-Local-Dev)**: 掌握 Python Async I/O 除錯技巧與本地端 VS Code 配置。
 - **[服務層開發指南](服務層開發指南-Service-Layer-Blueprints)**: 學習系統特有的 Service / Repository 模式，以及如何註冊一個新的 Agent 到 Swarm 體系。
+- **[動態模型分層路由](動態模型分層路由-Dynamic-Tier-Routing)**: 深入了解 Fast/Smart/Advanced 3-Tier 降級引擎與費率控制策略。
 - **[測試與外部服務整合](測試與外部服務整合-Testing-External-Services)**: 了解如何模擬 (Mock) LLM 回應以撰寫可靠的單元測試，達成 100% 錯誤路徑覆蓋。
 
 ### 📐 架構師 (Architect - Blueprints)
 *聚焦於高併發系統設計、微服務邊界劃分、以及為何選擇如此混搭 (PostgreSQL + Redis + pgvector) 的數據庫拓樸。*
 - **[系統全景圖](系統全景圖-System-Landscape)**: 系統 C4 模型拓樸，展示 Webhook 觸發、Agent 喚醒與券商下單的全局數據流向。
 - **[架構哲學](架構哲學-Architectural-Philosophies)**: 探討 Clean Architecture 與 Domain-Driven Design (DDD) 在本專案中的落地權衡與決策 (ADR)。
+- **[DAG工作流引擎架構](DAG工作流引擎架構-DAG-Workflow-Engine)**: 剖析並行執行層、多層快取設計與 Map-Reduce 拓樸的技術實作。
+- **[通知管線重構](通知管線重構-Notification-Pipeline-Refactor)**: 說明事件分級過濾、噪音抑制與 Telegram / Email 雙通道非同步架構。
 - **[底層通信協議](智能體調度與通訊規範-Agentic-Orchestration-Specs)**: 詳解 Model Context Protocol (MCP) 與 Swarm 內部 Tool Calling 的通訊標準。
 - **[哨兵與評議會架構](哨兵與評議會架構-Sentinel-Council-Architecture)**: 剖析 Fast/Smart/Advanced 3-Tier 降級引擎與碎形辯論機制的底層實作。
 
 ### 🛡️ 維護者 (Maintainer - Governance)
 *確保所有程式碼提交與知識累積符合最高標準，負責資安基線、依賴項審計與效能監控。*
 - **[文件規範 (Wiki Standard)](文件規範-Wiki-Standard)**: 維護專案知識的「單一真理點」，確保連結扁平化與雙語雙軌並行的高一致性。
+- **[冷備份與可觀測性](冷備份與可觀測性-Cold-Backup-Observability)**: 說明本地日誌冷備份 `workflow_cold_backup.jsonl` 機制與 OTel / SigNoz 的系統指標打點。
 - **[系統可觀測性與通知規範](系統可觀測性與通知規範-Observability-Notification-Standards)**: 定義 OTel 打點、SigNoz 集中監控以及通知服務非同步化的標準。
 - **[資料庫設計與代碼規範](資料庫設計與代碼規範-Database-Git-Standards)**: 嚴格執行 Schema Migration 審查、原子化 Commit (Atomic Commits) 紀律。
 - **[資安管理與基礎映像檔規範](資安管理與基礎映像檔規範-Security-and-Base-Image-Standard)**: 從 Docker Hardened Image 選型到 .env 密鑰隔離的最高指導方針。

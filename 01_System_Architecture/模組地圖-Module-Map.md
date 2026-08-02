@@ -179,7 +179,12 @@ src/
 │   ├── nlp/
 │   ├── scheduler/
 │   ├── streams/
-│   ├── workflow/
+│   ├── workflow/              # DAG 引擎基礎設施
+│   │   ├── base.py            # Node 基底與 AgentNode/CodeNode
+│   │   ├── cache.py           # 三層快取 (Memory -> Redis -> SQLite)
+│   │   ├── executor.py        # 拓撲排序與分層並行執行器
+│   │   ├── portfolio_dag.py   # Portfolio/SingleTicker/Opportunity DAGs
+│   │   └── stages.py          # Legacy 非同步管線階段
 │   ├── celery_app.py
 │   ├── streaming_scheduler.py
 │   ├── lane_manager.py
@@ -199,7 +204,11 @@ src/
 │   │   │   ├── dashboard.py
 │   │   │   ├── llm_settings.py
 │   │   │   ├── settings.py
-│   │   │   └── transactions.py
+│   │   │   ├── transactions.py
+│   │   │   ├── backtest.py
+│   │   │   ├── council.py
+│   │   │   ├── loop_health.py
+│   │   │   └── ticker_universe.py
 │   │   └── schemas/
 │   └── cost_dashboard_api.py
 │

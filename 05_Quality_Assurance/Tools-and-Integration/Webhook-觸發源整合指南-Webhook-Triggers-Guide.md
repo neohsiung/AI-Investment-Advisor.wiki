@@ -71,9 +71,8 @@
 
 ## 🟣 三、維運、系統與業務觸發 (Ops & Business)
 
-### 11. GitHub Webhooks (Vibe Coding Trigger)
-- **價值**: 監控策略代碼庫的 Push 或 Issue 建立，喚醒 Engineer Agent 處理 Bug。
-- **設定**: GitHub Repo -> Settings -> Webhooks -> Payload URL (`/callback/github`)。
+> [!NOTE]
+> **2026-07-12**：原「GitHub Webhooks (Vibe Coding Trigger)」項目已移除——稽核確認 `/callback/github` 端點、GitHub adapter 均未實作，非現階段產品範圍，故從規格移除而非補建。
 
 ### 12. Sentry (系統異常攔截)
 - **價值**: 當 Market Data API (如 FMP) 服務異常，觸發 Advisor 自動切換備援 (Fallback) 數據源。
