@@ -6,6 +6,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-08-02 | v1.2 | 修正 §2.5 設定端點：移除從未實作的 `accounts/{account_id}/settings/{key}` 系列，改列實際的 `/api/v1/settings` 批次讀寫端點（含同步寫入修正說明）。 | Hermes Agent |
 | 2026-04-18 | v1.1 | **Comprehensive Sync (The Great Sync)**: 補齊 `Auth` (Google OAuth/JWT) 與 `Chat` (SSE Streaming) 核心端點規範。 | Antigravity |
 | 2026-04-06 | v1.0 | **[NEW]** 首次建立：整合 v9.0 系統所有 MCP Server RESTful 端點規範；`X-API-Key` 認證標準；`account_id` 多租戶路由；Webhook 入站規範；健康檢查端點格式；OpenAPI schema 生成指引。 | Antigravity |
 
@@ -99,11 +100,16 @@ Content-Type: application/json
 
 ### 2.5 設定 (Settings)
 
+> [!WARNING]
+> 2026-08-02 稽核：本節先前列的 `/api/v1/accounts/{account_id}/settings` 系列端點（per-key `PUT`、webhook-key rotate）在目前程式碼中**不存在**，`account_id` 路徑參數也未實作。實際端點是下表的批次讀寫，掛載於 `src/api/v1/router.py:63`（`prefix="/settings"`）。
+
 | Method | Path | 說明 |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/accounts/{account_id}/settings` | 取得所有設定 |
-| `PUT` | `/api/v1/accounts/{account_id}/settings/{key}` | 更新單一設定值 |
-| `POST` | `/api/v1/accounts/{account_id}/settings/webhook-key/rotate` | 輪換 `webhook_api_key` |
+| `GET` | `/api/v1/settings` | 取得使用者所有設定（缺核心鍵時自動觸發 `initialize_user_settings()`）|
+| `POST` | `/api/v1/settings` | **批次**儲存設定（`SettingsBulkSaveRequest`）。2026-08-02 起改為**同步寫入**：呼叫端能拿到真實寫入結果，不再是 fire-and-forget 的 `BackgroundTasks`（券商憑證、交易模式、kill switch 皆走此端點，是全系統最關鍵的寫入路徑之一）。|
+| `GET` | `/api/v1/settings/models` | 取得可用 AI 模型清單（OpenRouter）|
+| `POST` | `/api/v1/settings/test-notification` | 透過 TelegramAdapter 發送測試通知 |
+| `GET`/`POST` | `/api/v1/settings/llm/*` | LLM 多供應商設定（獨立掛載，見 `llm_settings.py`）|
 
 ### 2.6 Webhook 入站端點 (Inbound Webhooks)
 
@@ -198,7 +204,7 @@ Content-Type: application/json
 - **Health**: `GET /health` (no auth) — CI/K8s probe
 - **Portfolio**: `GET /api/v1/accounts/{account_id}/portfolio`
 - **Notify**: `POST /api/v1/notify`
-- **Settings**: `PUT /api/v1/accounts/{account_id}/settings/{key}`
+- **Settings**: `GET`/`POST /api/v1/settings` (bulk; no `account_id` path param — see §2.5)
 - **Webhooks**: `POST /webhook/{source}` (X-API-Key required)
 
 ### Response Format

@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-08-02 | v2.1 | 新增「5. 2026-08-02 事故殘留項」：eToro 憑證修復輪次中發現但未修的 6 項殘留（ORM session 收尾、錯誤排程指向、AttributeError 死角、未 commit 檔案、Hermes 側用量異常）。 | Hermes Agent |
 | 2026-04-06 | v2.0 | **v8.x/v9.0 大清算**：標記已完成項目（Rule #10 Safe-SQL CI ✅、asyncpg 全面導入 ✅、RiskConsistencyGuard ✅、SecretRedactor ✅、account_id 多租戶 ✅）；新增 B2C 三個新技術債項目。 | Antigravity |
 | 2026-02-18 | v1.1.1 | Mark Test Coverage Gaps as completed | Antigravity |
 | 2026-02-18 | v1.1.0 | Mark AsyncIO integration as completed | Antigravity |
@@ -83,6 +84,29 @@
   - 描述: 4 Pod 展開後，`/health` endpoint Mock 強制抽出至正式 liveness/readiness probe spec。
   - 優先級: 中
 
+### 5. 2026-08-02 事故殘留項 (Found But Not Fixed This Round)
+
+> 本次 eToro 憑證 + 風控事故修復輪次中發現，但確認超出本輪範圍、留待後續處理的項目。
+
+- [ ] **Repository session 生命週期 Stage 3 未做**：
+  - 描述: 8 個 ORM repository 尚未統一改用 `session_scope()`；另有 6 處 service 層殘留的 `close_session()` 呼叫可清除。純衛生性——正確性已在 Stage 2 達成（session 已改為 per-instance，不再共享全域 session）。
+  - 優先級: 低
+- [ ] **`weekly-report-trigger` 排程指向錯誤 task**：
+  - 描述: 目前指向 `dispatch_market_intelligence`，看起來不是週報任務，應指向週報生成邏輯。屬先前既有問題，非本輪範圍。
+  - 優先級: 中
+- [ ] **`SentinelService.close()` 有一處必炸的 `AttributeError`**：
+  - 描述: `sentinel_service.py:1684` 呼叫 `self.settings_service.repo.close_session()`，但 `SettingsService` 實際暴露的屬性是 `settings_repo`（`settings_service.py:25`），不是 `repo`。因為包在 `try/except` 裡（`close()` 本體），例外被吞掉只留一行 warning log，`keyword_service` 的 close 也連帶跳過，不會中斷服務，但每次呼叫 `close()` 都在默默出錯。
+  - 優先級: 中
+- [ ] **114 個檔案未 commit**：
+  - 描述: alembic migrations、prompts、READMEs 等，皆為先前 session 的既有工作，本輪 eToro/風控修復未觸碰，需另外審查後決定是否併入。
+  - 優先級: 中
+- [ ] **Hermes 側：`advisor-prod` 虛擬金鑰重試風暴**：
+  - 描述: 22,755 次失敗、無 backoff。與 smart tier 付費 fallback（sonnet-5 576 次呼叫）用量高於免費主模型（glm-5.2 382 次呼叫）並列的用量異常，兩者皆在本 repo 的觸發範圍內（非 Hermes 基礎設施本身的問題）。
+  - 優先級: 中
+- [ ] **Hermes 側：`hermes-daily-model-check` 排程疑似斷更**：
+  - 描述: `lastRunAt` 每天仍更新，但 log 自 2026-07-19 起無新條目，需確認排程實際有無執行內容或只是心跳。
+  - 優先級: 低
+
 ---
 
 <a id="en"></a>
@@ -116,6 +140,15 @@ This document tracks current technical debt and planned technical optimizations.
 - [ ] **Next.js Migration**: Streamlit → Next.js App Router (B2C Phase 2).
 - [ ] **account_id Isolation Linting**: CI rule for missing account_id in Repository calls.
 - [ ] **K8s Health Probe Spec**: Formal liveness/readiness probe spec for 4-pod deployment.
+
+### 5. Found But Not Fixed This Round (2026-08-02 Incident)
+
+- [ ] **Repository session lifecycle Stage 3**: 8 ORM repositories still not on `session_scope()`; 6 leftover service-layer `close_session()` calls to remove. Hygiene only — Stage 2 already fixed correctness (sessions are per-instance now).
+- [ ] **`weekly-report-trigger` points at the wrong task**: Currently calls `dispatch_market_intelligence`, not weekly-report logic. Pre-existing, out of this round's scope.
+- [ ] **Guaranteed `AttributeError` in `SentinelService.close()`**: `sentinel_service.py:1684` calls `self.settings_service.repo.close_session()`, but `SettingsService` exposes `settings_repo`, not `repo`. Swallowed by a `try/except`, so it never breaks the service, but every `close()` call silently fails.
+- [ ] **114 uncommitted files**: alembic migrations, prompts, READMEs from prior sessions, untouched by this round's eToro/risk fixes.
+- [ ] **Hermes-side: `advisor-prod` virtual-key retry storm**: 22,755 failures, no backoff; alongside smart-tier paid fallback (sonnet-5, 576 calls) outpacing the free primary model (glm-5.2, 382 calls). Both triggered from within this repo.
+- [ ] **Hermes-side: `hermes-daily-model-check` schedule possibly stalled**: `lastRunAt` updates daily but the log has no new entries since 2026-07-19.
 
 ## 🔗 Bidirectional Links
 

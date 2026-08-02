@@ -79,6 +79,7 @@
  - [[快速啟動與操作指南-Quickstart-User-Guide|快速啟動與操作指南]]
  - [[環境設定與本地開發-Environment-Local-Dev|環境設定與本地開發]]
  - [[系統設定與金鑰管理-System-Configuration|系統設定與金鑰管理]]
+ - [[eToro憑證設定-Etoro-Credentials-Setup|eToro 憑證設定 (eToro Credentials Setup)]]
  - [[冷備份與可觀測性-Cold-Backup-Observability|冷備份與可觀測性 (Cold Backup & Observability)]]
  - [[系統可觀測性與通知規範-Observability-Notification-Standards|可觀測性面板操作指南]]
  

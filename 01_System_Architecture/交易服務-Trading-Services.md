@@ -2,13 +2,14 @@
 title: 交易服務 (Trading Services)
 description: 交易執行服務 — eToro、IBKR、Broker 工廠、自動化交易
 tags: [pad, trading, service-layer, broker, etoro, ibkr]
-version: 1.0.0
+version: 1.2.0
 created: 2026-05-04
-updated: 2026-05-04
+updated: 2026-08-02
 ---
 
 | 日期 (Date) | 版本 (Version) | 變更說明 (Description) | 作者 (Author) |
 | :--- | :--- | :--- | :--- |
+| 2026-08-02 | v1.2.0 | BrokerFactory 改為指紋快取（可自動失效）並修正 demo 預設；新增 TradingProtectionsService 說明；行數校正；補 2026-08-02 eToro 憑證事故條目。 / BrokerFactory now uses fingerprint-based cache invalidation and a fail-safe demo default; added TradingProtectionsService section; line counts corrected; added 2026-08-02 eToro credential incident entry. | Hermes Agent |
 | 2026-06-20 | v1.1.0 | 迭代 eToro 服務說明，加入多租戶動態 API 基底網址與安全 loopback 埠口死鎖檢查邏輯。 / Updated eToro service docs with multi-tenant dynamic API base URL and port-aware loopback deadlock check logic. | Antigravity |
 
 ---
@@ -170,11 +171,12 @@ graph TD
 - **過量現金再投資**: 偵測現金比例過高後自動降低執行閾值
 - **Council 決策處理**: `process_council_decision()` 使用 `extract_actions` skill 解析決策文字
 
-### 3.2 EtoroService (`src/services/etoro_service.py`, 1,168 行)
+### 3.2 EtoroService (`src/services/etoro_service.py`, 1,253 行)
 
 eToro 券商完整實作，透過 eToro Public API v1 或 Local Bridge 通訊：
-- **憑證管理**: 優先級 Arg → DB Settings (加密儲存) → 環境變數
+- **憑證管理**: 優先級 Arg → DB Settings (加密儲存) → 環境變數。**兩個欄位不可互換**：`etoro_api_key` → header `x-api-key`；`etoro_user_key` → header `x-user-key`（`_get_headers()`, 第 170 行）。完整實測對應表見 [eToro 憑證設定](../06_SRE_Observability/eToro憑證設定-Etoro-Credentials-Setup)。
 - **動態 API 基底網址 (Dynamic Base URL)**: 支援從 `settings` 資料庫中載入租戶專屬的 `etoro_api_base_url` 或 `etoro_base_url` 設定，符合多租戶由用戶自定義配置原則。
+- **Portfolio 快取**: `_fetch_portfolio_raw()` 將 `_cached_portfolio` 快取 60 秒（第 1175-1222 行），降低重複請求對 eToro API 的呼叫頻率。
 - **安全 Loopback 死鎖阻擋 (Loopback Deadlock Check)**: 僅在連向 loopback 主機（`localhost`/`127.0.0.1`）且埠口與目前服務（預設 `8000`）相同時才進行死鎖阻擋，允許開發者在本地使用不同埠口（如 `8080`）對接 eToro mock 服務。
 - **帳戶查詢**: `get_account()` 從 clientPortfolio 計算 NLV (淨值) = Cash + Market Value
 - **持倉查詢**: `get_positions()` 支援 AggregatedMirror/clientPortfolio 兩種回應格式
@@ -197,13 +199,22 @@ Full implementation for eToro broker, communicating via eToro Public API v1 or L
 - **History Sync**: `sync_history()` de-duplicates using signatures (`trade_date_action_quantity_price`), supporting initial syncs.
 
 
-### 3.3 BrokerFactory (`src/services/broker_factory.py`, 90 行)
+### 3.3 BrokerFactory (`src/services/broker_factory.py`, 197 行)
 
 靜態工廠模式，根據使用者設定建立 broker 實例：
 - 支援的 broker type: `etoro`, `ibkr`
 - 預設讀取使用者的 `preferred_broker` 設定
-- 快取實例避免重複初始化 (per user per type)
 - `get_enabled_brokers()` 檢查 `enable_etoro` / `enable_ibkr` 設定
+
+**快取機制（2026-08-02 修正）**：
+
+> [!WARNING]
+> 舊版是「純 `cache_key -> instance` 且無失效機制」的快取 —— 憑證或 `etoro_mode` 改變後，直到 process 重啟前都不會生效，且 `api`/`worker_1`/`worker_2`/`beat` 是各自獨立 process、各自有快取，設定寫入路徑（`BackgroundTasks`）又是 fire-and-forget，無法跨 process 主動失效。**此 bug 已修復**，見下方。
+
+- **設定指紋 (fingerprint) 快取**：快取值改為 `cache_key -> (fingerprint, instance)`；`_fingerprint()`（第 49-57 行）對 `{api_key, user_key, mode, base_url}`（或 IBKR 的 `{host, port}`）算 SHA-256 雜湊，只做比對、不記錄、不外流憑證。每次 `get_broker()` 都先讀最新設定算出新指紋，指紋不符就重建，因此**在單一 process 內天生不會有快取過期問題**，不需要跨 process 協調。
+- **`invalidate(user_id=None, broker_type=None)`**（第 60-79 行）：手動清除快取，供設定寫入路徑與測試使用；不帶參數清全部。
+- **demo 預設 (fail-safe)**：`etoro_mode` 設定缺漏時，預設值 2026-08-02 由 `"real"` 改為 `"demo"`（第 116 行），與 `settings_service.initialize_user_settings()` 及 mem0 整合的既有預設對齊 —— 設定缺漏絕不應等同真實下單。
+- **`TRADING_MODE` 全域覆寫**：環境變數，僅接受 `paper`/`live`；為 `paper` 時強制覆蓋所有使用者的 `etoro_mode` 為 `demo`（第 22-28、117-122 行）。詳見 [eToro 憑證設定 §4](../06_SRE_Observability/eToro憑證設定-Etoro-Credentials-Setup)。
 
 ### 3.4 IBKRService (`src/services/ibkr_service.py`, ~88 行)
 
@@ -216,6 +227,26 @@ Full implementation for eToro broker, communicating via eToro Public API v1 or L
 - **說明**: 
   - `CompositorService` 負責將來自多個 Agent Swarm 的交易置信度進行加權合成，產生最終的資產配置評分。
   - `ConfidenceRebalanceService` 則根據置信度得分與目前投資組合持股狀況，計算所需的再平衡交易訂單，並將其傳遞給 `AutomatedTradingService` 執行。
+
+### 3.6 TradingProtectionsService (`src/services/trading_protections_service.py`, 346 行)
+
+宣告式交易保護（P4.2），下單前檢查，資料來源為 P1 的 `decision_outcomes` 表（真實已解決結果，非自評）。由 `AutomatedTradingService.evaluate_and_execute_trade()`（`automated_trading_service.py:114`）與 webhook 健康檢查（`webhook_service.py:783`）呼叫 `check(ticker, action)`：
+
+- **三條 BUY 側規則**（僅檢查 BUY，SELL 永遠不被這三條擋）：
+  - **全域回撤停機**：近期已解決 BUY 決策的平均 alpha 低於門檻 → 暫停全站新 BUY
+  - **個股虧損冷卻**：該標的最近一次已解決 BUY 決策虧損 → 冷卻期內暫停該標的新單
+  - **連續虧損鎖定**：最近 N 筆已解決 BUY 決策全部虧損 → 全面暫停新 BUY
+- **SELL 側僅一條規則，且 fail-open**：sell-churn guard 只計算「完成的來回次數」（SELL 後又 BUY 回同標的），分批出場不會誤擋；查詢失敗一律放行 —— churn 防護是加分項，不能變成無法出場的理由。
+- **fail-closed vs fail-open 的分工（2026-08-02）**：BUY 側三條規則查詢失敗時**擋下**（fail-closed，`check()` 第 180-194 行）；SELL 側查詢失敗時**放行**（fail-open，第 172-178 行）。兩者刻意不對稱：擋 BUY 不會把人鎖在部位裡，但擋 SELL 會。
+- **無法辨識的 action 一律拒絕**：下游「非 BUY 即 SELL」（`OrderAction.BUY if action.upper() == "BUY" else OrderAction.SELL`），WebSocket 手動下單又是 client 直傳且必定自動執行（confidence_score=10，無核准卡），因此無法辨識的字串必須在此攔下，否則會變成未經風控的真實賣單。
+- **設定可覆寫**：`protection_max_drawdown_alpha_pct`、`protection_drawdown_lookback_n`、`protection_ticker_cooldown_days`、`protection_consecutive_loss_lockout_n`、`protection_sell_churn_*` 皆可由 per-user settings 覆寫，讀取失敗 fallback 回模組常數（即現行保守值）。
+
+[English]
+Declarative pre-trade protections (P4.2), sourced from the real (not self-graded) `decision_outcomes` table. Called via `check(ticker, action)` from both `AutomatedTradingService` and the webhook health-check path.
+- Three BUY-side rules (global drawdown halt, per-ticker cooldown, consecutive-loss lockout) never gate SELL — protections must never trap a user in a losing position.
+- The single SELL-side rule (churn guard) counts completed sell→buy round trips, not raw SELL count, so scaling out in tranches is never blocked; it fails OPEN on any query error.
+- BUY-side rules fail CLOSED on error (2026-08-02) — asymmetric by design, since blocking a BUY is safe but blocking a SELL is not.
+- An unrecognized action is refused outright, because the downstream order path treats anything that isn't literally "BUY" as a live SELL.
 
 ---
 
@@ -273,6 +304,22 @@ sequenceDiagram
 ---
 
 ## 6. 已知問題與修復 (Known Issues & Fixes)
+
+### 2026-08-02: eToro 憑證誤判 + Broker 快取未失效 + 風控 fail-open
+
+**問題**：三個獨立問題疊加，導致真實交易憑證被清空並退化到本地迴圈：
+1. 硬編碼的「金鑰前綴看起來像 mock」偵測，把真實 opaque key 誤判為假資料並清空 —— 詳見 [eToro 憑證設定](../06_SRE_Observability/eToro憑證設定-Etoro-Credentials-Setup)。
+2. `BrokerFactory` 舊版快取無失效機制，憑證清空後即使修正資料庫，process 內快取仍是舊（空）憑證，直到重啟。
+3. `RiskManager.check_constraints()` 對 `ai_trading_enabled` 直接呼叫 `.lower()`，遇到 JSON boolean 存值時 `AttributeError`，且 `TradingProtectionsService.check()` 舊版任何查詢例外都 fail-open（含 BUY 側），兩者疊加讓風控在最需要擋單的時候失效。
+
+**修復**：
+- `BrokerFactory` 改為設定指紋快取（見 §3.3），移除硬編碼前綴偵測。
+- `RiskManager.check_constraints()` 改用 `str(enabled).lower()`（`risk_manager.py:104-105`）。
+- `TradingProtectionsService.check()` 的 BUY 側規則改 fail-closed，SELL 側維持 fail-open（見 §3.6）。
+
+**測試**：本輪修復隨附單元測試，見對應 commit `58a5c3f4`、`b1e2bce4`、`a357689f`、`976635e6`。
+
+---
 
 ### 2026-06-14: Performance History NaN Leverage
 

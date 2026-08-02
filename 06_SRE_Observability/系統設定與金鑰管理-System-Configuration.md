@@ -34,6 +34,7 @@
 - API Key 加密儲存於 PostgreSQL `settings` 資料表（`type="password"` 遮蔽）。
 - 優先序：資料庫設定 > `.env` 環境變數。
 - **禁止** 明文存入 `.env` 提交至 Git。
+- eToro **實際上是兩個獨立欄位**（`etoro_api_key` / `etoro_user_key`），對應到不同 header 且不可互換；交易模式（demo/real）由 `etoro_mode` 控制，非 `TRADING_MODE`。完整對應表與實測結果見 [eToro 憑證設定](eToro憑證設定-Etoro-Credentials-Setup)。
 
 ### 風控參數 (Risk Controls)
 

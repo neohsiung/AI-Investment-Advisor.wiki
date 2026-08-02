@@ -48,7 +48,7 @@ tags: [sentinel, risk, monitoring, service-layer]
 
 ## 核心服務
 
-### 1. SentinelService (`src/services/sentinel_service.py`, 2140 行)
+### 1. SentinelService (`src/services/sentinel_service.py`, 2467 行)
 
 **10 大監控維度：**
 
@@ -71,6 +71,7 @@ tags: [sentinel, risk, monitoring, service-layer]
 - **緊急防禦 (Emergency Protocol)**：全用戶清倉 + SQQQ 自動對沖，門檻可從 Settings 動態調整
 - **通知分發**：透過 NotificationSettingsManager 查詢用戶偏好通道，零硬編碼
 - **優先級標註（上表）為初步分類**：實際優先級由 SentinelAgent（LLM, fast tier）於 `_escalate()` 動態判定，上表數字僅為 LLM 呼叫失敗時的 fallback 分類
+- **重複觸發防護（2026-08-02 修正）**：`portfolio-rebalance-trigger` beat 排程與 `sentinel-minutely-tick` 呼叫同一個 `process_tick()`，`*/30 8-16 Mon-Fri` 的 :00/:30 恰好命中付費 Tavily 分支（:00 另撞 FRED），每交易日約 18 次重複付費呼叫。已移除該重複排程，並在 `process_tick()` 內加上以「使用者+分鐘」為鍵的 Redis `SETNX` 鎖（TTL 120s、刻意不主動釋放、Redis 失效時 fail-open）。使用者主動觸發的再平衡改走 `force=True` 以繞過鎖。
 
 ### 2. RiskKeywordService (`src/services/risk_keyword_service.py`, 666 行)
 
@@ -86,7 +87,7 @@ tags: [sentinel, risk, monitoring, service-layer]
 - 自動種子 (seed defaults) → 3 來源發現 → 去重插入 → 修剪 (max 1000) → 精煉 (衰減/提升)
 - 5 分鐘 TTL 快取，減少 DB 查詢
 
-### 3. RiskManager (`src/infrastructure/risk_manager.py`, 230 行)
+### 3. RiskManager (`src/infrastructure/risk_manager.py`, 237 行)
 
 **動態風控門檻 (Rule #8)：**
 
@@ -106,6 +107,9 @@ tags: [sentinel, risk, monitoring, service-layer]
 1. 檢查連續虧損次數 (history-based)
 2. 檢查持倉深度套牢 (position-based)
 3. 觸發時自動 `ai_trading_enabled = false`
+
+> [!WARNING]
+> **`ai_trading_enabled` 型別坑（2026-08-02 修正）**：`settings.value` 是 JSON 欄位，可能存成 JSON boolean（例如 Streamlit 分頁直接寫入 Python `bool`），舊版 `check_constraints()` 對讀出值直接呼叫 `.lower()`，遇到 boolean 會 `AttributeError` —— 等於**每次 `execute_order()` 都炸掉**。已改為 `str(enabled).lower()`（第 104-105 行）。此欄位仍應以字串 `"true"`/`"false"` 寫入，勿寫入 JSON boolean。
 
 ### 4. PortfolioGuard (`src/domain/portfolio_guard.py`, 51 行)
 
