@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-08-12 | v2.2 | **更正一項錯誤宣稱**：「Redis 標準化 已於 2026-04-05 完成 ✅」只涵蓋記憶層，連線層從未標準化，並直接導致 2026-08-10 交易迴圈停擺三天。新增「6. 2026-08-07~12 事故群與殘留項」。 | Claude Opus 5 |
 | 2026-08-02 | v2.1 | 新增「5. 2026-08-02 事故殘留項」：eToro 憑證修復輪次中發現但未修的 6 項殘留（ORM session 收尾、錯誤排程指向、AttributeError 死角、未 commit 檔案、Hermes 側用量異常）。 | Hermes Agent |
 | 2026-04-06 | v2.0 | **v8.x/v9.0 大清算**：標記已完成項目（Rule #10 Safe-SQL CI ✅、asyncpg 全面導入 ✅、RiskConsistencyGuard ✅、SecretRedactor ✅、account_id 多租戶 ✅）；新增 B2C 三個新技術債項目。 | Antigravity |
 | 2026-02-18 | v1.1.1 | Mark Test Coverage Gaps as completed | Antigravity |
@@ -25,9 +26,24 @@
 ### 1. 基礎設施優化 (Infrastructure)
 
 - [x] **Redis 標準化**:
-  - 描述: `CognitiveMemoryManager` (Phase 7) 已導入 Redis 緩 Tree + PostgreSQL double-write。LTM TTL 已按 `cognitive_memories.importance_score` 自適應。
-  - 狀態: 已於 2026-04-05 完成 ✅
+  - 描述: `CognitiveMemoryManager` (Phase 7) 已導入 Redis 緩存 + PostgreSQL double-write。LTM TTL 已按 `cognitive_memories.importance_score` 自適應。
+  - 狀態: **記憶層**部分已於 2026-04-05 完成 ✅；**連線層**直到 2026-08-10 才完成 ✅
   - 優先級: 中
+
+  > ⚠️ **2026-08-12 更正**：本項原本標記為「已於 2026-04-05 完成 ✅」，那是**錯的**，
+  > 而且這個錯誤有實際代價。當時完成的只有「記憶層使用 Redis」，**連線管理從未標準化**：
+  > 全庫 14 處各自呼叫 `redis.from_url()`，其中只有 1 處會關閉。
+  >
+  > 2026-08-10 因此發生事故：`/health` 端點每次請求建立一個 `redis.asyncio` client 卻
+  > 從不關閉（`redis==5.0.1` 的 async `Connection` 沒有 `__del__`，GC 無法回收 socket），
+  > 30 秒一次的健康檢查每天洩漏 2880 條連線，約三天打滿 `maxclients=10000`，
+  > 兩個 Celery worker 死亡、**交易迴圈停擺三天**。實測 API 曾持有 10,003 條連線。
+  >
+  > 真正的連線層標準化是 `src/infrastructure/cache/redis_client.py`（2026-08-10 新增），
+  > 詳見 [Redis連線池](../01_System_Architecture/Redis連線池-Redis-Connection-Pool.md)。
+  >
+  > **教訓**：本清單上的「✅ 已完成」若只涵蓋原始描述的一部分，就會讓後續的人跳過檢查。
+  > 標記完成時請寫清楚「完成的是哪一部分」。
 - [ ] **ElasticSearch 整合集 (Phase 2)**:
   - 描述: 當資料量增長至臨界點時，實作 `ElasticsearchSearchEngine` 以提供更強大的日誌分析能力。
   - 優先級: 低
@@ -106,6 +122,35 @@
 - [ ] **Hermes 側：`hermes-daily-model-check` 排程疑似斷更**：
   - 描述: `lastRunAt` 每天仍更新，但 log 自 2026-07-19 起無新條目，需確認排程實際有無執行內容或只是心跳。
   - 優先級: 低
+
+### 6. 2026-08-07~12 事故群與殘留項
+
+本輪四起事故有**同一個成因**：系統回報健康、數字看起來合理，實際上什麼都沒做。
+詳見 [靜默失敗防治](靜默失敗防治-Fail-Silent-Prevention.md)。
+
+**已修（2026-08-10~12）**
+
+- [x] Redis 連線洩漏 → 交易迴圈停擺三天。API 連線數自 10,003 降至 2。
+- [x] 監控只看 dispatcher：`.delay()` 送出即回報成功，最後兩天 95 次派工 vs 2 次執行。已加入 dispatcher/child 落差偵測與子任務期望值。
+- [x] 信心分數是 ticker 雜湊：DB 存原始廠商模型名，而端點是只服務 tier alias 的 LiteLLM proxy，每次 400 後退回 `_fallback_score()`。約 65% 的買進分數是捏造的。
+- [x] 三道 BUY 護欄靜默失效：`decision_outcomes` 為 0 筆，而護欄在資料少於三筆時 `return None`。
+- [x] 賣單以寫死的 `confidence_score=100` 送出，必定越過門檻而無人監督。
+- [x] 30 分鐘冷卻存在 instance dict 上，跨行程完全無效。
+
+**未修 / 待決策**
+
+- [ ] **架構描述三方互相矛盾**：`AGENTS.md` 已更正為 4 個評分代理人，但 wiki 多處仍寫「7-agent swarm」或「10 個 Debate 代理人」。需一次掃過對齊。
+  - 優先級: 中
+- [ ] **三份回測實作並存**：`backtest_service.py`（LLM 逐日，實為 agent 準確度產生器）、`backtesting_engine.py`（61 行）、`portfolio_backtest_engine.py`（真正的事件驅動引擎）。需先決定哪份是正統再合併。
+  - 優先級: 中
+- [ ] **同一設定值散在五處**：`settings` 表、`.env`、程式預設、`litellm-config.yaml`、`llm_tier_bindings`，優先序不一致且未文件化。
+  - 優先級: 中
+- [ ] **eToro token 無 demo 權限**：`TRADING_MODE=paper` 下所有 broker 呼叫回 `InsufficientPermissions`，紙上交易驗證路徑因此走不通。需在 eToro 開發者後台啟用虛擬帳戶存取。
+  - 優先級: 高（阻擋上線前驗證）
+- [ ] **系統從未成交過**：`transactions` 的 `entry_category='trade'` 至今 0 筆。訂單路徑已接通但未經實證。
+  - 優先級: 高
+- [ ] **`smart`/`advanced` tier 延遲 75~89 秒**：免費優先排序的代價（GLM-5.2 為推理模型）。app 端 per-candidate timeout 為 120 秒，可用但不寬裕。
+  - 優先級: 低（已知取捨，非缺陷）
 
 ---
 

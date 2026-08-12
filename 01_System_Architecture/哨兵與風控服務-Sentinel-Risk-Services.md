@@ -73,6 +73,27 @@ tags: [sentinel, risk, monitoring, service-layer]
 - **優先級標註（上表）為初步分類**：實際優先級由 SentinelAgent（LLM, fast tier）於 `_escalate()` 動態判定，上表數字僅為 LLM 呼叫失敗時的 fallback 分類
 - **重複觸發防護（2026-08-02 修正）**：`portfolio-rebalance-trigger` beat 排程與 `sentinel-minutely-tick` 呼叫同一個 `process_tick()`，`*/30 8-16 Mon-Fri` 的 :00/:30 恰好命中付費 Tavily 分支（:00 另撞 FRED），每交易日約 18 次重複付費呼叫。已移除該重複排程，並在 `process_tick()` 內加上以「使用者+分鐘」為鍵的 Redis `SETNX` 鎖（TTL 120s、刻意不主動釋放、Redis 失效時 fail-open）。使用者主動觸發的再平衡改走 `force=True` 以繞過鎖。
 
+#### 再平衡護欄（2026-08-11 修正，三個缺陷）
+
+上述 2026-08-02 的註記提到「`_handle_rebalance_logic` 的 30 分鐘 debounce 無效」，
+當時未修。2026-08-11 一併處理，三個缺陷各自都足以對實盤造成非預期下單：
+
+1. **賣單分數是寫死的常數**：`evaluate_and_execute_trade(confidence_score=100)`，
+   正規化後為 10.0，**必定**越過自動執行門檻。等於每次集中度再平衡都在無人監督下
+   賣出真實部位，而其依據（權重 ≥ 25%）從未經過回測。
+   現改由 `ExitCompositorService` 產生真實綜合分數（四因子：未實現損益 0.30、
+   集中度 0.25、動能反轉 0.25、風險 0.20），集中度只是其中一項——**權重超標但
+   論點未破的部位不再自動平倉**。詳見
+   [賣出信心評分](../03_Backend_Intelligence/賣出信心評分-Exit-Confidence-Scoring.md)。
+2. **cooldown 跨行程無效**：狀態存在 `self.last_fire_time`（instance dict），而
+   `SentinelService` 每個 Celery task（`tasks.py`）與每次 webhook 請求都重建，
+   窗口從未跨行程生效。改為 Redis `SET NX EX`，並依情境選擇方向：
+   **再平衡 fail-closed**（重複賣單不可逆），**告警 fail-open**（漏掉 P0 比重複通知糟）。
+3. **順序顛倒**：時間戳蓋在「空觸發檢查」**之前**，導致無事可做的 tick 也會啟動
+   30 分鐘冷卻並壓掉下一次真實觸發。
+
+共用 helper 為 `_acquire_cooldown(name, seconds, fail_open)`，`_escalate()` 亦已改用。
+
 ### 2. RiskKeywordService (`src/services/risk_keyword_service.py`, 666 行)
 
 **三大關鍵字發現來源：**

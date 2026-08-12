@@ -161,15 +161,36 @@ graph TD
 ### 3.1 AutomatedTradingService (`src/services/automated_trading_service.py`, 443 行)
 
 自動化交易執行的核心引擎，負責：
-- **信心分數三階段決策**:
-  - `score < min_threshold` (default 3): 靜默跳過
-  - `score >= auto_threshold` (default 9): 自動執行
-  - `min ≤ score < auto`: 請求用戶核准 (5 分鐘逾時)
+- **信心分數三階段決策**（2026-08-11 起買賣門檻分離）:
+  - `score < auto_trade_min_threshold` (default 3.0): 靜默跳過
+  - **BUY** `score >= auto_trade_threshold` (**7.5**): 自動執行
+  - **SELL** `score >= auto_trade_threshold_sell` (**6.0**): 自動執行
+  - 兩者之間: 請求用戶核准 (5 分鐘逾時)
+  - 賣出門檻較低的理由：**不買只是少賺，不賣可能持續虧損**，兩種錯誤並不對稱。
+- **可交易資本上限** (2026-08-11): 部位以 `capital_policy.tradable_capital()` 計算，
+  而非帳戶真實權益。目前 `tradable_capital_usd = 100`（帳戶實際約 $1,048）。
+  詳見 [資本上限政策](資本上限政策-Capital-Policy.md)。
 - **權重式部位計算** (v7.0): 透過 `delta_weight × portfolio_value` 計算部位
-- **BUY 部位規模守衛**: 可用現金上限、單一部位比例上限 (default 10%)
+- **BUY 部位規模守衛**: 可用現金上限、單一部位比例上限
+  （**`max_single_position_pct` 已由 0.10 調為 0.20**——在 $100 資本下，0.10 的
+  每筆上限剛好等於 eToro 的 $10 最小單，任何往下鉗制都會跌破門檻而整筆略過，
+  系統會「評估通過卻什麼都不下」）
 - **SELL 持倉守衛**: 不超過實際持倉量
 - **過量現金再投資**: 偵測現金比例過高後自動降低執行閾值
+  （**2026-08-11 起限定 BUY**：原本以 rationale 字串比對，可能誤中內文提及現金的
+  賣單，等於「因為現金太多所以更容易平倉」，邏輯顛倒）
+- **策略驗證關卡** (2026-08-10): 實盤模式下，未通過回測的具名策略 BUY 直接擋、
+  SELL 降級為需核准。可交易資本 ≤ `small_test_capital_usd` 時豁免，資本調高即
+  自動恢復把關。詳見 [回測驗證關卡](../05_Quality_Assurance/回測驗證關卡-Backtest-Validation-Gate.md)。
+- **核准名額預算** (2026-08-11): `request_approval` 會在 Celery task 內阻塞最多
+  300 秒，而 production 僅 4 個並行槽、哨兵每分鐘觸發；`_ApprovalSlot` 以 Redis
+  限制同時等待數（預設 2），超額時寫入 `event_queue` 而非默默丟棄。
 - **Council 決策處理**: `process_council_decision()` 使用 `extract_actions` skill 解析決策文字
+
+> ⚠️ **現況**：訂單路徑已接通實盤 eToro 帳戶，但 `transactions` 中
+> `entry_category='trade'` **至今 0 筆**——本系統從未成交過任何一筆自動交易。
+> 目前 `.env` 有 `TRADING_MODE=paper` 煞車，且 eToro token 無 demo 權限，
+> 因此 paper 模式下所有 broker 呼叫會回 `InsufficientPermissions`。
 
 ### 3.2 EtoroService (`src/services/etoro_service.py`, 1,253 行)
 

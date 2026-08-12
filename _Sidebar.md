@@ -25,6 +25,8 @@
  - [[三層認知記憶系統-3-Tier-Cognitive-Memory-System|三層認知記憶系統]]
  - [[五階段非同步管線-5-Stage-Pipeline|五階段非同步管線]]
  - [[交易服務-Trading-Services|交易服務 (Trading Services)]]
+ - [[資本上限政策-Capital-Policy|資本上限政策 (Capital Policy)]] 🆕
+ - [[Redis連線池-Redis-Connection-Pool|Redis 連線池 (Redis Connection Pool)]] 🆕
  - [[儲存庫層-Repository-Layer|儲存庫層 (Repository Layer)]]
  - [[全局知識圖譜-Knowledge-Graph|全局知識圖譜 (Knowledge Graph)]]
  - [[其他關鍵服務-Other-Key-Services|其他關鍵服務]]
@@ -47,6 +49,8 @@
  - [[API端點規範-API-Endpoints-Standard|API 端點規範]]
  - [[Agent技能系統-Agent-Skills-System|Agent 技能系統]]
  - [[動態模型分層路由-Dynamic-Tier-Routing|動態模型分層路由 (Dynamic Tier Routing)]]
+ - [[賣出信心評分-Exit-Confidence-Scoring|賣出信心評分 (Exit Confidence Scoring)]] 🆕
+ - [[決策卡與核准流程-Decision-Card-Approval|決策卡與核准流程 (Decision Card & Approval)]] 🆕
  - [[Gamma成本優化規劃-Gamma-Cost-Optimization-Plan|Gamma 成本優化規劃]]
  - [[LLM成本追蹤與模型分層-LLM-Cost-Tracking|LLM 成本追蹤]]
  - [[代理人戰略協定-Agent-Swarm-Protocol|代理人戰略協定]]
@@ -70,6 +74,8 @@
  
  ## ✅ 品質保證 (Quality Assurance)
  - [[文件規範-Wiki-Standard|文件規範 (Wiki Standard)]]
+ - [[靜默失敗防治-Fail-Silent-Prevention|靜默失敗防治 (Fail-Silent Prevention)]] 🆕
+ - [[回測驗證關卡-Backtest-Validation-Gate|回測驗證關卡 (Backtest Validation Gate)]] 🆕
  - [[資料庫設計與代碼規範-Database-Git-Standards|資料庫設計與代碼規範]]
  - [[測試與外部服務整合-Testing-External-Services|測試與外部服務整合]]
  - [[設計模式全集-Design-Patterns-Compendium|設計模式全集]]
@@ -79,6 +85,7 @@
  - [[快速啟動與操作指南-Quickstart-User-Guide|快速啟動與操作指南]]
  - [[環境設定與本地開發-Environment-Local-Dev|環境設定與本地開發]]
  - [[系統設定與金鑰管理-System-Configuration|系統設定與金鑰管理]]
+ - [[LiteLLM分層路由-LiteLLM-Tier-Routing|LiteLLM 分層路由 (LiteLLM Tier Routing)]] 🆕
  - [[eToro憑證設定-Etoro-Credentials-Setup|eToro 憑證設定 (eToro Credentials Setup)]]
  - [[冷備份與可觀測性-Cold-Backup-Observability|冷備份與可觀測性 (Cold Backup & Observability)]]
  - [[系統可觀測性與通知規範-Observability-Notification-Standards|可觀測性面板操作指南]]
