@@ -104,7 +104,7 @@ graph TB
 
 ### BaseRepository 基礎類別
 
-位於 [`src/data/database.py`](database.py:17)，提供：
+位於 [`src/data/database.py`](src/data/database.py)，提供：
 
 - **Engine 管理**：透過全域 Engine Cache 避免重複建立連線
 - **Session 管理**：使用 `scoped_session` 提供執行緒安全的 ORM Session
@@ -136,7 +136,7 @@ def mock_db_health(mocker):
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/agent_repository.py`](agent_repository.py) |
+| **檔案** | [`src/repositories/agent_repository.py`](src/repositories/agent_repository.py) |
 | **介面** | `IAgentRepository` |
 | **實作** | `AlchemyAgentRepository` |
 | **資料表** | `agent_performance` |
@@ -154,7 +154,7 @@ def mock_db_health(mocker):
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/agent_state_repository.py`](agent_state_repository.py) |
+| **檔案** | [`src/repositories/agent_state_repository.py`](src/repositories/agent_state_repository.py) |
 | **介面** | `IAgentStateRepository` |
 | **實作** | `AlchemyAgentStateRepository` |
 | **資料表** | `agent_states` |
@@ -171,7 +171,7 @@ def mock_db_health(mocker):
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/data_repository.py`](data_repository.py) |
+| **檔案** | [`src/repositories/data_repository.py`](src/repositories/data_repository.py) |
 | **介面** | `IDataRepository` |
 | **實作** | `AlchemyDataRepository` |
 | **職責** | 提供 Dashboard 資料表預覽功能，含白名單驗證。依據 **Rule #10** 使用參數化 SQL 處理時間區間。 |
@@ -186,7 +186,7 @@ def mock_db_health(mocker):
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/feedback_repository.py`](feedback_repository.py) |
+| **檔案** | [`src/repositories/feedback_repository.py`](src/repositories/feedback_repository.py) |
 | **介面** | `IFeedbackRepository` |
 | **實作** | `AlchemyFeedbackRepository` |
 | **資料表** | `agent_feedback`, `agent_reviews` |
@@ -206,7 +206,7 @@ def mock_db_health(mocker):
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/market_data_repository.py`](market_data_repository.py) |
+| **檔案** | [`src/repositories/market_data_repository.py`](src/repositories/market_data_repository.py) |
 | **介面** | `IMarketDataRepository` |
 | **實作** | `AlchemyMarketDataRepository` |
 | **資料來源** | yfinance API（外部） |
@@ -227,7 +227,7 @@ def mock_db_health(mocker):
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/memory_repository.py`](memory_repository.py) |
+| **檔案** | [`src/repositories/memory_repository.py`](src/repositories/memory_repository.py) |
 | **介面** | `IMemoryRepository`（定義於 `src/domain/interfaces.py`，遵循 **Rule #1**） |
 | **實作** | `AlchemyMemoryRepository` |
 | **資料表** | `reports` |
@@ -244,7 +244,7 @@ def mock_db_health(mocker):
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/redis_memory_repository.py`](redis_memory_repository.py) |
+| **檔案** | [`src/repositories/redis_memory_repository.py`](src/repositories/redis_memory_repository.py) |
 | **介面** | `IMemoryRepository` |
 | **實作** | `RedisMemoryRepository` |
 | **資料來源** | Redis（Hash + Sorted Set） |
@@ -268,7 +268,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/prompt_repository.py`](prompt_repository.py) |
+| **檔案** | [`src/repositories/prompt_repository.py`](src/repositories/prompt_repository.py) |
 | **介面** | `IPromptRepository` |
 | **實作** | `AlchemyPromptRepository` |
 | **資料表** | `prompt_history` |
@@ -284,7 +284,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/report_repository.py`](report_repository.py) |
+| **檔案** | [`src/repositories/report_repository.py`](src/repositories/report_repository.py) |
 | **介面** | `IReportRepository` |
 | **實作** | `AlchemyReportRepository` |
 | **資料表** | `reports` |
@@ -300,7 +300,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/risk_keyword_repository.py`](risk_keyword_repository.py) |
+| **檔案** | [`src/repositories/risk_keyword_repository.py`](src/repositories/risk_keyword_repository.py) |
 | **介面** | `IRiskKeywordRepository` |
 | **實作** | `AlchemyRiskKeywordRepository` |
 | **資料表** | `risk_keywords` |
@@ -324,7 +324,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/sentinel_repository.py`](sentinel_repository.py) |
+| **檔案** | [`src/repositories/sentinel_repository.py`](src/repositories/sentinel_repository.py) |
 | **介面** | `ISentinelRepository` |
 | **實作** | `AlchemySentinelRepository` |
 | **資料表** | `sentinel_thresholds`, `event_logs` |
@@ -344,7 +344,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/settings_repository.py`](settings_repository.py) |
+| **檔案** | [`src/repositories/settings_repository.py`](src/repositories/settings_repository.py) |
 | **介面** | `ISettingsRepository` |
 | **實作** | `AlchemySettingsRepository`（ORM 模式） |
 | **資料表** | `settings`（透過 ORM `Setting` Model） |
@@ -364,7 +364,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/snapshot_repository.py`](snapshot_repository.py) |
+| **檔案** | [`src/repositories/snapshot_repository.py`](src/repositories/snapshot_repository.py) |
 | **介面** | `ISnapshotRepository` |
 | **實作** | `AlchemySnapshotRepository` |
 | **資料表** | `daily_snapshots` |
@@ -382,7 +382,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/transaction_repository.py`](transaction_repository.py) |
+| **檔案** | [`src/repositories/transaction_repository.py`](src/repositories/transaction_repository.py) |
 | **介面** | `ITransactionRepository` |
 | **實作** | `AlchemyTransactionRepository` |
 | **資料表** | `transactions`, `daily_snapshots`, `cash_flows` |
@@ -406,7 +406,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/user_repository.py`](user_repository.py) |
+| **檔案** | [`src/repositories/user_repository.py`](src/repositories/user_repository.py) |
 | **介面** | `IUserRepository` |
 | **實作** | `AlchemyUserRepository` |
 | **資料表** | `users`, `user_identities` |
@@ -426,7 +426,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/vector_repository.py`](vector_repository.py) |
+| **檔案** | [`src/repositories/vector_repository.py`](src/repositories/vector_repository.py) |
 | **介面** | `IVectorRepository` |
 | **實作** | `AlchemyVectorRepository` |
 | **資料表** | `memory_embeddings`, `council_minutes` |
@@ -447,7 +447,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/verification_repository.py`](verification_repository.py) |
+| **檔案** | [`src/repositories/verification_repository.py`](src/repositories/verification_repository.py) |
 | **介面** | `IVerificationRepository` |
 | **實作** | `AlchemyVerificationRepository`（ORM 模式） |
 | **資料表** | `channel_verifications`（透過 ORM `ChannelVerification` Model） |
@@ -467,7 +467,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/usage_repository.py`](usage_repository.py) |
+| **檔案** | [`src/repositories/usage_repository.py`](src/repositories/usage_repository.py) |
 | **資料表** | `api_usage_logs` |
 | **職責** | 紀錄 LLM Token 消耗、API 調用次數、B2C 訂閱配額管理 |
 
@@ -477,7 +477,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/pulse_repository.py`](pulse_repository.py) |
+| **檔案** | [`src/repositories/pulse_repository.py`](src/repositories/pulse_repository.py) |
 | **資料表** | `social_pulse_snapshots` |
 | **職責** | 儲存來自 Twitter/Reddit 等外部內容的情緒指標與熱度快照 |
 
@@ -487,7 +487,7 @@ memory:report:{user_id}:{report_type}:index            → Sorted Set (時間索
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`src/repositories/vector_cache_repository.py`](vector_cache_repository.py) |
+| **檔案** | [`src/repositories/vector_cache_repository.py`](src/repositories/vector_cache_repository.py) |
 | **職責** | 提供 Embedding 的 Fast-Cache，減少重複向量運算成本 |
 
 ---

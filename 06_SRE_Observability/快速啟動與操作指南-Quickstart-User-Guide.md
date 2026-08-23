@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-08-23 | v5.0 | **更正系統入口埠口**（區分 dev/prod，prod 正門是 `127.0.0.1:8088` 而非 `localhost:80`，dev nginx 不發佈埠口）；**新增 §0.1 健康檢查與重啟**（`show_health` 具 exit code 可當關卡、熱重啟只重建三個服務、`.env` 改動需 `--force-recreate`、冷啟前必須確認 `NGROK_DOMAIN` 在 `.env` 裡）。 | Claude Opus 5 |
 | 2026-04-06 | v4.0 | **v8.x/v9.0 更新**：Futu 移除；Telegram 雙向互動新增；`X-API-Key` webhook 標準；Next.js Dashboard 說明；ITierRouter 設定流程；`webhook_api_key` 動態路由；GROQ 語音新增；`account_id` B2C 隔離；FastAPI Auth Hub 流程；Python 3.11 Only。 | Antigravity |
 | 2026-02-20 | v3.5 | Production Ready: 標準化內部連結。 | Neo |
 | 2026-02-15 | v3.4 | 新增 LINE Bot 與 Sentinel 監控設定。 | Neo |
@@ -18,12 +19,74 @@
 
 ## 0. 系統入口 (System Entry Points)
 
+> [!IMPORTANT]
+> **2026-08-23 更正**：本表原本列的埠口有數項與實際發佈的不符，且沒有區分 dev 與 prod。
+> 兩套環境的埠口不同，且 prod 全部綁在 `127.0.0.1`（不對外）。以 `docker-compose*.yml` 的
+> `ports:` 為準。
+
+**Production（`./start.sh prod`）**
+
 | 入口 | URL | 說明 |
 | :--- | :--- | :--- |
-| **Next.js Dashboard** | `http://localhost:3000` | B2C SaaS 主前端（WebSocket 即時）|
-| **Streamlit Dashboard** | `http://localhost:8501` | 開發者工具、Agent 沙盒 |
-| **FastAPI / MCP Server** | `http://localhost:8000` | API 後端、Webhook 端點 |
-| **通知微服務** | `http://localhost:8001` | 多通道通知（內部使用）|
+| **Gateway（唯一正門）** | `http://127.0.0.1:8088` | nginx，所有對外流量的入口。**不是 `localhost:80`** —— 特權埠需要 vmnetd helper，已改綁 8088 |
+| **Next.js Dashboard** | `http://127.0.0.1:3001` | B2C SaaS 主前端 |
+| **FastAPI / MCP Server** | `http://127.0.0.1:8000` | API 後端、Webhook 端點 |
+| **SigNoz** | `http://localhost:8080` | APM 監控 |
+
+**Development（`./start.sh dev`）**
+
+| 入口 | URL | 說明 |
+| :--- | :--- | :--- |
+| **Next.js Dashboard** | `http://localhost:3001` | |
+| **FastAPI / MCP Server** | `http://localhost:8001` | 注意與 prod 的 8000 不同 |
+| **n8n** | `http://localhost:5678` | |
+| **ngrok 檢視器** | `http://localhost:4040` | |
+
+> dev 的 nginx **不發佈任何 host 埠口**，直接打上面的服務即可。
+
+---
+
+## 0.1 健康檢查與重啟 (Health Checks & Restarts)
+
+### `./start.sh health` 可以當自動化關卡
+
+`show_health` **會回傳 exit code**，所以可以直接寫進腳本：
+
+```bash
+./start.sh health || { echo "cluster unhealthy"; exit 1; }
+```
+
+它檢查全部九個 `advisor_prod_*` 容器、Redis 佇列型別、DB 連線，以及 n8n workflow 的啟用狀態。
+
+### `prod` 有兩條路徑，差別很大
+
+| 情況 | `./start.sh prod` 的行為 |
+| :--- | :--- |
+| 叢集**已在執行** | **熱重啟**：只 `docker rm -f` 並重建 `celery_beat` / `worker_1` / `worker_2` 三個服務。**api、ngrok、ui、gateway 完全不動** |
+| 叢集**未執行** | **冷啟**：`up --build -d --remove-orphans`，全部重建 |
+
+> [!WARNING]
+> **改了 `.env` 想讓它生效，熱重啟不夠。**
+> Docker 的 `env_file` 只在**建立容器時**讀取一次，`docker start` / `docker restart` 都不會重讀。
+> 熱重啟只重建三個服務，所以 api 會繼續帶著舊的 `FINNHUB_WEBHOOK_SECRET`、
+> ngrok 會繼續帶著舊的 `NGROK_AUTHTOKEN` 無限 crash-loop（`ERR_NGROK_107`），
+> 而 `TRADING_MODE` 的變更只到 worker/beat —— **實盤與紙上交易腦裂**。
+>
+> 要讓 `.env` 全面生效：`./start.sh stop` 再 `./start.sh prod`。
+
+### 冷啟前的檢查清單
+
+```bash
+grep -c '^NGROK_DOMAIN=' .env    # 必須為 1
+```
+
+`docker-compose.prod.yml` 的 ngrok 服務是 `command: http --url=${NGROK_DOMAIN} ...`。
+`NGROK_DOMAIN` 若不在 `.env` 裡，compose 會渲染出空的 `--url=`，隧道起不來，
+**所有 inbound webhook（Finnhub、Telegram）全斷**。曾經發生過這個變數只存在於
+執行中容器的 `Cmd`、不在 `.env` 裡的狀況 —— 那種情況下一旦 `stop`，值就只能回 ngrok 後台找。
+
+> `./start.sh stop` 對應 `docker compose down --remove-orphans`，**不帶 `-v`**，named volume 保留。
+> **`./start.sh prune` 是 `docker system prune -af --volumes`，會刪掉資料庫。**
 
 ---
 
@@ -198,11 +261,17 @@ sequenceDiagram
 
 ### System Entry Points
 
+Production (`./start.sh prod`) — everything binds to `127.0.0.1`:
+
 | Service | URL | Note |
 |:---|:---|:---|
-| Next.js Dashboard | `http://localhost:3000` | B2C main frontend, WebSocket real-time |
-| Streamlit | `http://localhost:8501` | Dev tools, Agent sandbox |
-| FastAPI/MCP | `http://localhost:8000` | API backend, Webhooks |
+| Gateway (front door) | `http://127.0.0.1:8088` | nginx. NOT `localhost:80` — the privileged port needs a vmnetd helper |
+| Next.js Dashboard | `http://127.0.0.1:3001` | B2C main frontend |
+| FastAPI/MCP | `http://127.0.0.1:8000` | API backend, Webhooks |
+| SigNoz | `http://localhost:8080` | APM |
+
+Development (`./start.sh dev`): dashboard `:3001`, API `:8001`, n8n `:5678`,
+ngrok inspector `:4040`. The dev nginx publishes no host port at all.
 
 ### Key v4.0 Changes
 

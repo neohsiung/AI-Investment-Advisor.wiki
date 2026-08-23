@@ -103,6 +103,29 @@ end
 | **Council** | 評議會仲裁 | `async def run()` 碎形辯論 | 加權辯論結論 | `council_adapter.py` |
 | **Skill: extract_actions** | 結構化翻譯員 | 解析評議文本 → 符合交易規格的 JSON | 結構化交易指令 | `skills/extract_actions/` |
 
+### 2.1 編制對照：三個數字都對，但各指不同子系統 (Roster Reconciliation)
+
+> [!IMPORTANT]
+> Wiki 各處出現過「11 roles」「10 個 Debate 代理人」「7-agent swarm」「4 個評分代理人」四種說法，
+> `AGENTS.md` 一度把後兩者以外的說法都判為「程式未實作的設計」。**實際上四個數字都對得上程式碼**，
+> 只是各自描述不同的子系統。以下為 2026-08-23 直接讀原始碼核對的結果，日後請以本表為準。
+>
+> Four different agent counts appear across the docs. All four are real — they
+> describe different subsystems. Verified against source on 2026-08-23.
+
+| 數字 | 指的是什麼 | 成員 | 依據 |
+| :--- | :--- | :--- | :--- |
+| **10** | **Council 辯論陣容**（單標的分析 DAG 的 Layer 1，`asyncio` 並行） | Macro、Momentum、Fundamental、Sentiment、Thematic、Risk、Sentinel + 三個買方 Scout（Momentum Scout、Fundamental Scout、Macro Scout） | `src/infrastructure/workflow/portfolio_dag.py` 的 `SingleTickerAnalysisDAG.AGENT_ROSTER`；與 `council_service.py:525` 的 `agent_names` 完全一致 |
+| **7** | **分析型 agent**（上表扣掉三個 Scout） | Macro、Momentum、Fundamental、Sentiment、Thematic、Risk、Sentinel | `council_service.py:524` 的程式註解「12 核心 Agents（3 個 Scout + 7 分析 + CIO + Engineer）」 |
+| **4** | **買進信心加權評分集成**（與辯論是不同階段） | Fundamental 0.35、Momentum 0.25、Sentiment 0.20、Risk 0.20 | `src/services/confidence_compositor_service.py` 的 `self.agent_weights` |
+| **11** | 本頁 §2 的角色表 —— 職能編制，含 CIO、Council、Narrative Drift 與 `extract_actions` skill，不是任何單一執行路徑的參與者名單 | 見 §2 | 本頁 §2 |
+
+**賣出**走的是另一條路：`ExitCompositorService`，因子與買進側不同，不套用上面的 4 個權重
+（Exits are scored separately by `ExitCompositorService` on different factors）。
+
+> **為什麼會亂**：辯論陣容（10）與評分集成（4）在文件裡都被叫做「代理人」，但一個是產生
+> 論述的並行節點、另一個是把論述壓成單一分數的加權器。引用數字時請一併指明子系統。
+
 ### 3. 全非同步編排 (Async Swarm Orchestration — v6.0)
 
 ```mermaid

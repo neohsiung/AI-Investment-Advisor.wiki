@@ -2,9 +2,9 @@
 title: 回測驗證關卡 (Backtest Validation Gate)
 description: 實盤自動執行前的策略驗證門檻、小額實測豁免與自動恢復
 tags: [backtest, validation, risk, trading]
-version: 1.0.0
+version: 1.1.0
 created: 2026-08-12
-updated: 2026-08-12
+updated: 2026-08-23
 ---
 
 # 🚦 回測驗證關卡 (Backtest Validation Gate)
@@ -13,6 +13,7 @@ updated: 2026-08-12
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-08-23 | v1.1.0 | **新增 §6.1 兩份回測實作的分工**：技術債清單上的「三份回測實作並存」已過期 —— 實際只剩兩份，且做的是不同的事，不該合併。 | Claude Opus 5 |
 | 2026-08-12 | v1.0.0 | 初版。記錄 `strategy_validation_service.py` 與小額實測豁免。 | Claude Opus 5 |
 
 ---
@@ -90,6 +91,26 @@ updated: 2026-08-12
 - `src/services/concentration_strategy.py` — 把集中度規則表達成可回測的 `signal_fn`
 - `src/services/portfolio_backtest_engine.py` — 既有的事件驅動引擎（含手續費、滑價、停損）
 - `backtest_runs` / `backtest_equity_points` — 早已建表但在 2026-08-12 前從未寫入
+
+### 6.1 兩份回測實作的分工（2026-08-23 核對）
+
+技術債清單長期記著一條「**三份回測實作並存，需先決定哪份是正統**」。
+2026-08-23 直接讀原始碼核對後：**這條已經過期**。實際只剩兩份，而且它們做的是**不同的事**，
+合併是錯的動作。
+
+| 檔案 | 它是什麼 | 誰在用 |
+| :--- | :--- | :--- |
+| `src/services/portfolio_backtest_engine.py` | **正統的策略回測器**。事件驅動、逐 bar 模擬：現金、單一部位、手續費、滑價、停損、固定比例部位大小、權益曲線。策略是可插拔的決定性 `signal_fn(bar_index, ohlcv)`，**不是**逐 bar 呼叫 LLM | `api/v1/endpoints/backtest.py`、`webhook_service.py`、`concentration_strategy.py`、本頁的 `strategy_validation_service.py`（經 `backtest_repository` 讀 `backtest_runs`）、前端 `frontend/src/app/backtest` |
+| `src/services/backtest_service.py` | **不是回測器**。逐日呼叫 LLM 的 agent 準確度／回饋樣本產生器，產出餵給 `EvaluationService` | 只有 `infrastructure/tasks.py` 的 `weekly_validation` task |
+| ~~`src/services/backtesting_engine.py`~~ | **檔案早已不存在**，`tests/unit/core/test_memory_module_boundaries.py` 的 `DELETED_MODULES` 會確保它不會被復活 | — |
+
+`portfolio_backtest_engine.py` 的模組 docstring 本身就寫明了這個分工。
+**本頁的驗證關卡讀的是前者的產出**（`backtest_runs`），與後者無關。
+
+> 這條技術債剩下的唯一真實成本是**命名**：`backtest_service.py` 這個名字會讓人以為它是回測器。
+> 若日後要處理，正確的動作是更名（例如 `agent_accuracy_service.py`），不是合併。
+
+---
 
 ---
 

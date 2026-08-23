@@ -149,5 +149,5 @@ nothing blocked and nothing to notice — a silent black hole.
 
 ## 🔗 相關頁面 (Related)
 
-- [賣出信心評分](賣出信心評分-Exit-Confidence-Scoring.md)
+- [賣出信心評分](賣出信心評分-Exit-Confidence-Scoring)
 - [交易服務](../01_System_Architecture/交易服務-Trading-Services.md)

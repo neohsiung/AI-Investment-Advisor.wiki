@@ -60,7 +60,7 @@ graph TB
 
 ### `IntentClassifier`
 
-**檔案位置**：[`src/infrastructure/nlp/intent_classifier.py`](intent_classifier.py)
+**檔案位置**：[`src/infrastructure/nlp/intent_classifier.py`](src/infrastructure/nlp/intent_classifier.py)
 
 **實作介面**：`IIntentClassifier`（定義於 `src/domain/interfaces.py`）
 

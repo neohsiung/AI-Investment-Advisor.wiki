@@ -1,7 +1,7 @@
 # LLM 設定使用手冊
 
 > **適用版本**：投資顧問系統 Phase C（多提供商多模型架構 v2.0）
-> **相關設計文件**：[`docs/architecture/multi_provider_multi_model_design.md`](多模型多提供商設計-Multi-Provider-Multi-Model-Design)
+> **相關設計文件**：[多模型多提供商設計](多模型多提供商設計-Multi-Provider-Multi-Model-Design)
 > **入口**：Next.js 前端 → `/settings` → 「AI 引擎」面板
 
 ---

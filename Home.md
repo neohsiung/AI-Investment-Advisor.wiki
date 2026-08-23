@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-08-23 | v7.1 | **PR #50 文件收尾**：補齊金鑰輪換流程與「只改 `.env` 會靜默孤兒化密文」的坑、設定優先序定案（`settings` 表最高，`TRADING_MODE` 為刻意反向例外）、migration 鏈與 ORM parity、n8n 匯入備份與 `SKIP_N8N_IMPORT`、CI 契約（綠 log 不等於測試跑過）、健康檢查與冷熱重啟差異；更正系統入口埠口；建立代理人編制唯一對照表（10 / 7 / 4 / 11 各指不同子系統）；修復 65 條斷鏈。 | Claude Opus 5 |
 | 2026-07-19 | v7.0 | **The Swarm Workflow Refactor**: Implemented `DAGExecutor` for parallel node processing, granular three-level caching, dynamic model tier routing, and JSON-based local cold backups. Added `test_dag_nodes.py`. | Antigravity |
 | 2026-06-14 | v6.2 | **Bug Fix Release**: Fixed 4 issues — (1) TransactionRecord schema allowed qty=0/price=0 for DEPOSIT, (2) Transaction API date field mapped wrong column (`date`→`trade_date`), (3) Performance history NaN leverage caused all-zero output, (4) Dashboard agent performance missing `await` on async function. Added unit tests.
 **錯誤修復版本**：修復 4 個問題 — (1) TransactionRecord schema 允許 DEPOSIT 的 qty=0/price=0, (2) Transaction API date 欄位映射錯誤, (3) 績效歷史 NaN leverage 導致全零輸出, (4) Dashboard agent performance 缺少 await。新增單元測試。 | Hermes Agent |

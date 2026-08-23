@@ -1,7 +1,7 @@
 # Ollama 本地模型安裝與設定指南
 
 > **適用版本**：投資顧問系統 Phase C（多提供商多模型架構）
-> **相關設計文件**：[`docs/architecture/multi_provider_multi_model_design.md`](多模型多提供商設計-Multi-Provider-Multi-Model-Design)
+> **相關設計文件**：[多模型多提供商設計](多模型多提供商設計-Multi-Provider-Multi-Model-Design)
 
 ---
 

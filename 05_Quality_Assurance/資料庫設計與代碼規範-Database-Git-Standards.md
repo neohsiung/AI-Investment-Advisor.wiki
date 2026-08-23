@@ -2,6 +2,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-08-23 | v6.0 | **新增 §1.2 Migration 鏈與 ORM parity**：記錄 prod 是 `create_all()` + stamp 起家、`alembic upgrade head` 從未對空資料庫跑過的事實，以及 `019_fresh_install_parity` 與 `alembic check` 41 diff → 0 的收斂過程。 | Claude Opus 5 |
 | 2026-04-06 | v5.0 | **v8.x 規範更新**：Rule #10 Safe-SQL-Only 正式強制（CI 驗證）；`NUMERIC(18,8)` 強制要求；新增 `channel_verifications`、`llm_usage_logs`、`cognitive_memories` 表說明；`SettingsService` Gateway 規則補充；Trunk-based Commit 說明；`litellm==1.83.3` 依賴鎖定；Async-First (v4.1 → v5.0) 全面落地確認（964 tests/0 failures）。 | Antigravity |
 | 2026-02-18 | v4.1.0 | **UUID Multi-Identity & Async**: Standardized on UUID identities and non-blocking I/O patterns. | Neo |
 | 2026-02-17 | v4.0.0 | **Full Migration to PostgreSQL**: pgvector, NUMERIC, and Hybrid ORM strategy. | Neo |
@@ -46,6 +47,41 @@
 - **SettingsService Gateway**: 所有設定讀寫必須透過 `SettingsService`，禁止直接注入 `SettingsRepository`（MCP Server 歷史 bug 根因）。
 - **事務一致性**: 所有 Batch Import 必須 ACID，失敗即 Full Rollback。
 - **備份策略**: Cloud SQL 自動備份 + `pg_dump` 本地快照。
+
+### 1.2 Migration 鏈與 ORM parity (2026-08-20)
+
+> [!IMPORTANT]
+> **`alembic upgrade head` 在 2026-08-20 之前從未對空資料庫成功跑過。**
+> 目前的 prod 是用 `create_all()` 建表、再 `stamp` 成「已完成 migration」起家的 ——
+> `scripts/init_db.py` 的 docstring 早就寫明了這個變通法。後果有兩個：
+> CI 新增的 alembic 步驟不可能通過，而全新的 self-host 安裝也不可能成功。
+
+用拋棄式 pgvector 容器反覆實跑後，`f9861a2caa12` 裡挖出四類失敗：
+
+| 類別 | 內容 |
+| :--- | :--- |
+| 物件不存在卻被 alter | 3 個 |
+| `op.add_column` 加的是 baseline 已有的欄位 | 17 個 |
+| drop 的對象只存在於當初那個漂移的資料庫 | 7 個 |
+| `USING` 子句對已是 JSONB 的欄位套文字正規表示式 | 2 個 |
+
+**就地修改該 migration 檔是安全的**：prod 的 `alembic_version` 停在 `018`，而 alembic 只向前走，
+那個檔案永遠不會再被執行。
+
+**ORM parity**：`alembic check` 對 prod 從 **41 個 diff 收斂到 0**，做法是
+補上十一張原本以 raw SQL 建立的表的純宣告式 ORM model（順帶修好 `scripts/init_db.py` 的缺口 ——
+全新 prod 部署原本會漏建這十一張表，然後被 stamp 成「已完整 migrate」）、
+修正三處漂移的宣告，並為五張 runtime 才建立的表加上 `include_name` 排除。
+
+新增的 `019_fresh_install_parity` 對現行 prod 是**逐項驗證過的 no-op**
+（表已存在、零個 jsonb 欄位需要轉換、約束已不存在），只會把 `alembic_version` 往前推。
+
+> **維護規則**：任何時候都應該能對一個空的 pgvector 容器跑完
+> `alembic upgrade head` 再跑 `alembic check` 且輸出 `No new upgrade operations`。
+> 這是 CI 的一道關卡，也是「全新安裝能不能裝起來」的唯一證據 ——
+> `create_all()` + stamp 不是證據，它正是這一整輪問題的成因。
+
+---
 
 ### 2. 代碼規範 (Coding Standards — v5.0)
 

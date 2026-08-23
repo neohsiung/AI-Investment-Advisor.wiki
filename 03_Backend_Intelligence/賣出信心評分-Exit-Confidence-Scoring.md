@@ -126,6 +126,6 @@ all it claims to be until there is enough history to calibrate against.
 
 ## 🔗 相關頁面 (Related)
 
-- [決策卡與核准流程](決策卡與核准流程-Decision-Card-Approval.md)
+- [決策卡與核准流程](決策卡與核准流程-Decision-Card-Approval)
 - [交易服務](../01_System_Architecture/交易服務-Trading-Services.md)
 - [哨兵與風控服務](../01_System_Architecture/哨兵與風控服務-Sentinel-Risk-Services.md)

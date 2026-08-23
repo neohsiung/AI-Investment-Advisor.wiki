@@ -29,7 +29,14 @@
 - **smart**：Fundamental 代理人使用。GLM-5.2 智商 53（Claude Opus 5 為 63）且免費，代價是每次 24 秒——這是刻意的取捨。
 - **advanced**：最高階推理，仍為免費優先，但付費前沿模型只差一跳。
 
-> ⚠️ **v7.0 的錯誤**：原文舉例為 `gpt-4o-mini` / `claude-3.5-sonnet` / `gemini-1.5-pro` / `o1`，皆為兩個世代前的型號；並稱 fast tier 供「10 個 Debate 代理人」使用，實際上評分集成是 **4 個代理人**（Fundamental 0.35 / Momentum 0.25 / Sentiment 0.20 / Risk 0.20，見 `confidence_compositor_service.py`）。
+> ⚠️ **v7.0 的錯誤**：原文舉例為 `gpt-4o-mini` / `claude-3.5-sonnet` / `gemini-1.5-pro` / `o1`，皆為兩個世代前的型號。
+>
+> 🔁 **2026-08-23 再更正**：v8.0 在此把「10 個 Debate 代理人」改寫成「實際上是 4 個代理人」，這個更正**改過頭了**。
+> 兩個數字指的是不同子系統，都存在於程式碼中：Council 辯論陣容確實是 **10 個**
+> （`SingleTickerAnalysisDAG.AGENT_ROSTER`，含三個 Scout），而 **4 個**是買進信心的加權評分集成
+> （`confidence_compositor_service.py` 的 `agent_weights`：Fundamental 0.35 / Momentum 0.25 /
+> Sentiment 0.20 / Risk 0.20）。fast tier 服務的是前者。完整對照見
+> [代理人戰略協定 §2.1](代理人戰略協定-Agent-Swarm-Protocol)。
 
 ### 2.1 ⚠️ LiteLLM alias 間接層（最容易踩的陷阱）
 

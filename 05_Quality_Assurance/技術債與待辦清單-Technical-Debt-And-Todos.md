@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-08-23 | v2.3 | **PR #50 收尾**：勾掉第 5 節的三項（週報排程、`SentinelService.close()`、114 個未 commit 檔案）並新增死碼 `crypto_utils.py`；第 6 節結掉三項懸案 —— 「架構描述三方互相矛盾」（四個代理人數字都對，各指不同子系統，已建對照表）、「三份回測實作並存」（實際兩份且分工不同，議題過期）、「同一設定值散在五處」（定案 `settings` 表為最高權威）；依裁示移除「eToro demo 權限」一項（不走 demo，直接實盤驗證）。 | Claude Opus 5 |
 | 2026-08-12 | v2.2 | **更正一項錯誤宣稱**：「Redis 標準化 已於 2026-04-05 完成 ✅」只涵蓋記憶層，連線層從未標準化，並直接導致 2026-08-10 交易迴圈停擺三天。新增「6. 2026-08-07~12 事故群與殘留項」。 | Claude Opus 5 |
 | 2026-08-02 | v2.1 | 新增「5. 2026-08-02 事故殘留項」：eToro 憑證修復輪次中發現但未修的 6 項殘留（ORM session 收尾、錯誤排程指向、AttributeError 死角、未 commit 檔案、Hermes 側用量異常）。 | Hermes Agent |
 | 2026-04-06 | v2.0 | **v8.x/v9.0 大清算**：標記已完成項目（Rule #10 Safe-SQL CI ✅、asyncpg 全面導入 ✅、RiskConsistencyGuard ✅、SecretRedactor ✅、account_id 多租戶 ✅）；新增 B2C 三個新技術債項目。 | Antigravity |
@@ -107,14 +108,22 @@
 - [ ] **Repository session 生命週期 Stage 3 未做**：
   - 描述: 8 個 ORM repository 尚未統一改用 `session_scope()`；另有 6 處 service 層殘留的 `close_session()` 呼叫可清除。純衛生性——正確性已在 Stage 2 達成（session 已改為 per-instance，不再共享全域 session）。
   - 優先級: 低
-- [ ] **`weekly-report-trigger` 排程指向錯誤 task**：
-  - 描述: 目前指向 `dispatch_market_intelligence`，看起來不是週報任務，應指向週報生成邏輯。屬先前既有問題，非本輪範圍。
+- [x] **`weekly-report-trigger` 排程指向錯誤 task**：
+  - 描述: 原指向 `dispatch_market_intelligence`（與 `monthly-report` 同一個任務），所以週報從未被排程產生過。週報邏輯本身不是死碼——`WeeklyWorkflow.run_weekly_cycle()` 有實作也有 e2e 測試覆蓋，但唯一的呼叫者在已退役、無人實例化的 APScheduler 側。
+  - 狀態: 已於 2026-08-23 修復 ✅ — 新增 `dispatch_weekly_report` / `generate_weekly_report`（沿用 daily report 樣式，soft limit 1800s）並改指向；新 dispatcher 一併登記進 `DISPATCHER_CHILD_TASKS`，否則會 fan out 而不受 dead-man 監控。
   - 優先級: 中
-- [ ] **`SentinelService.close()` 有一處必炸的 `AttributeError`**：
-  - 描述: `sentinel_service.py:1684` 呼叫 `self.settings_service.repo.close_session()`，但 `SettingsService` 實際暴露的屬性是 `settings_repo`（`settings_service.py:25`），不是 `repo`。因為包在 `try/except` 裡（`close()` 本體），例外被吞掉只留一行 warning log，`keyword_service` 的 close 也連帶跳過，不會中斷服務，但每次呼叫 `close()` 都在默默出錯。
+- [x] **`SentinelService.close()` 有一處必炸的 `AttributeError`**：
+  - 描述: 呼叫 `self.settings_service.repo.close_session()`，但 `SettingsService` 暴露的是 `settings_repo`。三個關閉共用一個 `try`，例外被吞成一行 log，排在後面的 `keyword_service` close **也一併被跳過**——每次 `close()` 洩漏兩個 session。
+  - 狀態: 已於 2026-08-23 修復 ✅ — 改為逐一獨立捕捉並在 log 指名失敗者；同時改讀私有欄位而非 lazy property（`self.settings_service` 在沒有實例時會**建立**一個，等於為了關閉而先建 session）。
   - 優先級: 中
-- [ ] **114 個檔案未 commit**：
-  - 描述: alembic migrations、prompts、READMEs 等，皆為先前 session 的既有工作，本輪 eToro/風控修復未觸碰，需另外審查後決定是否併入。
+- [x] **114 個檔案未 commit**：
+  - 描述: alembic migrations、prompts、READMEs 等先前 session 的既有工作。
+  - 狀態: 已隨 PR #50 併入 ✅ — 工作區目前 `git status` 為 0。
+  - 優先級: 中
+
+- [x] **死碼 `src/utils/crypto_utils.py` 內含寫死的 Fernet 金鑰**（2026-08-20 輪換時發現）：
+  - 描述: 全庫無人 import，唯二引用是它自己的 log 行與自己的測試檔，但帶著一把寫死的 Fernet 金鑰當作 `MASTER_CRYPTO_KEY` 缺席時的「insecure default」——而 `MASTER_CRYPTO_KEY` 不存在於任何 compose 檔、k8s manifest 或 `.env.example`，也就是說那把預設金鑰是唯一會被走到的路徑。本機 gitleaks 掃得到，CI 掃不到（`secret-scan.yml` 只掃 PR commit 範圍）。
+  - 狀態: 已於 2026-08-23 刪除 ✅ — 檔案與其測試一併移除，並加入 `DELETED_MODULES` 斷言清單。
   - 優先級: 中
 - [ ] **Hermes 側：`advisor-prod` 虛擬金鑰重試風暴**：
   - 描述: 22,755 次失敗、無 backoff。與 smart tier 付費 fallback（sonnet-5 576 次呼叫）用量高於免費主模型（glm-5.2 382 次呼叫）並列的用量異常，兩者皆在本 repo 的觸發範圍內（非 Hermes 基礎設施本身的問題）。
@@ -126,7 +135,7 @@
 ### 6. 2026-08-07~12 事故群與殘留項
 
 本輪四起事故有**同一個成因**：系統回報健康、數字看起來合理，實際上什麼都沒做。
-詳見 [靜默失敗防治](靜默失敗防治-Fail-Silent-Prevention.md)。
+詳見 [靜默失敗防治](靜默失敗防治-Fail-Silent-Prevention)。
 
 **已修（2026-08-10~12）**
 
@@ -139,16 +148,27 @@
 
 **未修 / 待決策**
 
-- [ ] **架構描述三方互相矛盾**：`AGENTS.md` 已更正為 4 個評分代理人，但 wiki 多處仍寫「7-agent swarm」或「10 個 Debate 代理人」。需一次掃過對齊。
+- [x] **架構描述三方互相矛盾** → **2026-08-23 結案：四個數字全都對，各指不同子系統**。
+  - 描述: 逐一對照原始碼後確認 —— **10** 是 Council 辯論陣容（`SingleTickerAnalysisDAG.AGENT_ROSTER`，含三個 Scout）、**7** 是扣掉 Scout 的分析型 agent、**4** 是買進信心的加權評分集成（`confidence_compositor_service.py` 的 `agent_weights`）、**11** 是職能角色表。先前 `AGENTS.md` 與分層路由頁把「10 個 Debate 代理人」判為未實作的設計，**那個更正改過頭了**。
+  - 狀態: 已於 2026-08-23 建立唯一對照表 ✅ — [代理人戰略協定 §2.1](代理人戰略協定-Agent-Swarm-Protocol)，並回頭修正 `AGENTS.md` 與 [動態模型分層路由](動態模型分層路由-Dynamic-Tier-Routing)。日後引用數字請一併指明子系統。
   - 優先級: 中
-- [ ] **三份回測實作並存**：`backtest_service.py`（LLM 逐日，實為 agent 準確度產生器）、`backtesting_engine.py`（61 行）、`portfolio_backtest_engine.py`（真正的事件驅動引擎）。需先決定哪份是正統再合併。
+- [x] **三份回測實作並存** → **2026-08-23 結案：議題已過期，實際只剩兩份且不該合併**。
+  - 描述: `backtesting_engine.py` **早已刪除**（`tests/unit/core/test_memory_module_boundaries.py` 的 `DELETED_MODULES` 會確保它不被復活）。剩下的兩份做的是不同的事：`portfolio_backtest_engine.py` 是正統的事件驅動策略回測器（升級閘門讀的就是它的產出），`backtest_service.py` 根本不是回測器，是逐日呼叫 LLM 的 agent 準確度產生器。
+  - 狀態: 分工已寫入 [回測驗證關卡 §6.1](回測驗證關卡-Backtest-Validation-Gate) ✅。**剩下的唯一真實成本是命名** —— 若要處理，正確動作是把 `backtest_service.py` 更名（如 `agent_accuracy_service.py`），不是合併。
+  - 優先級: 低（僅命名）
+- [x] **同一設定值散在五處** → **2026-08-23 定案：`settings` 表為最高權威**。
+  - 描述: 優先序 `settings` 表 > `.env` > `litellm-config.yaml` / `llm_tier_bindings` > 程式內建預設，一切讀取都應經過 `SettingsService`。
+  - 狀態: 已寫入 [系統設定與金鑰管理 §1.1](系統設定與金鑰管理-System-Configuration) ✅，含**刻意的反向例外**：`TRADING_MODE` 在 `.env` 且蓋過 `settings` 表，因為全域交易煞車不該能被 per-user UI 解除。
   - 優先級: 中
-- [ ] **同一設定值散在五處**：`settings` 表、`.env`、程式預設、`litellm-config.yaml`、`llm_tier_bindings`，優先序不一致且未文件化。
-  - 優先級: 中
-- [ ] **eToro token 無 demo 權限**：`TRADING_MODE=paper` 下所有 broker 呼叫回 `InsufficientPermissions`，紙上交易驗證路徑因此走不通。需在 eToro 開發者後台啟用虛擬帳戶存取。
-  - 優先級: 高（阻擋上線前驗證）
+- [x] **eToro token 無 demo 權限** → **2026-08-23 裁示：不處理，不走 demo**。
+  - 描述: 本專案不使用 eToro 虛擬帳戶路徑，驗證一律在實盤以最小部位進行（受 `tradable_capital_usd` 上限約束）。
+  - 影響: `TRADING_MODE=paper` 只剩「停止一切下單」的煞車意義 —— 掛上去之後所有 broker 呼叫都會回 `InsufficientPermissions`，它**不是可用的降級模式**。
+  - 優先級: —（已關閉）
 - [ ] **系統從未成交過**：`transactions` 的 `entry_category='trade'` 至今 0 筆。訂單路徑已接通但未經實證。
   - 優先級: 高
+- [ ] **`monthly-report` 排程指向錯誤 task**（2026-08-23 修週報時發現）：
+  - 描述: 與修好前的 `weekly-report-trigger` 是同一個錯配 —— 也指向 `dispatch_market_intelligence`。刻意沒有一併改，因為**月報沒有可指向的實作**（週報有 `WeeklyWorkflow`），要先決定月報應該產出什麼。
+  - 優先級: 低
 - [ ] **`smart`/`advanced` tier 延遲 75~89 秒**：免費優先排序的代價（GLM-5.2 為推理模型）。app 端 per-candidate timeout 為 120 秒，可用但不寬裕。
   - 優先級: 低（已知取捨，非缺陷）
 
@@ -189,9 +209,10 @@ This document tracks current technical debt and planned technical optimizations.
 ### 5. Found But Not Fixed This Round (2026-08-02 Incident)
 
 - [ ] **Repository session lifecycle Stage 3**: 8 ORM repositories still not on `session_scope()`; 6 leftover service-layer `close_session()` calls to remove. Hygiene only — Stage 2 already fixed correctness (sessions are per-instance now).
-- [ ] **`weekly-report-trigger` points at the wrong task**: Currently calls `dispatch_market_intelligence`, not weekly-report logic. Pre-existing, out of this round's scope.
-- [ ] **Guaranteed `AttributeError` in `SentinelService.close()`**: `sentinel_service.py:1684` calls `self.settings_service.repo.close_session()`, but `SettingsService` exposes `settings_repo`, not `repo`. Swallowed by a `try/except`, so it never breaks the service, but every `close()` call silently fails.
-- [ ] **114 uncommitted files**: alembic migrations, prompts, READMEs from prior sessions, untouched by this round's eToro/risk fixes.
+- [x] **`weekly-report-trigger` points at the wrong task** — FIXED 2026-08-23. It called `dispatch_market_intelligence`, so no weekly report had ever been generated on schedule. `WeeklyWorkflow.run_weekly_cycle()` was implemented and tested all along; its only caller sat on the retired APScheduler side. Added `dispatch_weekly_report` / `generate_weekly_report` and registered the dispatcher in `DISPATCHER_CHILD_TASKS`.
+- [x] **Guaranteed `AttributeError` in `SentinelService.close()`** — FIXED 2026-08-23. All three closes shared one `try`, so the swallowed exception also skipped the keyword close: two sessions leaked per call. Each close now stands alone, and it reads the backing fields rather than the lazy properties (which would otherwise BUILD the session it is trying to close).
+- [x] **114 uncommitted files** — landed with PR #50. Working tree is clean.
+- [x] **Dead module with a hardcoded Fernet key** (`src/utils/crypto_utils.py`) — DELETED 2026-08-23. No importer anywhere; the hardcoded "insecure default" key was the only path that would ever run, since `MASTER_CRYPTO_KEY` is set nowhere. Local gitleaks flagged it; CI did not, because it only scans the PR commit range.
 - [ ] **Hermes-side: `advisor-prod` virtual-key retry storm**: 22,755 failures, no backoff; alongside smart-tier paid fallback (sonnet-5, 576 calls) outpacing the free primary model (glm-5.2, 382 calls). Both triggered from within this repo.
 - [ ] **Hermes-side: `hermes-daily-model-check` schedule possibly stalled**: `lastRunAt` updates daily but the log has no new entries since 2026-07-19.
 

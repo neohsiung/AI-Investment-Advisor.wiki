@@ -6,6 +6,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-08-23 | v7.0 | **新增 §1.0 CI 契約**：記錄 CI 曾長期掛在 collection error（exit 2，測試一個都沒跑，log 裡的覆蓋率是中斷後的假數字），根因是 CI 用 `uv pip install -r pyproject.toml` 重新 resolve、忽略 `uv.lock`；以及 coverage gate 訂在 66% 的理由。 | Claude Opus 5 |
 | 2026-04-06 | v6.0 | **v8.x 全非同步化里程碑**：964 tests / 0 failures；`@pytest.mark.asyncio` 全面採用；`AsyncMock` 標準化；`AI_PROVIDER` env-leak 修復；`google_auth_oauthlib` lazy-load；`AsyncBaseRepository` health-check mock；Python 3.11 only CI matrix；Ubuntu 24.04 Playwright 修復；新增 FinancialData.Net、Groq Whisper 外部服務。 | Antigravity |
 | 2026-03-22 | v5.5 | **CI 優化**：增量測試 + Bandit scoping，pre-commit < 30s。 | Antigravity |
 | 2026-03-20 | v5.3 | **eToro Reverse Resolution**：新增 unknown ID 探索測試。 | Antigravity |
@@ -18,6 +19,35 @@
 <a id="zh"></a>
 
 ## 🇹🇼 測試與外部服務整合指南 (v6.0 — Async-First)
+
+### 1.0 CI 契約 (What CI Actually Guarantees)
+
+> [!CAUTION]
+> **綠色的 CI log 不等於測試跑過。**
+> 到 2026-08-20 為止，CI 長期掛在 **collection error**（缺 `httpx_sse`）—— pytest 以 **exit 2**
+> 結束，**一個測試都沒有執行**，而 log 裡印出的 22.69% 是中斷後的假數字。
+
+根因：CI 用 `uv pip install -r pyproject.toml` **重新 resolve 依賴、忽略 `uv.lock`**，
+而 `httpx-sse` 只是 `mcp` 的傳遞依賴，resolve 出來的組合裡沒有它。
+
+修法與現行契約：
+
+| 項目 | 現況 |
+| :--- | :--- |
+| 傳遞依賴 | `httpx-sse` 與 `alembic` 改為**明確宣告**（後者原本只靠 `dspy → optuna` 傳進來） |
+| Coverage gate | `--cov-fail-under=65`，實測 **68%**。目標訂 66% 而非 65% 是因為 **CI 跑 3.11 而本機是 3.10**，兩者覆蓋率會有幾個百分點的差 |
+| CI 的 PostgreSQL | 改用 `pgvector/pgvector:pg16` —— baseline migration 第一件事就是 `CREATE EXTENSION "vector"` |
+| Migration | CI 會對空資料庫實跑 `alembic upgrade head` 再 `alembic check`（見 [資料庫設計與代碼規範 §1.2](資料庫設計與代碼規範-Database-Git-Standards)） |
+
+**選測試的標準是「什麼會無聲壞掉」**，不是追覆蓋率數字：webhook parser（每個入站整合的必經之路）、
+telegram webhook（未認證的公開端點，`/pause` 操作真實帳戶的交易總開關）、
+dedup/lock 閘門（兩者都刻意 fail-open）、dashboard 認證、回測引擎（升級閘門拿它的結果當依據）。
+
+> 寫這批測試時挖出兩個真 bug：`/api/dashboard/health` 因為 import 了不存在的名稱
+> （`tasks.py` 匯出的是 `app`），ImportError 被 except 接住而**無條件回 503**；
+> 另有四行無法到達的複製貼上死碼。這正是「無聲壞掉」的樣子。
+
+---
 
 ### 1. 測試策略 (Testing Strategy)
 

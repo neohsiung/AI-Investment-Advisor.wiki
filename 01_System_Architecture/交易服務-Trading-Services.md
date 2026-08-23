@@ -169,7 +169,7 @@ graph TD
   - 賣出門檻較低的理由：**不買只是少賺，不賣可能持續虧損**，兩種錯誤並不對稱。
 - **可交易資本上限** (2026-08-11): 部位以 `capital_policy.tradable_capital()` 計算，
   而非帳戶真實權益。目前 `tradable_capital_usd = 100`（帳戶實際約 $1,048）。
-  詳見 [資本上限政策](資本上限政策-Capital-Policy.md)。
+  詳見 [資本上限政策](資本上限政策-Capital-Policy)。
 - **權重式部位計算** (v7.0): 透過 `delta_weight × portfolio_value` 計算部位
 - **BUY 部位規模守衛**: 可用現金上限、單一部位比例上限
   （**`max_single_position_pct` 已由 0.10 調為 0.20**——在 $100 資本下，0.10 的

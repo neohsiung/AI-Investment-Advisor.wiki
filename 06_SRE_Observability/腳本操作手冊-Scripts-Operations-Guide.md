@@ -26,7 +26,6 @@ graph LR
     subgraph 報告類 Reports
         GCR[generate_council_daily_report.py]
         GSR[generate_sample_report.py]
-        THR[test_html_report.py]
         RDC[run_daily_check.sh]
         RWR[run_weekly_report.sh]
     end
@@ -58,7 +57,7 @@ graph LR
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/check_standards.py`](check_standards.py) |
+| **檔案** | [`scripts/check_standards.py`](scripts/check_standards.py) |
 | **語言** | Python |
 | **用途** | 一次執行所有專案品質檢查 |
 
@@ -80,7 +79,7 @@ python scripts/check_standards.py
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/run_full_verification.sh`](run_full_verification.sh) |
+| **檔案** | [`scripts/run_full_verification.sh`](scripts/run_full_verification.sh) |
 | **語言** | Bash |
 | **用途** | 執行 Daily 與 Weekly 報告的端對端驗證 |
 
@@ -100,7 +99,7 @@ bash scripts/run_full_verification.sh
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/check_names.py`](check_names.py) |
+| **檔案** | [`scripts/check_names.py`](scripts/check_names.py) |
 | **語言** | Python |
 | **用途** | 驗證 wiki 檔案與資料夾命名是否符合規範 |
 
@@ -123,7 +122,7 @@ python scripts/check_names.py
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/generate_council_daily_report.py`](generate_council_daily_report.py) |
+| **檔案** | [`scripts/generate_council_daily_report.py`](scripts/generate_council_daily_report.py) |
 | **語言** | Python (async) |
 | **用途** | 模擬 Council 議會的每日報告生成流程 |
 
@@ -144,7 +143,7 @@ python scripts/generate_council_daily_report.py
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/generate_sample_report.py`](generate_sample_report.py) |
+| **檔案** | [`scripts/generate_sample_report.py`](scripts/generate_sample_report.py) |
 | **語言** | Python |
 | **用途** | 執行 `DailyWorkflow` 生成範例報告 |
 
@@ -161,31 +160,11 @@ python scripts/generate_sample_report.py
 
 ---
 
-### 6. `test_html_report.py` — HTML 報告測試
+### 6. `run_daily_check.sh` — 每日動量掃描
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/test_html_report.py`](test_html_report.py) |
-| **語言** | Python |
-| **用途** | 測試 `ReportingService` 的 HTML 報告生成功能 |
-
-**執行方式**：
-```bash
-python scripts/test_html_report.py
-```
-
-**說明**：
-- 使用預設的 Markdown 週報模板（含產業大局觀、記憶鏈回顧、議會深度審議等章節）
-- 呼叫 `generate_professional_html()` 轉換為專業 HTML 格式
-- 輸出至 `sample_report.html`
-
----
-
-### 7. `run_daily_check.sh` — 每日動量掃描
-
-| 項目 | 說明 |
-| :--- | :--- |
-| **檔案** | [`scripts/run_daily_check.sh`](run_daily_check.sh) |
+| **檔案** | [`scripts/run_daily_check.sh`](scripts/run_daily_check.sh) |
 | **語言** | Bash |
 | **用途** | 執行每日動量掃描工作流程 |
 
@@ -201,11 +180,11 @@ bash scripts/run_daily_check.sh
 
 ---
 
-### 8. `run_weekly_report.sh` — 週報生成
+### 7. `run_weekly_report.sh` — 週報生成
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/run_weekly_report.sh`](run_weekly_report.sh) |
+| **檔案** | [`scripts/run_weekly_report.sh`](scripts/run_weekly_report.sh) |
 | **語言** | Bash |
 | **用途** | 執行每週投資報告生成 |
 
@@ -223,11 +202,11 @@ bash scripts/run_weekly_report.sh
 
 ## 🗄️ 資料類腳本 (Data Scripts)
 
-### 9. `seed_user.py` — 使用者種子資料
+### 8. `seed_user.py` — 使用者種子資料
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/seed_user.py`](seed_user.py) |
+| **檔案** | [`scripts/seed_user.py`](scripts/seed_user.py) |
 | **語言** | Python |
 | **用途** | 建立測試使用者並種子交易資料 |
 
@@ -243,11 +222,11 @@ python scripts/seed_user.py
 
 ---
 
-### 10. `seed_data.py` — 快速資料種子
+### 9. `seed_data.py` — 快速資料種子
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/seed_data.py`](seed_data.py) |
+| **檔案** | [`scripts/seed_data.py`](scripts/seed_data.py) |
 | **語言** | Python |
 | **用途** | 快速初始化資料庫並新增測試交易 |
 
@@ -263,11 +242,11 @@ python scripts/seed_data.py
 
 ---
 
-### 11. `init_memory_tables.sql` — 記憶表初始化
+### 10. `init_memory_tables.sql` — 記憶表初始化
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/init_memory_tables.sql`](init_memory_tables.sql) |
+| **檔案** | [`scripts/init_memory_tables.sql`](scripts/init_memory_tables.sql) |
 | **語言** | SQL |
 | **用途** | 建立記憶服務與任務執行追蹤所需的資料表 |
 
@@ -284,11 +263,11 @@ psql -d your_database -f scripts/init_memory_tables.sql
 
 ## 🚀 部署類腳本 (Deployment Scripts)
 
-### 12. `deploy_cloud_run.sh` — GCP Cloud Run 部署
+### 11. `deploy_cloud_run.sh` — GCP Cloud Run 部署
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/deploy_cloud_run.sh`](deploy_cloud_run.sh) |
+| **檔案** | [`scripts/deploy_cloud_run.sh`](scripts/deploy_cloud_run.sh) |
 | **語言** | Bash |
 | **用途** | 將應用部署至 GCP Cloud Run |
 
@@ -311,11 +290,11 @@ bash scripts/deploy_cloud_run.sh
 
 ---
 
-### 13. `deploy_wiki.sh` — Wiki 部署
+### 12. `deploy_wiki.sh` — Wiki 部署
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/deploy_wiki.sh`](deploy_wiki.sh) |
+| **檔案** | [`scripts/deploy_wiki.sh`](scripts/deploy_wiki.sh) |
 | **語言** | Bash |
 | **用途** | 將 `wiki/` 目錄同步至 GitHub Wiki 儲存庫 |
 
@@ -332,11 +311,11 @@ bash scripts/deploy_wiki.sh
 
 ---
 
-### 14. `gcp_teardown.sh` — GCP 資源清理
+### 13. `gcp_teardown.sh` — GCP 資源清理
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/gcp_teardown.sh`](gcp_teardown.sh) |
+| **檔案** | [`scripts/gcp_teardown.sh`](scripts/gcp_teardown.sh) |
 | **語言** | Bash |
 | **用途** | 刪除 GCP Cloud Run 服務與排程任務以停止計費 |
 
@@ -355,11 +334,11 @@ bash scripts/gcp_teardown.sh
 
 ## 🔧 維護類腳本 (Maintenance Scripts)
 
-### 15. `update_dynamic_settings.py` — 動態設定更新
+### 14. `update_dynamic_settings.py` — 動態設定更新
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/update_dynamic_settings.py`](update_dynamic_settings.py) |
+| **檔案** | [`scripts/update_dynamic_settings.py`](scripts/update_dynamic_settings.py) |
 | **語言** | Python (argparse) |
 | **用途** | 更新供應鏈知識圖譜與主題追蹤清單 |
 
@@ -391,11 +370,11 @@ python scripts/update_dynamic_settings.py physical --tickers "TSLA,UBER"
 
 ---
 
-### 16. `patch_history.py` — 版本紀錄補丁
+### 15. `patch_history.py` — 版本紀錄補丁
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/patch_history.py`](patch_history.py) |
+| **檔案** | [`scripts/patch_history.py`](scripts/patch_history.py) |
 | **語言** | Python |
 | **用途** | 為缺少版本紀錄的 wiki 文件自動補上版本紀錄表格 |
 
@@ -410,11 +389,11 @@ python scripts/patch_history.py
 
 ---
 
-### 17. `check_llm_usage.py` — LLM 使用量監控
+### 16. `check_llm_usage.py` — LLM 使用量監控
 
 | 項目 | 說明 |
 | :--- | :--- |
-| **檔案** | [`scripts/check_llm_usage.py`](check_llm_usage.py) |
+| **檔案** | [`scripts/check_llm_usage.py`](scripts/check_llm_usage.py) |
 | **語言** | Python |
 | **用途** | 監控與統計所有用戶的 LLM 調用紀錄、Token 用量與預估成本 |
 
@@ -434,16 +413,6 @@ python scripts/check_llm_usage.py
 
 ---
 
-### 18. `bridge_state.json` — 橋接狀態檔
-
-| 項目 | 說明 |
-| :--- | :--- |
-| **檔案** | [`scripts/bridge_state.json`](bridge_state.json) |
-| **類型** | JSON 資料檔 |
-| **用途** | 儲存跨腳本執行的狀態資訊 |
-
----
-
 <a id="en"></a>
 
 ## 🇺🇸 Scripts Operations Guide (English)
@@ -457,7 +426,6 @@ python scripts/check_llm_usage.py
 | `check_names.py` | Verification | Python | Wiki file naming validation |
 | `generate_council_daily_report.py` | Report | Python | Simulate Council daily report |
 | `generate_sample_report.py` | Report | Python | Generate sample workflow report |
-| `test_html_report.py` | Report | Python | Test HTML report generation |
 | `run_daily_check.sh` | Report | Bash | Daily momentum scan |
 | `run_weekly_report.sh` | Report | Bash | Weekly report generation |
 | `seed_user.py` | Data | Python | Seed test user and transactions |

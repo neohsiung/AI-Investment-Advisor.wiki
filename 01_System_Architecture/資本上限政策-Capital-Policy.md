@@ -129,5 +129,5 @@ buy and stop-loss paths, not the rebalance path.
 
 ## 🔗 相關頁面 (Related)
 
-- [交易服務](交易服務-Trading-Services.md)
+- [交易服務](交易服務-Trading-Services)
 - [回測驗證關卡](../05_Quality_Assurance/回測驗證關卡-Backtest-Validation-Gate.md)

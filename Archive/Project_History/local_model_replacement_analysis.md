@@ -4,7 +4,7 @@
 > **撰寫日期**：2026-04-18
 > **範圍**：基於本地單一用戶部署現況，盤點各 Tier 實際使用的雲端模型，對應可行的開源本地替代方案，輸出替換優先順序。
 > **本文件僅為分析，不涉及任何程式碼或設定異動。**
-> **前置文件**：[`docs/architecture/local_model_fallback_research.md`](local_model_fallback_research.md:1)
+> **前置文件**：[`local_model_fallback_research`](local_model_fallback_research)
 
 ---
 
@@ -350,7 +350,7 @@ graph LR
 
 ## 附錄 B — 前置調研文件
 
-- [`docs/architecture/local_model_fallback_research.md`](local_model_fallback_research.md:1) — Phase 1 可行性研究
+- [`local_model_fallback_research`](local_model_fallback_research) — Phase 1 可行性研究
 
 ---
 

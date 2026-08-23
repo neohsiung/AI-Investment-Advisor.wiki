@@ -4,8 +4,8 @@
 > **所屬階段**：投資顧問系統多模型備援專案 — 階段 3b（架構設計精修）
 > **前置文件**：
 >
-> - [`docs/architecture/local_model_fallback_research.md`](local_model_fallback_research.md:1)（階段 1：本地模型可行性研究）
-> - [`docs/architecture/local_model_replacement_analysis.md`](local_model_replacement_analysis.md:1)（階段 2：替換分析與 P0/P1 決策）
+> - [`local_model_fallback_research`](local_model_fallback_research)（階段 1：本地模型可行性研究）
+> - [`local_model_replacement_analysis`](local_model_replacement_analysis)（階段 2：替換分析與 P0/P1 決策）
 > **後續階段**：階段 4（Code 模式實作）將依本文件落地
 
 ## v2.0 主要變更（相對 v1.0）
@@ -616,7 +616,7 @@ class LLMConfigChain:
 
 ### 3.7 預設 Tier 鏈（seed 資料）
 
-> 依階段 2 [`local_model_replacement_analysis.md`](local_model_replacement_analysis.md:1) 的 P0/P1 決策；seed 腳本會 **先建 Provider，再建 Model，再建 Tier 綁定**。
+> 依階段 2 [`local_model_replacement_analysis`](local_model_replacement_analysis) 的 P0/P1 決策；seed 腳本會 **先建 Provider，再建 Model，再建 Tier 綁定**。
 
 | Tier     | Primary                       | Fallback 1                   | Fallback 2                    |
 | -------- | ----------------------------- | ---------------------------- | ----------------------------- |
