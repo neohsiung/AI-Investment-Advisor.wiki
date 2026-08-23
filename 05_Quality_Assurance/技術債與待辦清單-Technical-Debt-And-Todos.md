@@ -4,6 +4,7 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-08-23 | v2.4 | **新增第 7 節：2026-08-23 冷啟驗證發現**（`positions` 表在 prod 根本不存在、券商同步每 5 分鐘靜默失敗卻回報成功；`transactions`/`position_lots` 的 CHECK 約束一個都沒建；`--activeState=fromJson` 在 regular 模式不支援；Telegram token 401）。 | Claude Opus 5 |
 | 2026-08-23 | v2.3 | **PR #50 收尾**：勾掉第 5 節的三項（週報排程、`SentinelService.close()`、114 個未 commit 檔案）並新增死碼 `crypto_utils.py`；第 6 節結掉三項懸案 —— 「架構描述三方互相矛盾」（四個代理人數字都對，各指不同子系統，已建對照表）、「三份回測實作並存」（實際兩份且分工不同，議題過期）、「同一設定值散在五處」（定案 `settings` 表為最高權威）；依裁示移除「eToro demo 權限」一項（不走 demo，直接實盤驗證）。 | Claude Opus 5 |
 | 2026-08-12 | v2.2 | **更正一項錯誤宣稱**：「Redis 標準化 已於 2026-04-05 完成 ✅」只涵蓋記憶層，連線層從未標準化，並直接導致 2026-08-10 交易迴圈停擺三天。新增「6. 2026-08-07~12 事故群與殘留項」。 | Claude Opus 5 |
 | 2026-08-02 | v2.1 | 新增「5. 2026-08-02 事故殘留項」：eToro 憑證修復輪次中發現但未修的 6 項殘留（ORM session 收尾、錯誤排程指向、AttributeError 死角、未 commit 檔案、Hermes 側用量異常）。 | Hermes Agent |
@@ -171,6 +172,32 @@
   - 優先級: 低
 - [ ] **`smart`/`advanced` tier 延遲 75~89 秒**：免費優先排序的代價（GLM-5.2 為推理模型）。app 端 per-candidate timeout 為 120 秒，可用但不寬裕。
   - 優先級: 低（已知取捨，非缺陷）
+
+### 7. 2026-08-23 冷啟驗證發現 (Found During the Cold-Start Verification)
+
+解除 paper 煞車、冷啟重建 prod 之後逐項驗證時發現。前兩項的成因相同：
+**prod 的 schema 從來不是 migration 建出來的，是 `create_all()` 建完再 stamp 的**
+（見 [資料庫設計與代碼規範 §1.2](資料庫設計與代碼規範-Database-Git-Standards)），
+所以任何「migration 有寫、但 ORM 沒宣告」的東西，prod 都沒有。
+
+- [ ] **🔴 `positions` 表在 prod 不存在，券商同步每 5 分鐘靜默失敗**：
+  - 描述: `transaction_repository.save_positions()` 是 `INSERT INTO positions`（raw SQL，該表**不在 ORM 宣告裡**，只由 migration `f9861a2caa12` 建立，而 prod 把那個 migration stamp 過去了）。每次 `sync_broker_positions` 都拋 `UndefinedTable`。
+  - **靜默鏈有三層**：例外發生在 `transaction_service.py:202`，於是同一個 try 裡**排在它後面的步驟全部被跳過** —— `position_lots` 種子建立（:206）與 `update_daily_snapshot`（:244）；service 回 `{"status": "error"}`；而 Celery task `sync_broker_positions` **不看回傳值，一律回 `"Success"`**。所以 dispatcher/child 落差監控看到的是一次成功的子任務。
+  - 影響: 券商持倉快照從未寫入過，每日快照也未經此路徑更新。log 中每 5 分鐘一筆 ERROR，但沒有任何監控訊號變紅。
+  - 優先級: **高**
+- [ ] **🔴 `transactions` / `position_lots` 的 CHECK 約束在 prod 一個都沒建**：
+  - 描述: migration `b7f2a91c3d0e` 定義了 10 條 CHECK 約束，prod 的 `alembic_version` 早已越過它，但 `pg_constraint` 查出來是**零筆**。commit 19e67a89 把這些約束補進 ORM 宣告之後，`alembic check` 對 prod 從 0 diff 變成 **6 diff**（PR #50 當時量到的 0 是在 ORM 宣告之前）。
+  - **且不能直接套用**：`chk_tx_qty_positive` 寫的是無條件 `quantity > 0`，但 prod 有 **10 筆合法的 DEPOSIT/WITHDRAWAL（`entry_category='capital_flow'`，quantity 恆為 0）**會被它擋掉。要先把約束改成豁免 capital_flow，才談得上補建。
+  - 優先級: **高**（Layer 1 防線目前完全不存在）
+- [ ] **`--activeState=fromJson` 在 regular 部署模式不被支援**：
+  - 描述: PR #50 為了防止 n8n 2.x 匯入時停用 workflow 而加的旗標，實測在本專案的部署模式下直接報錯：`The "--activeState=fromJson" flag can only be used when n8n is running in queue or multi-main mode.` 於是 fallback 走沒有旗標的匯入，workflow 仍被停用 —— `show_health` 正確地抓到並回 FAIL。
+  - 暫時解法: 匯入後 `n8n update:workflow --id=1 --active=true` 再 `docker restart advisor_prod_n8n`。或平時就設 `SKIP_N8N_IMPORT=1`。
+  - 優先級: 中
+- [ ] **Telegram bot token 失效（401 Unauthorized）**：
+  - 描述: `.env` 與容器內的值一致（輪換有生效），但 Telegram API 對 `getMe` 回 `{"ok":false,"error_code":401}`，`getWebhookInfo` 同樣失敗。token 本身在 BotFather 那端已失效，需重新簽發。
+  - 影響: Telegram 通知與雙向指令（含 `/pause` 這個交易總開關）目前全部不通。
+  - 優先級: **高**（`/pause` 是實盤下的人工煞車）
+
 
 ---
 
