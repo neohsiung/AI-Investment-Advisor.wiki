@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-09-20 | v8.0 | **Docs-to-Wiki & BDD E2E Consolidation**: 整併 docs/ 內容至 wiki/、新增產品需求規格總綱 (Master PRD) 含 PRD-to-SDD 映射矩陣、建立端到端行為驅動測試規格 (BDD Specs) 與可執行測試套件 (test_bdd_e2e_scenarios.py)、修復全站相對路徑斷鏈。 | Antigravity |
 | 2026-08-23 | v7.1 | **PR #50 文件收尾**：補齊金鑰輪換流程與「只改 `.env` 會靜默孤兒化密文」的坑、設定優先序定案（`settings` 表最高，`TRADING_MODE` 為刻意反向例外）、migration 鏈與 ORM parity、n8n 匯入備份與 `SKIP_N8N_IMPORT`、CI 契約（綠 log 不等於測試跑過）、健康檢查與冷熱重啟差異；更正系統入口埠口；建立代理人編制唯一對照表（10 / 7 / 4 / 11 各指不同子系統）；修復 65 條斷鏈。 | Claude Opus 5 |
 | 2026-07-19 | v7.0 | **The Swarm Workflow Refactor**: Implemented `DAGExecutor` for parallel node processing, granular three-level caching, dynamic model tier routing, and JSON-based local cold backups. Added `test_dag_nodes.py`. | Antigravity |
 | 2026-06-14 | v6.2 | **Bug Fix Release**: Fixed 4 issues — (1) TransactionRecord schema allowed qty=0/price=0 for DEPOSIT, (2) Transaction API date field mapped wrong column (`date`→`trade_date`), (3) Performance history NaN leverage caused all-zero output, (4) Dashboard agent performance missing `await` on async function. Added unit tests.
@@ -27,58 +28,68 @@ Welcome to the AI Investment Advisor knowledge portal—a production-ready B2C S
 
 ```mermaid
 mindmap
-  root("(Knowledge Portal)))"))
+  root("(Knowledge Portal)")
     ProductManager
+      Master PRD
       Evolutionary Roadmap
       Core System Specs
-      Future Vision
+      Transformation Roadmap
     Developer
       Quickstart
       Environment Setup
       Service Blueprints
-      Testing Strategy
+      BDD Testing Strategy
     Architect
-      System Landscape
+      Reflex Arbiter ADR
       Clean Architecture
       Mesh Protocols
       Council Mechanism
     Maintainer
-      Documentation Rules
-      Engineering Standards
-      Security Baseline
+      Wiki Standard
+      Self Hosting Guide
+      Zero Leakage Sanitizer
+      Cold Backup
 ```
 
 ### 👑 產品經理 (Product Manager - Vision)
 *聚焦於商業價值、產品演進軌跡與核心業務邏輯的定義，目標是最大化 Alpha 產出與風險防禦。*
-- **[產品演進藍圖](產品演進藍圖-Evolutionary-Roadmap)**: 了解專案從 v1 工具型應用，演化至 v4.0 Agent Swarm Economy 的戰略發展史。
-- **[核心系統規格 (v5.4.0)](哨兵與評議會架構-Sentinel-Council-Architecture)**: 深入了解「全域優先級判定 (Universal Prioritization)」與「評議會辯論 (Council)」的具體產品機制與自動化交易觸發條件。
-- **[未來演進規格 (v4.0)](未來演進規格-Future-Roadmap-Specs)**: 探索下一階段「智慧管家」與「全通路 (Omni-channel)」落地的藍圖。
+- **[產品需求規格總綱 (Master PRD)](./00_Product_Strategy/產品需求規格總綱-PRD-Master-System-Specs.md)**: 產品願景、使用者旅程、FR1–FR6、NFR1–NFR4 與 **PRD 至 SDD 架構映射矩陣**，可依此產出完全一致的系統設計。
+- **[條件裁決引擎產品規格 (PRD Reflex Arbiter)](./00_Product_Strategy/條件裁決引擎產品規格-PRD-Reflex-Arbiter.md)**: 聚焦低延遲條件裁決、P0 熔斷避險與 System 2 仲裁降級規格。
+- **[單機轉型路線圖 (Roadmap M1-M8)](./00_Product_Strategy/單機轉型路線圖-Transformation-Roadmap-M1-M8.md)**: 單機可執行的 8 大里程碑落地規劃與交付檢查點。
+- **[產品演進藍圖](./00_Product_Strategy/Specs/產品演進藍圖-Evolutionary-Roadmap.md)**: 了解專案從 v1 工具型應用，演化至 v4.0 Agent Swarm Economy 的戰略發展史。
+- **[核心系統規格 (v5.4.0)](./00_Product_Strategy/Specs/核心系統規格-Core-System-Specs.md)**: 深入了解「全域優先級判定 (Universal Prioritization)」與「評議會辯論 (Council)」的具體產品機制與自動化交易觸發條件。
+- **[未來演進規格 (v4.0)](./00_Product_Strategy/Specs/未來演進規格-Future-Roadmap-Specs.md)**: 探索下一階段「智慧管家」與「全通路 (Omni-channel)」落地的藍圖。
 
 ### 🛠️ 開發者 (Developer - Execution)
 *聚焦於快速上手開發、API 整合實踐、以及如何在測試覆蓋率 > 75% 的標準下貢獻代碼。*
-- **[快速啟動與操作指南](快速啟動與操作指南-Quickstart-User-Guide)**: 如何在 5 分鐘內建置環境並透過 Docker Compose 啟動全端點。
-- **[環境設定與本地開發](環境設定與本地開發-Environment-Local-Dev)**: 掌握 Python Async I/O 除錯技巧與本地端 VS Code 配置。
-- **[服務層開發指南](服務層開發指南-Service-Layer-Blueprints)**: 學習系統特有的 Service / Repository 模式，以及如何註冊一個新的 Agent 到 Swarm 體系。
-- **[動態模型分層路由](動態模型分層路由-Dynamic-Tier-Routing)**: 深入了解 Fast/Smart/Advanced 3-Tier 降級引擎與費率控制策略。
-- **[測試與外部服務整合](測試與外部服務整合-Testing-External-Services)**: 了解如何模擬 (Mock) LLM 回應以撰寫可靠的單元測試，達成 100% 錯誤路徑覆蓋。
+- **[快速啟動與操作指南](./06_SRE_Observability/快速啟動與操作指南-Quickstart-User-Guide.md)**: 如何在 5 分鐘內建置環境並透過 Docker Compose 啟動全端點。
+- **[環境設定與本地開發](./06_SRE_Observability/環境設定與本地開發-Environment-Local-Dev.md)**: 掌握 Python Async I/O 除錯技巧與本地端 VS Code 配置。
+- **[服務層開發指南](./03_Backend_Intelligence/服務層開發指南-Service-Layer-Blueprints.md)**: 學習系統特有的 Service / Repository 模式，以及如何註冊一個新的 Agent 到 Swarm 體系。
+- **[動態模型分層路由](./03_Backend_Intelligence/動態模型分層路由-Dynamic-Tier-Routing.md)**: 深入了解 Fast/Smart/Advanced 3-Tier 降級引擎與費率控制策略。
+- **[LLM模型分層最佳化規劃](./03_Backend_Intelligence/LLM模型分層最佳化規劃-LLM-Tier-Optimization-Plan.md)**: NVIDIA NIM 免費額度優先與 Ollama 本機降級架構配置。
+- **[測試與外部服務整合](./05_Quality_Assurance/測試與外部服務整合-Testing-External-Services.md)**: 了解如何模擬 (Mock) LLM 回應以撰寫可靠的單元測試，達成 100% 錯誤路徑覆蓋。
+- **[端到端行為驅動測試規格 (BDD E2E Specs)](./05_Quality_Assurance/端到端行為驅動測試規格-BDD-E2E-Testing-Specs.md)**: 採用 Given-When-Then 行為驅動維度之端到端自動化驗測案例規範與測試套件。
 
 ### 📐 架構師 (Architect - Blueprints)
 *聚焦於高併發系統設計、微服務邊界劃分、以及為何選擇如此混搭 (PostgreSQL + Redis + pgvector) 的數據庫拓樸。*
-- **[系統全景圖](系統全景圖-System-Landscape)**: 系統 C4 模型拓樸，展示 Webhook 觸發、Agent 喚醒與券商下單的全局數據流向。
-- **[架構哲學](架構哲學-Architectural-Philosophies)**: 探討 Clean Architecture 與 Domain-Driven Design (DDD) 在本專案中的落地權衡與決策 (ADR)。
-- **[DAG工作流引擎架構](DAG工作流引擎架構-DAG-Workflow-Engine)**: 剖析並行執行層、多層快取設計與 Map-Reduce 拓樸的技術實作。
-- **[通知管線重構](通知管線重構-Notification-Pipeline-Refactor)**: 說明事件分級過濾、噪音抑制與 Telegram / Email 雙通道非同步架構。
-- **[底層通信協議](智能體調度與通訊規範-Agentic-Orchestration-Specs)**: 詳解 Model Context Protocol (MCP) 與 Swarm 內部 Tool Calling 的通訊標準。
-- **[哨兵與評議會架構](哨兵與評議會架構-Sentinel-Council-Architecture)**: 剖析 Fast/Smart/Advanced 3-Tier 降級引擎與碎形辯論機制的底層實作。
+- **[條件裁決引擎架構 (ADR-008)](./01_System_Architecture/design-proposals/ADR-008-條件裁決引擎架構-Reflex-Arbiter-Architecture.md)**: 條件觸發裁決、快思慢想 (System 1/2) 階層與冪等仲裁器架構決策。
+- **[系統全景圖](./01_System_Architecture/系統全景圖-System-Landscape.md)**: 系統 C4 模型拓樸，展示 Webhook 觸發、Agent 喚醒與券商下單的全局數據流向。
+- **[架構哲學](./01_System_Architecture/架構哲學-Architectural-Philosophies.md)**: 探討 Clean Architecture 與 Domain-Driven Design (DDD) 在本專案中的落地權衡與決策 (ADR)。
+- **[DAG工作流引擎架構](./01_System_Architecture/DAG工作流引擎架構-DAG-Workflow-Engine.md)**: 剖析並行執行層、多層快取設計與 Map-Reduce 拓樸的技術實作。
+- **[通知管線重構](./01_System_Architecture/通知管線重構-Notification-Pipeline-Refactor.md)**: 說明事件分級過濾、噪音抑制與 Telegram / Email 雙通道非同步架構。
+- **[底層通信協議](./00_Product_Strategy/Specs/智能體調度與通訊規範-Agentic-Orchestration-Specs.md)**: 詳解 Model Context Protocol (MCP) 與 Swarm 內部 Tool Calling 的通訊標準。
+- **[哨兵與評議會架構](./00_Product_Strategy/Specs/哨兵與評議會架構-Sentinel-Council-Architecture.md)**: 剖析 Fast/Smart/Advanced 3-Tier 降級引擎與碎形辯論機制的底層實作。
 
 ### 🛡️ 維護者 (Maintainer - Governance)
 *確保所有程式碼提交與知識累積符合最高標準，負責資安基線、依賴項審計與效能監控。*
-- **[文件規範 (Wiki Standard)](文件規範-Wiki-Standard)**: 維護專案知識的「單一真理點」，確保連結扁平化與雙語雙軌並行的高一致性。
-- **[冷備份與可觀測性](冷備份與可觀測性-Cold-Backup-Observability)**: 說明本地日誌冷備份 `workflow_cold_backup.jsonl` 機制與 OTel / SigNoz 的系統指標打點。
-- **[系統可觀測性與通知規範](系統可觀測性與通知規範-Observability-Notification-Standards)**: 定義 OTel 打點、SigNoz 集中監控以及通知服務非同步化的標準。
-- **[資料庫設計與代碼規範](資料庫設計與代碼規範-Database-Git-Standards)**: 嚴格執行 Schema Migration 審查、原子化 Commit (Atomic Commits) 紀律。
-- **[資安管理與基礎映像檔規範](資安管理與基礎映像檔規範-Security-and-Base-Image-Standard)**: 從 Docker Hardened Image 選型到 .env 密鑰隔離的最高指導方針。
-- **[Agent Playbook](Agent-Playbook)**: 針對接手 Agent 的快速上手指南、部署流程與故障排除手冊。
+- **[單機自架手冊 (Self-Hosting Guide)](./06_SRE_Observability/單機自架手冊-Self-Hosting-Guide.md)**: 純單機 Docker Compose 離線架設、資源門檻與一鍵部署操作指引。
+- **[零外洩資料脫敏架構 (Zero-Leakage Sanitizer)](./05_Quality_Assurance/零外洩資料脫敏架構-Zero-Leakage-Sanitizer.md)**: 零日誌外洩、金融機敏資訊雜湊與雙向密鑰置換防護。
+- **[文件規範 (Wiki Standard)](./05_Quality_Assurance/文件規範-Wiki-Standard.md)**: 維護專案知識的「單一真理點」，確保連結扁平化與雙語雙軌並行的高一致性。
+- **[冷備份與可觀測性](./06_SRE_Observability/冷備份與可觀測性-Cold-Backup-Observability.md)**: 說明本地日誌冷備份 `workflow_cold_backup.jsonl` 機制與 OTel / SigNoz 的系統指標打點。
+- **[系統可觀測性與通知規範](./05_Quality_Assurance/系統可觀測性與通知規範-Observability-Notification-Standards.md)**: 定義 OTel 打點、SigNoz 集中監控以及通知服務非同步化的標準。
+- **[資料庫設計與代碼規範](./05_Quality_Assurance/資料庫設計與代碼規範-Database-Git-Standards.md)**: 嚴格執行 Schema Migration 審查、原子化 Commit (Atomic Commits) 紀律。
+- **[資安管理與基礎映像檔規範](./05_Quality_Assurance/資安管理與基礎映像檔規範-Security-and-Base-Image-Standard.md)**: 從 Docker Hardened Image 選型到 .env 密鑰隔離的最高指導方針。
+- **[Agent Playbook](./Archive/Legacy-Root/Agent-Playbook.md)**: 針對接手 Agent 的快速上手指南、部署流程與故障排除手冊。
 
 ---
 
@@ -90,4 +101,4 @@ mindmap
 - **交付目標**: 100% Dockerized, > 75% Test Coverage
 
 ---
-*欲瀏覽完整文件清單，請使用左側導引列 (Sidebar)。如有需要查看歷史文檔，請參閱 [封存-Archive](WIKI_INDEX)。*
+*欲瀏覽完整文件清單，請使用左側導引列 (Sidebar)。如有需要查看歷史文檔，請參閱 [封存-Archive](./Archive/Legacy-Root/WIKI_INDEX.md)。*
