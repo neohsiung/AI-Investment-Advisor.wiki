@@ -51,15 +51,15 @@
 
 ```mermaid
 graph TD
-    A["代碼提交 Code Commit]"] --> B{"資安掃描 Scan}"}
-    B -->|Bandit| C["SAST 靜態檢查\n(B608 SQL Injection)]"]
-    B -->|pip-audit| D["OSV 資料庫對比\n(CVE 比對)]"]
-    B -->|CodeQL| E["36 項警報追蹤\n(taint analysis)]"]
-    C --> F{"通過審核?}"}
+    A["代碼提交 Code Commit]]"] --> B{"資安掃描 Scan}}"}
+    B -->|Bandit| C["SAST 靜態檢查\n(B608 SQL Injection)]]"]
+    B -->|pip-audit| D["OSV 資料庫對比\n(CVE 比對)]]"]
+    B -->|CodeQL| E["36 項警報追蹤\n(taint analysis)]]"]
+    C --> F{"通過審核?}}"}
     D --> F
     E --> F
-    F -->|Yes| G["映像檔建置 Image Build]"]
-    F -->|No| H["修補漏洞 Fix/Patch\n→ 48h SLA]"]
+    F -->|Yes| G["映像檔建置 Image Build]]"]
+    F -->|No| H["修補漏洞 Fix/Patch\n→ 48h SLA]]"]
     H --> A
 ```
 

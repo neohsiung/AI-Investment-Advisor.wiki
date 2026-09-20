@@ -274,15 +274,15 @@ TierSpec.default_model（程式碼硬預設）
 
 ```mermaid
 graph LR
-  A[Phase 2 分析完成] --> B[P0: nano / 結構化 fast]
+  A[Phase 2 分析完成] --> B["P0: nano / 結構化 fast"]
   B --> C[Qwen2.5-7B Ollama 常駐]
   C --> D[驗證 4-6 週使用指標]
-  D --> E[P1: fast 主線替換]
+  D --> E["P1: fast 主線替換"]
   E --> F[Budget Soft Limit 觸發本地]
   F --> G[驗證節省與品質]
-  G --> H[P2: smart fallback only]
+  G --> H["P2: smart fallback only"]
   H --> I[僅 429/預算熔斷觸發]
-  I --> J[Keep: advanced 雲端保留]
+  I --> J["Keep: advanced 雲端保留"]
 ```
 
 ---

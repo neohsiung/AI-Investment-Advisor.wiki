@@ -48,10 +48,10 @@
 ```mermaid
 flowchart TB
     subgraph UI[Next.js 設定 UI]
-        TabA[Tab A: Providers]
-        TabB[Tab B: Models]
-        TabC[Tab C: Tier Bindings]
-        TabD[Tab D: Agent Overrides]
+        TabA["Tab A: Providers"]
+        TabB["Tab B: Models"]
+        TabC["Tab C: Tier Bindings"]
+        TabD["Tab D: Agent Overrides"]
     end
 
     subgraph API[FastAPI /api/v1/settings/llm/]
@@ -81,7 +81,7 @@ flowchart TB
         CHAIN[build_config_chain]
         PIPE[ResilientLLMPipeline]
         EC[ErrorClassifier]
-        GW[Gateway: OpenRouter / Gemini / OpenAI / Ollama / Anthropic / Groq]
+        GW["Gateway: OpenRouter / Gemini / OpenAI / Ollama / Anthropic / Groq"]
     end
 
     UI --> API

@@ -29,19 +29,19 @@ MCP 基礎設施分為三層：
 ```mermaid
 graph TB
     subgraph "Service Layer"
-        FA[FastAPI App<br/>port 8000]
-        WS[WebSocket<br/>Dashboard]
+        FA["FastAPI App<br/>port 8000"]
+        WS["WebSocket<br/>Dashboard"]
         SSE[MCP SSE /mcp]
     end
     
     subgraph "Agent Core"
-        MC[McpServer<br/>Local Tools]
-        CL[MCPClientAdapter<br/>Remote Connector]
-        LOAD[McpToolLoader<br/>Config Parser]
+        MC["McpServer<br/>Local Tools"]
+        CL["MCPClientAdapter<br/>Remote Connector"]
+        LOAD["McpToolLoader<br/>Config Parser"]
     end
     
     subgraph "Security"
-        GUARD[MCPBackgroundCheckService<br/>AST + LLM]
+        GUARD["MCPBackgroundCheckService<br/>AST + LLM"]
     end
     
     FA --> MC
@@ -152,19 +152,19 @@ The MCP infrastructure is organized in three layers:
 ```mermaid
 graph TB
     subgraph "MCP Server Service"
-        FA[FastAPI App<br/>port 8000]
-        WS[WebSocket<br/>Dashboard]
+        FA["FastAPI App<br/>port 8000"]
+        WS["WebSocket<br/>Dashboard"]
         SSE[MCP SSE /mcp]
     end
     
     subgraph "Agent Core"
-        MC[McpServer<br/>Local Tools]
-        CL[MCPClientAdapter<br/>Remote Connector]
-        LOAD[McpToolLoader<br/>Config Parser]
+        MC["McpServer<br/>Local Tools"]
+        CL["MCPClientAdapter<br/>Remote Connector"]
+        LOAD["McpToolLoader<br/>Config Parser"]
     end
     
     subgraph "Security Guard"
-        GUARD[MCPBackgroundCheckService<br/>AST + LLM]
+        GUARD["MCPBackgroundCheckService<br/>AST + LLM"]
     end
     
     FA --> MC

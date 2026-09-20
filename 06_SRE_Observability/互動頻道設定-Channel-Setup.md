@@ -17,13 +17,13 @@
 
 ```mermaid
 graph LR
-    A["User/Admin]"] --> B["External Provider\n(LINE/Telegram/etc)]"]
+    A["User/Admin]]"] --> B["External Provider\n(LINE/Telegram/etc)]]"]
     B --> A
-    A --> C["Dashboard Settings\n(通道管理 Tab)]"]
-    C --> D["PostgreSQL settings 表\n(SettingsService)]"]
-    E["ChannelFactory]"] --> D
-    E --> F["NotificationService\n(asyncio.gather)]"]
-    F --> G["Users (All enabled channels)]"]
+    A --> C["Dashboard Settings\n(通道管理 Tab)]]"]
+    C --> D["PostgreSQL settings 表\n(SettingsService)]]"]
+    E["ChannelFactory]]"] --> D
+    E --> F["NotificationService\n(asyncio.gather)]]"]
+    F --> G["Users (All enabled channels)]]"]
 ```
 
 ---

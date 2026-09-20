@@ -24,18 +24,18 @@
 
 ```mermaid
 graph TB
-    Core["WorkflowService / SentinelService\n(async)]"] --> NS["NotificationService\n(asyncio.gather)]"]
-    NS --> Filter["InterestBasedFilter\n(skip if category not enabled)]"]
-    Filter --> CF["ChannelFactory]"]
-    CF --> LINE["LineAdapter\n(strip Markdown **→ plain text)]"]
-    CF --> TG["TelegramAdapter\n(HTML parse mode)]"]
-    CF --> EMAIL["EmailAdapter\n(aiosmtplib async)]"]
-    CF --> WEB["WebAdapter\n(event_logs DB)]"]
-    CF --> SLACK["SlackAdapter\n(httpx async)]"]
+    Core["WorkflowService / SentinelService\n(async)]]"] --> NS["NotificationService\n(asyncio.gather)]]"]
+    NS --> Filter["InterestBasedFilter\n(skip if category not enabled)]]"]
+    Filter --> CF["ChannelFactory]]"]
+    CF --> LINE["LineAdapter\n(strip Markdown **→ plain text)]]"]
+    CF --> TG["TelegramAdapter\n(HTML parse mode)]]"]
+    CF --> EMAIL["EmailAdapter\n(aiosmtplib async)]]"]
+    CF --> WEB["WebAdapter\n(event_logs DB)]]"]
+    CF --> SLACK["SlackAdapter\n(httpx async)]]"]
 
-    TGIn["Telegram/LINE 使用者回覆]"] --> IS["InteractionService]"]
-    IS -->|"1. 檢查 pending approval"| ATS["AutoTradingService]"]
-    IS -->|"2. fallback"| VS["VerificationService]"]
+    TGIn["Telegram/LINE 使用者回覆]]"] --> IS["InteractionService]]"]
+    IS -->|"1. 檢查 pending approval"| ATS["AutoTradingService]]"]
+    IS -->|"2. fallback"| VS["VerificationService]]"]
 ```
 
 ### 介面定義 (IChannelAdapter)

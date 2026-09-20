@@ -128,7 +128,7 @@ graph TD
         IB[IBKR Service]
     end
     subgraph "Domain"
-        DO[Domain Models<br/>Order/Position/Account]
+        DO["Domain Models<br/>Order/Position/Account"]
         IBR[IBroker Interface]
     end
     subgraph "Data Layer"

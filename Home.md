@@ -28,7 +28,7 @@ Welcome to the AI Investment Advisor knowledge portal—a production-ready B2C S
 
 ```mermaid
 mindmap
-  root("(Knowledge Portal)")
+  root("(Knowledge Portal))")
     ProductManager
       Master PRD
       Evolutionary Roadmap

@@ -37,7 +37,7 @@ flowchart LR
     end
 
     subgraph DemilitarizedZone ["受控網關層 (Local DMZ)"]
-        LiteLLM[LiteLLM Proxy: 加簽/去頭]
+        LiteLLM["LiteLLM Proxy: 加簽/去頭"]
     end
 
     subgraph UntrustedCloud ["非受信任第三方雲端 (Untrusted Cloud)"]
