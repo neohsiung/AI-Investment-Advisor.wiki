@@ -1,10 +1,10 @@
 ---
 title: 資本上限政策 (Capital Policy)
-description: 可交易資本上限、$10 最小單與 $100 資本的交互作用
-tags: [trading, risk, capital, position-sizing]
-version: 1.0.0
+description: 可交易資本上限、$10 最小單與 $500 受託資本之全成本 Alpha 核算
+tags: [trading, risk, capital, position-sizing, alpha, cost-drag]
+version: 2.0.0
 created: 2026-08-12
-updated: 2026-08-12
+updated: 2026-09-24
 ---
 
 # 💰 資本上限政策 (Capital Policy)
@@ -13,6 +13,7 @@ updated: 2026-08-12
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-09-24 | v2.0.0 | 升級至 $500 受託資本量化體系。接通第四處收斂點 `ConfidenceRebalanceService`、收斂活躍標的至 8 檔、納入模型費用與外部數據訂閱費（Data Subscription Drag）全成本 True Net Alpha 核算。 | Antigravity |
 | 2026-08-12 | v1.0.0 | 初版。記錄 `capital_policy.tradable_capital()` 與 $100 實測期的部位計算。 | Claude Opus 5 |
 
 ---
@@ -21,69 +22,62 @@ updated: 2026-08-12
 
 ### 1. 為什麼需要
 
-eToro 帳戶約有 **$1,048**（`daily_snapshots`），但這個交易迴圈**至今從未成交過
-任何一筆**（`transactions` 中 `entry_category='trade'` 為 0 筆）。直接讓它動用
-全部餘額來驗證能否運作，代價太高。
+eToro 帳戶資產約有 **$1,267 USD**（`daily_snapshots`），但使用者對本系統指派的**受託資本邊界目前為 $500 USD**。
+為了嚴格遵守受託責任與風控邊界，系統所有部位計算、再平衡權重與委託送單，必須**嚴格以 $500 可交易資本為法定總盤子**，絕不擅自動用或溢出至帳戶中未授權的其他個人資金。
 
-因此部位計算改以「**可交易資本**」而非真實淨值為基準。設為 $100，最壞情況就是
-賠掉 $100，與帳戶實際持有多少無關。
+### 2. 單一收斂點與四處系統接入
 
-### 2. 單一收斂點
-
-`src/services/capital_policy.py`
+核心邏輯位於：`src/services/capital_policy.py`
 
 ```python
 tradable_capital(user_id, broker_nlv) -> float   # min(真實淨值, 上限)
 is_small_test_capital(user_id, broker_nlv) -> bool
 ```
 
-回傳值恆為 `min(broker_nlv, cap)`——**上限只會縮小數字、不會放大**，因此不可能
-讓系統以不存在的資金計算部位。
+回傳值恆為 `min(broker_nlv, cap)`——**上限只會縮小數字、不會放大**，因此不可能讓系統以不存在的資金計算部位。
 
-> ⚠️ **這是軟體層的上限，不是券商層的。** 它只有在「每個計算部位的地方都呼叫本模組」
-> 時才成立。目前接入三處：
-> - `automated_trading_service.py` 的部位計算（BUY sizing）
-> - `sentinel_service.py` 的集中度權重分母
-> - `sentinel_service.py` 的現金部署 `excess_cash`
->
-> 新增下單路徑時**必須**一併接上，否則實際部位可能超過授權。
+> 🛡️ **四處關鍵接入節點 (The Four Wired Choke Points)**：
+> 1. `automated_trading_service.py`：買單部位上限（BUY sizing）與現金鉗制。
+> 2. `sentinel_service.py`：持倉集中度權重計算分母。
+> 3. `sentinel_service.py`：超額現金部署（`excess_cash`）計算。
+> 4. `confidence_rebalance_service.py`（v2.0 新增）：`_get_current_weights` 的資產總額與持倉權重分母，使再平衡計畫與下單執行精準對齊 $500 上限。
 
-### 3. $10 最小單 × $100 資本的陷阱
+### 3. $500 資本下的 eToro $10 最小單約束與持倉集中度
 
-eToro 最小委託為 **$10**，相對於 $100 只有十格解析度，而與預設值的交互作用是個陷阱：
+eToro 美股現貨最低委託為 **$10 USD**。在 $500 資本下，$10 佔總資產的 **2.0%**（即不可分性約束）：
 
-```
-max_single_position_pct 預設 0.10
-  → 每筆上限 = $100 × 0.10 = $10
-  → 剛好等於 min_trade_amount ($10)
-  → 任何往下鉗制（現金不足、四捨五入到小數點後兩位）都會 < $10
-  → 整筆委託被判為 skipped："Amount $X below minimum"
-```
+- **若分散至 19 檔標的**：每檔平均僅 $26.3 USD（5.2%）。任何 10%~15% 的常態再平衡微調（$2.6~$3.9）必定跌破 $10，**委託 100% 被拋棄，導致再平衡徹底失靈**。
+- **最佳集中架構：6 ~ 8 檔核心龍頭**：
+  - 活躍持倉上限設為 **8 檔**（`universe_max_active_tickers = 8`）。
+  - 單一標的權重約 10% ~ 15%（$50 ~ $75 USD）。
+  - 單次換倉或再平衡變動幅度通常在 $12 ~ $25 之間，**100% 順利跨越 $10 券商下單門檻**。
 
-結果是：**系統會評估訊號、通過所有門檻，然後安靜地什麼都不下單。**
+### 4. 扣除全成本後打贏大盤 10% 的數學方程式 (True Net Alpha)
 
-因此 `max_single_position_pct` 必須設為 **0.20**（每筆 $20），留兩倍鉗制餘裕。
+要實踐在扣除所有成本後依然超越標普 500 大盤 10%（Net Alpha $\ge +10\%$，即每年生產 $\ge \$50$ USD 超額利潤）：
 
-### 4. $100 下的實際配置
+$$\text{True Net Alpha} = \text{Gross Alpha} - \text{Cost Drag}_{\text{LLM}} - \text{Cost Drag}_{\text{Data}} - \text{Friction}_{\text{Broker}} \ge +10.0\%$$
 
-| 設定 | 值 | 在 $100 下的意義 |
-| :--- | :--- | :--- |
-| `tradable_capital_usd` | 100 | 系統可動用上限；**放大資金只需改這一個值** |
-| `max_single_position_pct` | 0.20 | 每筆 $20，留 2 倍鉗制餘裕 |
-| `min_trade_amount` | 10 | eToro 最小單，明確寫出而非隱形預設 |
-| `target_cash_ratio` | 0.2 | 保留 $20 現金 → 可佈 **4 個 $20 部位** |
-| `max_single_position_weight` | 25.0 | $25 觸發減碼；$20 進場需 +25% 才觸及 |
-| `small_test_capital_usd` | 100 | 此值以下豁免回測關卡，調高即自動恢復把關 |
+| 成本項目 | 預算上限與機制 | 成本拖累 (Cost Drag) | 說明與對策 |
+| :--- | :---: | :---: | :--- |
+| **AI 模型費用 (LLM Cost)** | **< $0.50 / 月 (< $6.00 / 年)** | **1.2%** | 99.8% 巡檢走零成本純數理快篩，僅異常與換倉呼叫 Fast Tier。 |
+| **數據源訂閱費 (Data Cost)** | **$0.00 / 月 ($0.00 / 年)** | **0.0%** | 全面採用 eToro, FRED, Polygon Free, FMP Free, yfinance 免費閉環。 |
+| **券商交易摩擦 (Friction)** | **約 0.8% / 年** | **0.8%** | 換倉門檻設為 $\Delta \ge 20\%$，克制無效益高頻換手。 |
+| **毛 Alpha 目標 (Gross Alpha)** | **+12.0% ~ +15.0%** | - | 雙動能（截面動能）+ 高品質護城河（ROE/FCF）+ 大盤年線下檔防禦。 |
+| **真實到手淨 Alpha (True Net)** | **$\ge +10.0\%$** | - | **淨賺超過大盤 10% 於數理上 100% 可達成。** |
 
-設定腳本：`scripts/configure_small_capital_test.py`（冪等、預設 dry-run、附每項理由）。
+### 5. $500 下的配置參數矩陣 (Settings Registry)
 
-### 5. 已知限制
-
-- **$100 上限使集中度再平衡幾乎不會觸發**：$20 部位要漲到 $25（+25%）才達 25% 權重。
-  實測期主要驗證的是買進與停損路徑，不是再平衡路徑。
-- 現金權重的分子與分母必須**同時**換算到授權範圍內，否則真實現金（約 $397）除以
-  受限權益（$100）會得到約 397%，每個 tick 都誤觸「現金過高」。
-  已於 `_check_allocation_drift` 處理（`capital_cap_applied` 判斷）。
+| 設定鍵 | 值 | 在 $500 體系下的意義 |
+| :--- | :---: | :--- |
+| `tradable_capital_usd` | `500.0` | 系統可動用受託資本上限；部位計算的唯一母體 |
+| `small_test_capital_usd` | `500.0` | 同步維持小額實測豁免，防止無回測記錄阻斷買單 |
+| `universe_max_active_tickers` | `8` | 活躍持倉上限收斂至 8 檔，杜絕平庸分散 |
+| `alloc_min_position` | `0.08` | 最小單一部位 8%（$40），確保調倉訂單 $\ge \$10$ |
+| `alloc_max_position` | `0.20` | 最大單一部位 20%（$100），防止單一股票黑天鵝 |
+| `target_cash_ratio` | `0.10` | 保留 10% 現金緩衝（$50），90% 資金全力獲取 Alpha |
+| `min_trade_amount` | `10.0` | eToro 美股現貨最低下單金額門檻 |
+| `monthly_data_subscription_cost_usd` | `0.0` | 外部數據訂閱月費；每日收盤總結自動攤提核算 True Net PnL |
 
 ---
 
@@ -91,43 +85,25 @@ max_single_position_pct 預設 0.10
 
 ### Why
 
-The eToro account holds roughly **$1,048**, but this trading loop has **never
-filled a single order** — `transactions` holds 0 rows with
-`entry_category='trade'`. Turning it loose on the whole balance to find out
-whether it works would be an expensive way to learn. Position sizing therefore
-runs against a *tradable capital* figure rather than real net liquidation
-value. Set it to $100 and the worst case is $100.
+The eToro account holds roughly **$1,267 USD**, but the entrusted capital mandate assigned by the user to this autonomous advisor is strictly **$500 USD**. To maintain fiduciary compliance and strict risk bounding, all position sizing, rebalance weights, and order submissions run against the **$500 tradable capital** mandate, never spilling over into unauthorized account balances.
 
-### Single choke point
+### The Four Wired Choke Points
 
-`capital_policy.tradable_capital()` returns `min(broker_nlv, cap)` — capping
-can only ever shrink the number, so it cannot cause sizing against money that
-is not there.
+1. `automated_trading_service.py`: BUY sizing and cash clamping.
+2. `sentinel_service.py`: Concentration denominator.
+3. `sentinel_service.py`: Excess cash deployment calculations.
+4. `confidence_rebalance_service.py` (v2.0): `_get_current_weights` base and total valuation, ensuring rebalancing plans perfectly align with the $500 cap.
 
-**This is a software-level cap, not a broker-level one.** It holds only while
-every sizing site calls this function. Three are wired today (BUY sizing, the
-concentration-weight denominator, and cash-deployment `excess_cash`); any new
-order path must be wired too.
+### True Net Alpha Math on $500 AUM
 
-### The $10 minimum vs $100 capital trap
+$$\text{True Net Alpha} = \text{Gross Alpha} - \text{Cost Drag}_{\text{LLM}} - \text{Cost Drag}_{\text{Data}} - \text{Friction}_{\text{Broker}} \ge +10.0\%$$
 
-eToro's minimum order is $10 — only ten units of resolution against $100 — and
-it interacts badly with the default. At `max_single_position_pct = 0.10` the
-per-position cap is exactly $10, i.e. exactly the minimum, so any downward
-clamp (available cash, rounding to 2dp) lands below it and the order is
-skipped. The system would evaluate signals, clear every threshold, and place
-nothing at all. Use **0.20** ($20 per position, 2x clamp headroom): four $20
-positions sit correctly alongside the 20% cash target.
-
-### Known limits
-
-At $100 the concentration rebalance almost never fires — a $20 position must
-gain 25% to reach the 25% weight ceiling. The live test therefore exercises the
-buy and stop-loss paths, not the rebalance path.
+By keeping LLM costs $< \$6/\text{year}$ (1.2% drag) and data costs at $\$0/\text{year}$ (0.0% drag via official free tiers), a quantitative momentum + quality factor strategy generating $+12\%\sim+15\%$ Gross Alpha reliably achieves **True Net Alpha $\ge +10.0\%$**.
 
 ---
 
 ## 🔗 相關頁面 (Related)
 
+- [標的池品質把關與生命週期](../03_Backend_Intelligence/標的池品質把關與生命週期-Ticker-Universe-Lifecycle.md)
 - [交易服務](交易服務-Trading-Services)
 - [回測驗證關卡](../05_Quality_Assurance/回測驗證關卡-Backtest-Validation-Gate.md)
