@@ -50,7 +50,7 @@ flowchart TD
         Hard -- "未達標" --> Reject["🚫 拒絕入池並記錄日誌]"]
         Hard -- "通過" --> ScoreCalc["三維量化綜合評分<br/>0.45*Fund + 0.35*Tech + 0.20*Liq]"]
         MacroEnv["外部宏觀體制偵測<br/>VIX / 殖利率倒掛 / SPY 年線]"] -.->|"動態調節標準 (+0.5分)"| ScoreCalc
-        ScoreCalc -- "綜合評分 ≥ 6.5 (高波動/倒掛 7.0)" --> Active[("標的池 ticker_universe<br/>status = 'active' (上限 8 檔 / $500 資本)")]
+        ScoreCalc -- "綜合評分 ≥ 6.5 (高波動/倒掛 7.0)" --> Active[("標的池 ticker_universe<br/>status = 'active' (受限於 max_active_tickers)")]
         ScoreCalc -- "評分不足" --> Reject
     end
 
@@ -73,7 +73,7 @@ flowchart TD
     end
 
     subgraph S5["階段五：實盤安全執行 (Broker Execution)]"]
-        Buy --> Exec["AutomatedTradingService<br/>- 資本上限 ($500)<br/>- 單日最大虧損斷路器<br/>- 零靜默失敗 (Constraint #0)]"]
+        Buy --> Exec["AutomatedTradingService<br/>- 資本上限 (tradable_capital)<br/>- 單日最大虧損斷路器<br/>- 零靜默失敗 (Constraint #0)]"]
         Exec --> Broker["eToro 實盤 Broker API]"]
     end
 ```
@@ -177,24 +177,18 @@ $$\Delta = \text{Score}_{\text{new}} - \text{Score}_{\text{liquidated}} \ge 2.0 
 | **4. 機會成本轉倉差額 (Capital Rotation)** | $\Delta = S_{\text{new}} - S_{\text{old}} \ge 2.0$ | **再平衡與哨兵服務**：<br/>• $S_{\text{new}}$：新候選標的之綜合評分<br/>• $S_{\text{old}}$：被替換/被淘汰資產之留存評分 | • `ConfidenceRebalanceService`<br/>• `SentinelService` | **盤中即時 (每 15 分鐘 / 再平衡時)**：<br/>發現高勝率新標的時自動賣出弱勢部位換入新標的。 |
 | **5. 宏觀環境體制參數** | 根據 VIX、殖利率利差 (10Y-2Y)、SPY 年線位置動態分類 | **宏觀識別模組 (`detect_macro_regime`)**：<br/>從 FRED 與市場即時價格讀取，判定體制 | `UniverseLifecycleService.detect_macro_regime` | **每週一 08:00 EST**：<br/>演化前自動偵測，動態調升品質門檻（$+0.5$ 分）。 |
 
-### 8. $500 受託資本下之 Top 8 活躍龍頭收斂實測結果 (2026-09-24 生產實測)
+### 8. 活躍標的容量限制與 Candidate 平倉驗證機制 (Capacity Constraint & Candidate Liquidation Architecture)
 
-為克服 eToro $10 美元最小委託顆粒度（不可分性約束），系統於生產環境完成 19 檔持倉之三維品質審核，將活躍池收斂為評分最高的 **Top 8 活躍龍頭**，其餘 11 檔落後標的轉為 `candidate` 候選池：
+為適應券商最小委託顆粒度（不可分性約束）並避免過度分散帶來的無效磨損，系統於 `UniverseLifecycleService` 中實施容量管理與狀態機自動收斂機制：
 
-| 標的代碼 | 綜合品質評分 | 基本面分 | 技術動能分 | 流動性分 | 狀態 | 最佳化目標權重 | 目標配置金額 |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **NVDA** | **6.86** | 4.00 | 8.75 | 10.00 | **active** | **12.10%** | **$60.50** |
-| **AAPL** | **6.86** | 4.00 | 8.75 | 10.00 | **active** | **12.10%** | **$60.50** |
-| **MU** | **6.86** | 4.00 | 8.75 | 10.00 | **active** | **12.10%** | **$60.50** |
-| **TSM** | **6.69** | 4.00 | 8.25 | 10.00 | **active** | **11.92%** | **$59.60** |
-| **AMD** | **6.47** | 4.00 | 7.62 | 10.00 | **active** | **11.70%** | **$58.50** |
-| **MSFT** | **6.47** | 4.00 | 7.62 | 10.00 | **active** | **11.70%** | **$58.50** |
-| **META** | **6.47** | 4.00 | 7.62 | 10.00 | **active** | **11.70%** | **$58.50** |
-| **SPCX** | **6.47** | 4.00 | 7.62 | 10.00 | **active** | **11.70%** | **$58.50** |
-
-- **落後與非核心標的（轉入 candidate 候選池並自動清算平倉）**：
-  - `TSLA` (6.34), `VTI` (6.26), `GOOG` (5.94), `AMZN` (5.90), `ABNB` (5.64), `JPM` (5.64), `COST` (5.11), `GS` (5.11), `NKE` (5.11), `MMM` (6.47), `DDOG` (6.47)。
-- **自主再平衡生成結果**：12 筆平倉單（$12.55 ~ $167.95 全部 $\ge \$10$）與 1 筆加碼單（$10.00），微幅碎單（< $10）自動過濾，送單合規率 100%。
+- **容量排序 (Capacity Truncation)**：
+  - 當活躍標的數量超出配置上限（如 `universe_max_active_tickers = 8`）時，系統依照三維品質綜合評分進行截面降序排序。
+  - 前 $N$ 檔保留為 `status = 'active'`，其餘超出容量的標的自動轉化為 `status = 'candidate'`。
+- **Candidate 自動歸零與平倉**：
+  - 在每週自主再平衡引擎（`ConfidenceRebalanceService`）中，非活躍狀態（`candidate` 或 `removed`）的持倉標的其目標權重自動歸零（$\text{Target Weight} = 0.0$）。
+  - 系統嚴格遵循「先賣後買」原則，在執行階段優先釋放非核心標的資金，轉化為可用流動現金。
+- **最小單物理門檻過濾 (Minimum Trade Floor)**：
+  - 所有產生的再平衡訂單，若金額變動 $|\Delta| < \text{min\_trade\_amount}$（例如 $\$10$），會由 `ConfidenceOptimizer` 自動過濾，杜絕 API 拒單與低效微型調倉。
 
 ---
 

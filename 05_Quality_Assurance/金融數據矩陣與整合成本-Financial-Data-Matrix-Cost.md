@@ -171,23 +171,23 @@
 
 ---
 
-### 4. 外部數據訂閱成本分析與微型資本 ($500) 破局之道 (Data Subscription Overhead & $0 Closed Loop)
+### 4. 外部數據訂閱成本分析與微型資本成本拖累模型 (Data Subscription Overhead & $0 Closed Loop)
 
 #### 4.1 微型資本下的固定費用死線 (The Data Cost Drag)
-在微型量化資本（例如 **$500 USD**）下，外部數據訂閱的固定月費具有毀滅性的成本拖累效應：
+在小額或微型量化資本（例如 < $1,000 USD）下，外部商業數據訂閱的固定月費會對投資組合產生顯著的成本拖累效應：
 
 $$\text{Data Cost Drag} = \frac{\text{Annual Subscription Cost}}{\text{Tradable Capital}}$$
 
-| 商業數據源方案 | 月費 (USD) | 年化成本 (USD) | $500 資本下的成本拖累 | 損益兩平最低 AUM (拖累 ≤ 2%) |
+| 商業數據源方案 | 月費 (USD) | 年化成本 (USD) | 小額資本 ($500 基準) 拖累 | 損益兩平最低 AUM (拖累 ≤ 2%) |
 | :--- | :---: | :---: | :---: | :---: |
 | **Tiingo Basic** | $10 / 月 | $120 / 年 | **24.0% / 年** 💥 | **$6,000 USD** |
 | **FMP Starter** | $19 / 月 | $228 / 年 | **45.6% / 年** 💥 | **$11,400 USD** |
 | **Polygon.io Starter** | $29 / 月 | $348 / 年 | **69.6% / 年** 💥 | **$17,400 USD** |
 | **Polygon + FMP** | $48 / 月 | $576 / 年 | **115.2% / 年** 💥 | **$28,800 USD** |
-| **本系統官方零成本閉環** | **$0 / 月** | **$0 / 年** | **0.0% / 年** 🟢 | **$500 USD** |
+| **本系統官方零成本閉環** | **$0 / 月** | **$0 / 年** | **0.0% / 年** 🟢 | **無門檻 ($0)** |
 
 > [!WARNING]
-> 若 $500 帳戶獨自承擔一項 $29/月的商業數據訂閱，投資組合全年的毛報酬率必須達到 **+91.6%**，扣除訂閱費後才能打贏大盤 10%！
+> 若小額帳戶（例如 $500）獨自承擔一項 $29/月的商業數據訂閱，投資組合全年的毛報酬率必須達到 **+91.6%**，扣除訂閱費後才能打贏大盤 10%！
 
 #### 4.2 零訂閱費純免費官方數據閉環架構 ($0 Data Cost Closed Loop)
 為徹底消除數據費用侵蝕，系統建構了 100% 合法穩定的**免費官方數據閉環**：
@@ -226,7 +226,7 @@ Every one of the 15+ sources has a dedicated, standardized Runbook entry contain
 Follow the numbered list [01]-[15] to complete your setup.
 
 ### 3. Data Subscription Overhead & $0 Closed Loop
-On micro accounts ($500 AUM), commercial data subscriptions create extreme cost drags (e.g. Polygon Starter @ $29/mo = 69.6% annual drag). The system overcomes this via a 100% legal, free data loop utilizing eToro API, FRED, Polygon Free, FMP Free, yfinance, and SEC EDGAR, achieving **$0.00/mo** data cost and **0.0% drag**. For paid users, `DailyPortfolioSummaryService` computes linear daily amortizations to report True Net PnL.
+On micro accounts (e.g. < $1,000 AUM), commercial data subscriptions create extreme cost drags (e.g. Polygon Starter @ $29/mo = 69.6% annual drag). The system overcomes this via a 100% legal, free data loop utilizing eToro API, FRED, Polygon Free, FMP Free, yfinance, and SEC EDGAR, achieving **$0.00/mo** data cost and **0.0% drag**. For paid users, `DailyPortfolioSummaryService` computes linear daily amortizations to report True Net PnL.
 
 ## 🔗 Bidirectional Links
 - **Technical Standards**: [External Event Integration Guide](外部事件整合指南-External-Event-Integration)
