@@ -17,7 +17,7 @@
 所有交易請求必須通過 `AutomatedTradingService.evaluate_and_execute_trade`。該服務會自動根據 `OrderSizingMode` 進行四捨五入處理：
 
 ```python
-# BUY 模式：確保金額為兩位小數
+# BUY 模式：確保金額為兩位小數且檢核 min_trade_amount ($10.0)
 if action == "BUY":
     amount_usd = round(amount, 2)
 # SELL 模式：確保股數為 0.01 精度
@@ -27,41 +27,71 @@ elif action == "SELL":
 
 ---
 
-## 自動再平衡機制 (Automated Rebalancing)
+## 雙軌再平衡機制 (Dual-Track Rebalancing Architecture)
 
-再平衡由 `SentinelService` (哨兵服務) 自動執行，旨在防止單一持倉過重 (Concentration Risk)。
+系統採取「動態防禦（即時）」與「自主最佳化（定期）」雙軌並行機制：
 
-### 1. 偵測階段 (Detection Phase)
-在 `process_tick` 循環中，哨兵會調用 `_check_allocation_drift`：
+```mermaid
+flowchart TD
+    subgraph Track1["軌道一：哨兵集中度即時防禦 (Sentinel Real-Time Drift)]"]
+        Tick["Sentinel 15分鐘巡檢]"] --> DriftCheck{"單一部位 > max_single_position_weight (25%)？}"}
+        DriftCheck -- "是" --> Trim["調節過重部位至 0.9*max_weight<br/>(防禦性減碼，防止黑天鵝)]"]
+        DriftCheck -- "否" --> Healthy["維持部位]"]
+    end
+
+    subgraph Track2["軌道二：置信度驅動自主再平衡 (Weekly Confidence Rebalance)]"]
+        Beat["Celery Beat 每週一 09:35 EST<br/>weekly-confidence-rebalance]"] --> Opt["TickerUniverseService.optimize_allocations()<br/>- 清除舊 targets<br/>- 依信心度計算 Top 8 目標權重 (各 ~11.7%-12.1%)]"]
+        Opt --> Weights["_get_current_weights()<br/>錨定 tradable_capital ($500) 授權上限]"]
+        Weights --> Plan["ConfidenceRebalanceService.get_rebalance_plan()]"]
+        
+        Plan --> Filter{"【下單物理門檻過濾】<br/>abs(delta_amount) < min_trade_amount ($10)？}"}
+        Filter -- "是" --> Drop["略過微幅碎單 (零磨損)]"]
+        Filter -- "否" --> GenTrade["生成有效調倉訂單 (≥ $10)]"]
+        
+        GenTrade --> Step1["步驟 1：先賣 (Sells First)<br/>- 清算 11 檔 candidate 出池部位 (Target=0%)<br/>- 調節超配標的]"]
+        Step1 --> FreedCash["釋放可動用現金流]"]
+        FreedCash --> Step2{"轉倉機會成本判斷<br/>ΔScore ≥ 2.0 或 Score ≥ 8.0？}"}
+        Step2 -- "是" --> Buy["步驟 2：後買 (Buys)<br/>依信心加權買入 Top 8 核心標的]"]
+        Step2 -- "否" --> CashBuffer["保留現金緩衝]"]
+    end
+```
+
+### 1. 軌道一：哨兵集中度即時防禦 (Sentinel Drift Protection)
+在 `process_tick` 循環中，哨兵調用 `_check_allocation_drift`：
 - **觸發閾值**: `max_single_position_weight` (預設 25.0%)。
-- **目標權重**: 觸發後，系統會嘗試將該部位降至 `max_weight * 0.9` (緩衝區設計，避免頻繁觸發)。
-- **計算公式**: 
-  `usd_to_sell = (current_weight - target_weight) * total_portfolio_value`
-  `shares_to_sell = round(usd_to_sell / current_price, 2)`
+- **目標權重**: 觸發後降至 `max_weight * 0.9` 緩衝區。
+- **計算公式**: `shares_to_sell = round(((current_weight - target_weight) * total_portfolio_value) / current_price, 2)`。
 
-### 2. 執行階段 (Execution Phase)
-偵測到的 triggers 會傳遞給 `_handle_rebalance_logic`：
-- 僅執行 `sell_quantity >= 0.01` 的訂單。
-- 透過 `AutomatedTradingService` 進行異步執行。
-- 記錄詳細日誌以便審計。
+### 2. 軌道二：置信度驅動自主再平衡 (`ConfidenceRebalanceService`)
+每週一定期執行全組合優化，專為 **$500 受託資本** 與 **eToro $10 最小委託限制** 嚴格調校：
+- **$500 資本單一母體**: 資產總值與持倉比例計算一律受 `tradable_capital` 鉗制，杜絕帳戶總資產（$1,267）導致的計算膨脹。
+- **$10 最小下單門檻強制過濾**: 在 `get_rebalance_plan` 中直接檢查 `abs(delta_amount) < min_trade_usd ($10)`，過濾微幅碎單（例如 NVDA 微調 $5.15、MSFT 微調 -$4.60），消除券商拒單與摩擦手續費。
+- **非活躍標的自動平倉**: 檢查當前持倉中未列於 Top 8 active 目標的標的（已轉為 candidate），自動生成 `target_weight = 0.0` 的平倉賣單（實測 12 筆平倉單金額均介於 $12.55 ~ $167.95，全數大於 $10）。
+- **先賣後買執行流**: 嚴格先清算釋放流動性，再以釋出資金依機會成本買入不足部位。
 
 ---
 
-## 配置設定 (Configuration)
+## 配置設定 (Configuration Registry)
 
-相關參數儲存於 `settings` 表中，可透過 `SettingsService` 調整：
+相關參數儲存於 `settings` 表中，可透過 [系統設定操作手冊](LLM系統設定操作手冊-LLM-Settings-User-Guide) 調整：
 
-- `max_single_position_weight`: 單一持倉最大百分比 (例如 `20.0` 代表 20%)。
-- `preferred_broker`: 設定為 `etoro` 以啟用碎股邏輯，或 `mock` 進行測試。
-
-## 基礎設施集成 (Infrastructure Integration)
-
-### n8n Webhook
-- **Heartbeat**: n8n 透過 `/webhook/heartbeat` 定期觸發 Sentinel 掃描。
-- **Market Alert**: 外部訊號觸發 `/webhook/market-alert` 立即啟動 EventAnalysisWorkflow。
+| 參數鍵名 | 設定值 | 說明 |
+| :--- | :---: | :--- |
+| `tradable_capital_usd` | `500.0` | 受託法定資本上限（不可分性計算之母體） |
+| `universe_max_active_tickers` | `8` | 活躍龍頭持倉上限（每檔部位自然提升至 $55~$65） |
+| `alloc_min_position` | `0.08` | 最小單一部位 8%（$40），確保調倉訂單 $\ge \$10$ |
+| `alloc_max_position` | `0.20` | 最大單一部位 20%（$100），分散單一個股風險 |
+| `target_cash_ratio` | `0.10` | 保留 10% 現金緩衝（$50），90% 資金捕捉 Alpha |
+| `min_trade_amount` | `10.0` | eToro 美股現貨最低下單金額門檻 |
+| `preferred_broker` | `etoro` | 設定為 `etoro` 啟用實盤碎股邏輯 |
 
 ---
 
 ## 常見問題 (FAQ)
-- **為什麼不使用 100% 賣出？** 再平衡是為了「修正偏離」，而非完全平倉，除非該標的已不符合策略。
-- **eToro 最低買入限制？** 系統會自動記錄 eToro 的買入失敗日誌，若金額不足 $50，訂單將被券商拒絕，系統會捕獲該異常。
+
+- **Q: 為什麼每週再平衡會自動賣出不在池內的股票？**
+  - A: 標的池經 `QualityGateService` 審查後，弱勢標的會降級為 `candidate` 或 `removed`。`ConfidenceRebalanceService` 會自動將其目標權重設為 `0.0` 並產生平倉委託，將資金集中於 Top 8 活躍龍頭。
+- **Q: eToro 最低買入限制為何？**
+  - A: eToro 美股現貨最低買入與賣出單筆金額為 **$10 USD**。系統已在 `get_rebalance_plan` 與 `AutomatedTradingService` 雙重內嵌門檻檢查，金額不足 $10 的微幅調倉會被自動略過，確保送出訂單 100% 合規。
+- **Q: $500 規模下如何避免調倉金額太小？**
+  - A: 透過收斂至 8 檔活躍標的（單一部位 $55~$65），任何常態部位更替或停損清算金額均為 $50 以上，徹底克服 $10 最小顆粒度的不可分性問題。

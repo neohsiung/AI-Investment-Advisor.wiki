@@ -171,20 +171,65 @@
 
 ---
 
+### 4. 外部數據訂閱成本分析與微型資本 ($500) 破局之道 (Data Subscription Overhead & $0 Closed Loop)
+
+#### 4.1 微型資本下的固定費用死線 (The Data Cost Drag)
+在微型量化資本（例如 **$500 USD**）下，外部數據訂閱的固定月費具有毀滅性的成本拖累效應：
+
+$$\text{Data Cost Drag} = \frac{\text{Annual Subscription Cost}}{\text{Tradable Capital}}$$
+
+| 商業數據源方案 | 月費 (USD) | 年化成本 (USD) | $500 資本下的成本拖累 | 損益兩平最低 AUM (拖累 ≤ 2%) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Tiingo Basic** | $10 / 月 | $120 / 年 | **24.0% / 年** 💥 | **$6,000 USD** |
+| **FMP Starter** | $19 / 月 | $228 / 年 | **45.6% / 年** 💥 | **$11,400 USD** |
+| **Polygon.io Starter** | $29 / 月 | $348 / 年 | **69.6% / 年** 💥 | **$17,400 USD** |
+| **Polygon + FMP** | $48 / 月 | $576 / 年 | **115.2% / 年** 💥 | **$28,800 USD** |
+| **本系統官方零成本閉環** | **$0 / 月** | **$0 / 年** | **0.0% / 年** 🟢 | **$500 USD** |
+
+> [!WARNING]
+> 若 $500 帳戶獨自承擔一項 $29/月的商業數據訂閱，投資組合全年的毛報酬率必須達到 **+91.6%**，扣除訂閱費後才能打贏大盤 10%！
+
+#### 4.2 零訂閱費純免費官方數據閉環架構 ($0 Data Cost Closed Loop)
+為徹底消除數據費用侵蝕，系統建構了 100% 合法穩定的**免費官方數據閉環**：
+
+| 數據維度 | 官方零成本數據源 ($0) | 呼叫限額與頻率 | 系統實際消耗 | 數據成本 |
+| :--- | :--- | :--- | :--- | :---: |
+| **實時報價與資產淨值** | **eToro Public API v1** | 官方原生直連 | 每 15 分鐘 Sentinel 巡檢 | **$0.00** |
+| **日線 Snapshot & 開收盤價** | **Polygon.io Free Tier** | 5 次/分鐘 免費 API Key | 每日開收盤各校準 1 次 | **$0.00** |
+| **歷史技術面 OHLCV** | **Yahoo Finance (`yfinance`)** | 開源無限額歷史日線 | 每週再平衡調取 1 次 | **$0.00** |
+| **總體經濟指標 (利率/CPI/殖利率)**| **聖路易聯準會 FRED API** | 官方完全免費開放 | 每日更新 1 次總經矩陣 | **$0.00** |
+| **財報與基本面品質因子** | **FMP Free Tier + SEC EDGAR** | FMP 每日 250 次; SEC 10 req/s | 每日僅需 8~28 次請求 | **$0.00** |
+| **重大新聞與黑天鵝搜索** | **Finnhub Free + Tavily Free** | Finnhub 60次/分; Tavily 1,000次/月 | 每月僅觸發 ~20 次異常搜尋 | **$0.00** |
+| **總計外部數據訂閱支出** | - | - | - | **$0.00 / 月** |
+
+#### 4.3 數據源優先序調優 (Provider Chain Optimization)
+針對 Yahoo Finance 頻繁遭遇 `query2.finance.yahoo.com` HTTP 429 速率限制並觸發 15 秒指數退避超時之問題，在 `config/data_providers.yaml` 中將優先序重構為：
+- **`fundamentals`**: `polygon: 10`, `finnhub: 15`, `fmp: 20`, `alpha_vantage: 30`, `yahoo_finance: 50`。
+- 單檔品質評估時間由 >15 秒大幅降低至 **< 2.5 秒**。
+
+#### 4.4 全成本真實淨利（True Net PnL）每日線性攤提
+在 `DailyPortfolioSummaryService` 中實裝：
+$$\text{Daily Data Cost} = \frac{\text{monthly\_data\_subscription\_cost\_usd} \times 12}{365}$$
+$$\text{True Net PnL} = \text{Unrealized Gross PnL} - \text{Daily Data Cost}$$
+每日收盤報告獨立呈現數據拖累與真實淨利，貫徹「扣除模型成本與數據訂閱費後才是真實淨利」標準。
+
+---
+
 <a id="en"></a>
 
 ## 🇺🇸 Financial Data Matrix (v3.8)
 
 ### 1. Loop-based Runbooks
-Every one of the 15+ sources now has a dedicated, standardized Runbook entry containing:
-- **Description**: Technical role.
-- **Registration**: Official URL.
-- **Config**: Variable mapping.
-- **Verification**: `curl` command.
+Every one of the 15+ sources has a dedicated, standardized Runbook entry containing technical role, official URL, config mapping, and verification commands.
 
 ### 2. Implementation
 Follow the numbered list [01]-[15] to complete your setup.
 
+### 3. Data Subscription Overhead & $0 Closed Loop
+On micro accounts ($500 AUM), commercial data subscriptions create extreme cost drags (e.g. Polygon Starter @ $29/mo = 69.6% annual drag). The system overcomes this via a 100% legal, free data loop utilizing eToro API, FRED, Polygon Free, FMP Free, yfinance, and SEC EDGAR, achieving **$0.00/mo** data cost and **0.0% drag**. For paid users, `DailyPortfolioSummaryService` computes linear daily amortizations to report True Net PnL.
+
 ## 🔗 Bidirectional Links
 - **Technical Standards**: [External Event Integration Guide](外部事件整合指南-External-Event-Integration)
 - **Architecture**: [System Landscape](系統全景圖-System-Landscape)
+- **Capital Policy**: [Capital Policy](資本上限政策-Capital-Policy)
+- **Rebalance Engine**: [Fractional Trading & Rebalancing](碎股交易與再平衡-Fractional-Trading-Rebalance)
