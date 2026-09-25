@@ -93,3 +93,36 @@
 - 4 大壓力測試綠燈檢查清單。
 - 14 日灰度影子進度條與模擬績效曲線。
 - 純函式與 Pytest 程式碼檢視器，並具備顯目的【核發執照】與【一鍵熔斷】操作按鈕。
+
+---
+
+## 6. 背景離線自動化探索排程與資料庫持久化 (Automated Off-Market Exploration & Database Persistence)
+
+為達成真正無人值守之自主演進，系統將因子合成與灰度管理接入 Celery Beat 背景排程器：
+
+### 1. 定期離線探索排程 (`src/infrastructure/celery_app.py`)
+- **排程鍵值**：`daily-autonomous-factor-evolution`
+- **觸發頻率**：每日凌晨 01:30 EST (盤後離線安靜期)
+- **執行入口**：`src.infrastructure.tasks.dispatch_autonomous_evolution` -> `run_autonomous_evolution`
+
+### 2. 兩大核心滾動邏輯
+1. **金絲雀灰度每日步進 (Shadow Day Stepping)**：
+   - 遍歷用戶所有處於 `PROVISIONAL` 狀態的因子。
+   - 計算當日虛擬收益率與信號強度，`shadow_days_remaining` 倒數 -1。
+   - **熔斷守護**：若單日回撤超過 $-5\%$，即刻降級為 `REJECTED`；順利度過 14 天未熔斷者，晉升具備實盤動態調度資格。
+2. **市場體制覆蓋度自主探索 (Regime Coverage Discovery)**：
+   - 掃描四大量化核心體制：`VOLATILITY_PIVOT`、`TREND_ACCELERATION`、`RANGE_COMPRESSION`、`LIQUIDITY_SHOCK`。
+   - 若偵測到任一體制缺乏 `ACTIVE` 或 `PROVISIONAL` 策略，自主擬定假說並調用 `SynthesisOrchestrator` 進行代碼合成、AST 靜態審計、微沙盒 TDD 驗測與 36 年歷史回測。
+
+### 3. 資料庫持久化與多程序同步 (`src/repositories/generated_code_repository.py`)
+- **Alembic 遷移**：`022_add_generated_code_artifacts`，建立 `generated_code_artifacts` 表及 `(user_id, status)` 複合索引。
+- **持久化架構**：`CanaryShadowRunner` 內建 `GeneratedCodeRepository`，跨 API 容器、Celery Worker 與 Celery Beat 達到實時資料庫同步與狀態持久化，單元測試環境無 DB 時自動無縫回退至記憶體儲存。
+
+### 4. 每日晨報自學成果摘要 (Self-Evolution Summary)
+- 在每日晨報與 `/api/v1/dashboard/intelligence` 介面中動態揭示最新演化進展。
+- 嚴格遵守格式約束：**每項標題 $\le 10$ 字，描述 $\le 30$ 字**。
+- 範例項目：
+  - 灰度中：`自研因子灰度中` / `liquidity_sh 36年回測達標，金絲雀跟蹤第2天。`
+  - 晉升實盤：`核發實盤執照` / `VolPivot 36年回測達標，已晉升實盤動態調度合約。`
+  - 緊急熔斷：`已緊急熔斷` / `liquidity_sh 依操作者指示緊急下線並撤銷授權。`
+
