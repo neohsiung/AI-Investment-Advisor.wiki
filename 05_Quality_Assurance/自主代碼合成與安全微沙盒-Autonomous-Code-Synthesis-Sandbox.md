@@ -161,3 +161,29 @@
 - 因子純函式執行若遇任何異常（如行情缺失、數值溢出或語法邊界錯誤），嚴禁以 `except: pass` 吞沒錯誤。
 - 系統強制以 $\ge \text{WARNING}$ 層級記錄日誌，並主動傳播標記 `_fallback_reason="synthesized_factor_calc_failed"`。
 - 調用端得以降級剔除失效因子，確保絕不回傳偽造之置信度分數。
+
+---
+
+## 8. 多通道告警與生命週期即時推播 (Multi-Channel Notification Integration)
+
+為確保自研量化因子的生命週期演化及實盤部位配置具備即時透明度，系統建立了專屬之 `FactorNotificationService`，串接多通道適配器（Telegram, Slack, Email, Web, Discord, LINE）：
+
+### 1. 三大核心通報事件矩陣
+1. **實盤執照核發 (Live License Granted)**：
+   - **觸發條件**：操作者透過 REST API 手動核准（`POST /api/v1/generated-code/{id}/approve`）或於 Celery 背景排程中順利度過 14 日金絲雀灰度無熔斷晉升。
+   - **通知級別**：`P1 / System`
+   - **內容要素**：自研因子名稱、目標市場體制、核發途徑、Sharpe / MDD / 淨報酬實證回測指標、15% 權重分配配額說明。
+2. **安全熔斷與緊急下線 (Circuit Breaker Tripped)**：
+   - **觸發條件**：金絲雀灰度追蹤單日模擬虧損 $\le -5.0\%$ 自動觸發降級，或操作者調用緊急熔斷端點（`POST /api/v1/generated-code/{id}/kill`）。
+   - **通知級別**：`P0 / Urgent`
+   - **內容要素**：熔斷因子名稱、觸發原因、單日回撤數值、處置措施（狀態切換為 `REJECTED`/`KILLED`，即刻移出評分候選池並平滑復原基礎 4 代理人標準評分）。
+3. **實盤下單決策參與 (Live Order Decision Influence)**：
+   - **觸發條件**：`SentinelService` 閒置資金買入決策執行時，決策分解（breakdown）中包含 `Synth_` 前綴之自研因子評分。
+   - **通知級別**：`P1 / Trading`
+   - **內容要素**：下單標的與動作（如 `NVDA - BUY`）、分配金額、綜合置信度、參與自研因子名稱與置信度評分、15% 權重上限約束說明。
+
+### 2. 渠道動態解析與多租戶隔離 (`NotificationSettingsManager`)
+- 系統依據當前用戶之資料庫設定（`settings_repo`）動態解析啟用的通知渠道（`email`, `telegram`, `slack`, `web`, `discord`, `line`）。
+- 若用戶未設定特定外部憑證，系統安全平滑回退至內部 `web` 事件通知，確保不因單一外部通訊軟體網路超時而阻礙主要交易與排程流程。
+- 嚴格遵守 **Constraint #0**：所有通報異常以 $\ge \text{WARNING}$ 完整記錄，但絕不以未捕獲之例外中斷實盤下單或背景探索流水線。
+
