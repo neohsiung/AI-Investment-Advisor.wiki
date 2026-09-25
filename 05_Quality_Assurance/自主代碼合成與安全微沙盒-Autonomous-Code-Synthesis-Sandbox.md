@@ -1,0 +1,95 @@
+# 自主代碼合成與安全微沙盒 (Autonomous Code Synthesis & Security Sandbox)
+
+## 1. 核心理念與邊界限定 (Core Philosophy & Bounded Domain)
+
+在量化交易與多代理人架構中，「系統能否自主產出程式碼並演進策略」是實現真正自主投資的關鍵躍遷。然而，直接放任 LLM 在實盤運行的主程序中以裸 `exec()` 或 `eval()` 執行任意 Python 程式碼，會引發嚴重的任意程式碼執行 (ACE)、伺服器提權、資料外洩或資金爆倉災難。
+
+本系統確立了兩大不可撼動的鐵律：
+1. **純量化運算函式邊界 (Pure Functions Only)**：系統自主生成的代碼**絕不能**修改底層系統結構、資料庫綱要或下單網關，**只能生成無副作用的純量化因子函式 (Pure Quantitative Functions)**，簽章嚴格限定為：
+   ```python
+   def calculate_factor(df: pd.DataFrame, params: dict = None) -> pd.Series:
+   ```
+2. **多層縱深防禦與自測體系 (Defense-in-Depth & Autonomous TDD)**：任何生成的代碼必須同時伴生單元測試，並經歷四道防線嚴格篩檢，才具備實盤調度資格。
+
+---
+
+## 2. 四層式安全與驗測防線 (4-Pillar Pipeline)
+
+```
+                            [LLM Factor/Strategy Synthesizer]
+                                (Smart/Advanced Tier LLM)
+                                            │
+                                            ▼ (產出: 代碼 + 伴生測試案例)
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1. 靜態語法與 AST 安全稽核閘門 (Static AST Security & Policy Gate)                       │
+│    • AST 節點白名單: 僅允許標準運算、賦值、純量/時序矩陣運算 (Module, FunctionDef, BinOp) │
+│    • 嚴格禁止清單: open, exec, eval, __import__, getattr, globals, locals, os, sys, socket │
+│    • 終止性與複雜度保證: 迴圈層數 <= 2, 嚴禁未設限 while 迴圈與無限遞迴               │
+│    • Constraint #0 靜默失敗稽核: 靜態檢查禁止空 except 或吞噬錯誤 (No-Fail-Silent)        │
+└───────────────────────────────────────────┬─────────────────────────────────────────────┘
+                                            │ PASS (違規直接拒絕，不予執行)
+┌───────────────────────────────────────────▼─────────────────────────────────────────────┐
+│ 2. 隔離微沙盒與自主 TDD 驗測 (Ephemeral Sandbox & Autonomous TDD Verification)          │
+│    • 隔離微沙盒 (Subprocess / Resource Limit): CPU <= 3s, RAM <= 128MB, 斷網 (No-Net)     │
+│    • 雙生單元測試 (TDD Co-Generation): 生成程式碼同時自動產出 test_<factor>.py           │
+│    • 四大極端邊界測試 (Mandatory Stress Matrix):                                          │
+│      ① 零長度/空輸入 (Empty Data)           ② 全 NaN/缺失值 (All NaNs)                  │
+│      ③ 極端閃崩/肥尾 (Flash Crash Outlier)  ④ 零變異度/死水盤 (Zero Variance Flatline)   │
+└───────────────────────────────────────────┬─────────────────────────────────────────────┘
+                                            │ PASS (若失敗則進行最多 2 次 Self-Healing 修正)
+┌───────────────────────────────────────────▼─────────────────────────────────────────────┐
+│ 3. 歷史經驗回測與 Alpha 篩選門檻 (Empirical Backtest & Alpha Validation Gate)            │
+│    • 36 年歷史體制數據壓力回測 (FRED + Polygon 數據庫, 1990–2026)                        │
+│    • StrategyValidationService 五大剛性指標檢驗:                                         │
+│      ① Sharpe Ratio >= 0.8  ② Max Drawdown <= 20%  ③ Net Return > 0%                    │
+│      ④ Must Beat Buy-and-Hold  ⑤ Minimum Trades >= 10                                   │
+└───────────────────────────────────────────┬─────────────────────────────────────────────┘
+                                            │ PASS
+┌───────────────────────────────────────────▼─────────────────────────────────────────────┐
+│ 4. 灰度金絲雀影子執行與操作者看板 (Provisional Canary Shadowing & Operator UI)          │
+│    • 狀態機分級: DRAFT ──► VERIFIED ──► PROVISIONAL (14日影子運行) ──► ACTIVE (核發執照)   │
+│    • 影子追蹤: 接入實時行情流計算信號，記錄假設損益，與真實走勢比對，不送真實券商下單       │
+│    • 儀表板可視化: Dashboard 顯示生成代碼 AST 結構、測試報表、回測曲線，並配備一鍵熔斷開關│
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 3. 剛性極端數據壓力測試矩陣 (Mandatory Stress Test Matrix)
+
+由 `MandatoryStressTestSuite` 自動注入每個候選因子代碼中執行的 5 項剛性驗測：
+1. **Empty DataFrame Stress**：輸入空 DataFrame，必須安全返回空 Series，嚴禁引發 KeyError 或崩潰。
+2. **All NaNs Stress**：全欄位為 NaN 的時序輸入，檢驗缺失值填補能力。
+3. **Flash Crash Outlier Stress**：單根 K 線出現 $\pm 50\%$ 至 $+100\%$ 的極端熔斷跳空，確保因子輸出不產生 `inf` 或數值溢位。
+4. **Zero Variance Flatline Stress**：價格連續 50 根完全不動，檢驗波動率計算中除以零 (Zero-Division) 的防護機制。
+5. **Series Alignment Stress**：回傳值長度與索引必須與輸入 DataFrame 嚴格對齊。
+
+---
+
+## 4. 狀態機生命週期與操作者熔斷 (State Lifecycle & Kill-Switch)
+
+| 狀態 (Status) | 說明 | 調度權限 |
+|---|---|---|
+| `DRAFT` | 剛經由 LLM 合成產出代碼與測試 | 無任何執行權限 |
+| `VERIFIED` | 100% 通過 AST 靜態稽核與微沙盒 TDD 壓力測試 | 可進行回測評定 |
+| `PROVISIONAL` | 通過 36 年歷史回測五大門檻，進入 14 日灰度影子考核 | 僅計算實時訊號記錄虛擬損益，**不下實盤單** |
+| `ACTIVE` | 完成 14 日考核且維持正向 Alpha，或經操作者手動核發執照 | 註冊至 `StrategyRegistry`，具備實盤動態調度權限 |
+| `REJECTED` | 回測未達標或影子期間單日虧損超過 5% 自動淘汰 | 永久封鎖 |
+| `KILLED` | 操作者在 UI 按下【一鍵熔斷】緊急停用 | 立即解除所有調度關聯並凍結 |
+
+---
+
+## 5. API 與操作者前端介面 (REST Endpoints & Frontend UI)
+
+### 後端端點 (`src/api/v1/endpoints/generated_code.py`)
+- `GET /api/v1/generated-code`: 查詢所有自主生成之代碼合約與審計指標。
+- `POST /api/v1/generated-code/synthesize`: 輸入投資假說與目標體制，啟動閉環合成、AST審計、沙盒TDD與回測。
+- `POST /api/v1/generated-code/{id}/approve`: 操作者手動核發實盤執照 (狀態轉為 `ACTIVE`)。
+- `POST /api/v1/generated-code/{id}/kill`: 操作者一鍵緊急熔斷 (狀態轉為 `KILLED`)。
+
+### 前端看板 (`frontend/src/app/intelligence/generated-code/page.tsx`)
+- 提供假說輸入與生成控制台。
+- 顯示 AST 節點分佈、Constraint #0 合規標籤。
+- 4 大壓力測試綠燈檢查清單。
+- 14 日灰度影子進度條與模擬績效曲線。
+- 純函式與 Pytest 程式碼檢視器，並具備顯目的【核發執照】與【一鍵熔斷】操作按鈕。
