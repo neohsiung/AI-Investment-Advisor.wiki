@@ -187,3 +187,30 @@
 - 若用戶未設定特定外部憑證，系統安全平滑回退至內部 `web` 事件通知，確保不因單一外部通訊軟體網路超時而阻礙主要交易與排程流程。
 - 嚴格遵守 **Constraint #0**：所有通報異常以 $\ge \text{WARNING}$ 完整記錄，但絕不以未捕獲之例外中斷實盤下單或背景探索流水線。
 
+---
+
+## 9. 前向走查 (WFA) 與蒙地卡羅路徑擾動壓力驗證 (Walk-Forward Analysis & Monte Carlo Simulation)
+
+為防止自主合成因子因過度參數微調造成樣本內過度擬合 (Overfitting)，並量化極端行情序列下的尾部回撤風險，系統於 `BacktestAdapter` 整合了機構級之 `WalkForwardEngine` 與 `MonteCarloSimulator`：
+
+### 1. 前向走查效率 (Walk-Forward Analysis, WFA)
+- **滾動時序切割 (Rolling Slices)**：系統將回測行情時序自動切分為 4 期滑動視窗，每期依 65% 樣本內 (In-Sample, IS) 與 35% 樣本外前向走查 (Out-of-Sample, OOS) 嚴格隔離。
+- **Walk-Forward Efficiency (WFE) 評定**：
+  $$WFE = \frac{\overline{\text{Return}}_{\text{OOS}}}{\overline{\text{Return}}_{\text{IS}}} \ge 0.50 \quad (50\%)$$
+- **剛性篩選門檻**：
+  - $WFE \ge 0.50$：確保樣本外持續具備至少 50% 樣本內 Alpha 獲利效能，杜絕假性擬合。
+  - $\text{Sharpe}_{\text{OOS, avg}} \ge 0.50$：樣本外平均夏普比率具備正向超額報酬。
+  - 樣本外獲利視窗比例 $\ge 75\%$。
+
+### 2. 蒙地卡羅交易序列路徑擾動 (Monte Carlo Path Perturbation)
+- **Bootstrap 隨機重抽樣**：對因子在真實回測中產生之逐筆交易收益率進行 500 次重抽樣（帶放回隨機排列）。
+- **平行宇宙淨值曲線模擬**：模擬 500 條交錯排列之資產淨值曲線，評估非線性極端虧損堆疊。
+- **剛性風險值門檻**：
+  - **95% 分位極端最大回撤 ($MDD_{95\%} \le 25.0\%$)**：即使在 95% 最劣交易排序排列下，最大回撤亦不得超過 25.0%。
+  - **獲利概率 ($P(\text{Profit}) \ge 80.0\%$)**：至少 80% 的平行宇宙路徑最終實現正報酬。
+
+### 3. 可視化與合約指標透明度
+- 回測結果字典 `backtest_metrics` 全面注入 `wfe`, `oos_sharpe`, `mc_mdd_95`, `mc_mdd_99`, `mc_profit_prob`。
+- 前端看板「3. 經驗回測與 WFA 走查」卡片動態揭露走查效率與 95% 蒙地卡羅回撤數值，使操作者在手動核發實盤執照前具備完備的實證量化依據。
+
+
