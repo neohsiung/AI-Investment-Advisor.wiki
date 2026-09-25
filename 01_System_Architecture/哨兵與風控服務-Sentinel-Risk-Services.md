@@ -94,7 +94,26 @@ tags: [sentinel, risk, monitoring, service-layer]
 
 共用 helper 為 `_acquire_cooldown(name, seconds, fail_open)`，`_escalate()` 亦已改用。
 
-### 2. RiskKeywordService (`src/services/risk_keyword_service.py`, 666 行)
+#### 體制事件識別與盲區自我察覺（2026-09-25 新增）
+Sentinel `_check_macro_shifts()` 升級為宏觀與波動體制事件識別器（`MarketRegimeEvent`）：
+- 監控體制涵蓋：`VOLATILITY_EXTREME`、`VOLATILITY_PIVOT`、`TREND_ACCELERATION`、`LIQUIDITY_SHOCK`。
+- **認知盲區察覺 (Cognitive Blindspot)**：當遭遇極端環境（如 $VIX \ge 50$ 崩跌）但 `StrategyRegistry` 無可用策略合約時，自動記錄盲區警報並啟動背景演進任務進行全歷史網格探索。
+
+#### 雙軌移動停損與階梯鎖利（2026-09-25 新增）
+- **移動停損 (Trailing Stops)**：由 `enable_trailing_stops`（預設 true）與 `trailing_stop_pct`（預設 6.0%）控制。持倉突破成本價且獲利回檔超過門檻時自動鎖利出場。
+- **階梯鎖利 (Ratchet Take-Profit)**：由 `enable_ratchet_take_profit` 控制，隨未實現利潤階梯性收緊停損門檻。
+
+### 2. LeveragePolicyService 與停損反比定價風控 (`src/services/leverage_policy_service.py`)
+為徹底消滅高槓桿可能面臨的黑天鵝穿倉風險，系統實裝以波動度與停損距離反比的保證金定價公式：
+
+$$\text{Position Margin USD} = \frac{\text{Account NLV} \times \text{Max Risk Pct (預設 1\%)}}{\text{Stop Loss Distance Pct} \times \text{Leverage}}$$
+
+- **5x 槓桿限制**：標的停損必須 $\le 3.5\%$，單檔保證金嚴格 $\le 5.0\%$ NLV。
+- **2x 槓桿限制**：標的停損必須 $\le 6.0\%$，單檔保證金嚴格 $\le 10.0\%$ NLV。
+- **投組名目槓桿上限**：全局槓桿嚴格限制於 $\le 1.30\text{x}$，現金保留 $\ge 20\%$。
+- 詳見 [[量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution]]。
+
+### 3. RiskKeywordService (`src/services/risk_keyword_service.py`, 666 行)
 
 **三大關鍵字發現來源：**
 

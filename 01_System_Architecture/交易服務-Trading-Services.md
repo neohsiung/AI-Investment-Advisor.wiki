@@ -128,7 +128,7 @@ graph TD
         IB[IBKR Service]
     end
     subgraph "Domain"
-        DO["Domain Models<br/>Order/Position/Account"]
+        DO["Domain Models<br/>Order/Position/Account]"]
         IBR[IBroker Interface]
     end
     subgraph "Data Layer"
@@ -268,6 +268,15 @@ Declarative pre-trade protections (P4.2), sourced from the real (not self-graded
 - The single SELL-side rule (churn guard) counts completed sell→buy round trips, not raw SELL count, so scaling out in tranches is never blocked; it fails OPEN on any query error.
 - BUY-side rules fail CLOSED on error (2026-08-02) — asymmetric by design, since blocking a BUY is safe but blocking a SELL is not.
 - An unrecognized action is refused outright, because the downstream order path treats anything that isn't literally "BUY" as a live SELL.
+
+### 3.7 StrategyRegistry 與通用量化策略執行架構 (2026-09-25 新增)
+
+- **檔案**: `src/services/strategy_registry.py` 與 `src/domain/strategy_contract.py`
+- **架構去特化與解耦**：
+  - 系統不為特定策略（如 VIX 恐慌抄底）進行特化硬編碼，所有策略均抽象為 `StrategyContract` 契約，並於 `StrategyRegistry` 統一註冊。
+  - **自動執行判定解耦**：`AutomatedTradingService._determine_auto_execution_policy()` 透過 `StrategyRegistry.is_safety_control(strategy_id)` 統一判定是否屬於風險保護型操作（停損、階梯移動鎖利、強制避險清倉），確保安全控制指令無需人工核准即刻執行。
+  - **動態槓桿與倉位縮放**：結合 `LeveragePolicyService` 實裝停損反比保證金定價風控公式，杜絕高槓桿爆倉風險。
+- **詳見**: [[量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution]]
 
 ---
 

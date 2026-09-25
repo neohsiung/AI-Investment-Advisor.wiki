@@ -50,6 +50,7 @@
  - [[行動端-Vibe-Coding-完整指南-Mobile-Vibe-Coding-Complete-Guide|行動端 Vibe Coding 指南]]
  
  ## 🧠 後端智能層 (Intelligence Layer)
+ - [[量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution|量化策略契約與演化生命週期 (Strategy Lifecycle & Evolution)]] 🏛️ 🆕
  - [[LLM模型分層最佳化規劃-LLM-Tier-Optimization-Plan|LLM 模型分層最佳化規劃 (LLM Tier Plan)]] 🛠️ 🆕
  - [[API端點規範-API-Endpoints-Standard|API 端點規範]]
  - [[Agent技能系統-Agent-Skills-System|Agent 技能系統]]
@@ -90,6 +91,7 @@
  - [[安全強化指南-Security-Hardening-Guide|安全強化指南]]
  
  ## 🔧 維運與監控 (SRE & Ops)
+ - [[外部服務配額守衛-External-Quota-Governor|外部服務配額守衛 (External Quota Governor)]] 🛡️ 🆕
  - [[單機自架手冊-Self-Hosting-Guide|單機自架手冊 (Self-Hosting Guide)]] 🔧 🆕
  - [[快速啟動與操作指南-Quickstart-User-Guide|快速啟動與操作指南]]
  - [[環境設定與本地開發-Environment-Local-Dev|環境設定與本地開發]]

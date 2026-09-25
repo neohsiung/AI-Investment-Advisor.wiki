@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-09-25 | v8.1 | **Systemic Strategy Lifecycle & Quota Governor**: 實裝通用量化策略契約與註冊中心 (StrategyRegistry)、市場體制總線與認知盲區自我察覺、36 年回測實證與自動滾動演進循環 (Celery Beat)、停損反比保證金定價風控公式、雙軌移動停損與階梯鎖利、外部服務 60% 配額防護 (ExternalQuotaGovernor) 與單元測試隔離機制。 | Antigravity |
 | 2026-09-20 | v8.0 | **Docs-to-Wiki & BDD E2E Consolidation**: 整併 docs/ 內容至 wiki/、新增產品需求規格總綱 (Master PRD) 含 PRD-to-SDD 映射矩陣、建立端到端行為驅動測試規格 (BDD Specs) 與可執行測試套件 (test_bdd_e2e_scenarios.py)、修復全站相對路徑斷鏈。 | Antigravity |
 | 2026-08-23 | v7.1 | **PR #50 文件收尾**：補齊金鑰輪換流程與「只改 `.env` 會靜默孤兒化密文」的坑、設定優先序定案（`settings` 表最高，`TRADING_MODE` 為刻意反向例外）、migration 鏈與 ORM parity、n8n 匯入備份與 `SKIP_N8N_IMPORT`、CI 契約（綠 log 不等於測試跑過）、健康檢查與冷熱重啟差異；更正系統入口埠口；建立代理人編制唯一對照表（10 / 7 / 4 / 11 各指不同子系統）；修復 65 條斷鏈。 | Claude Opus 5 |
 | 2026-07-19 | v7.0 | **The Swarm Workflow Refactor**: Implemented `DAGExecutor` for parallel node processing, granular three-level caching, dynamic model tier routing, and JSON-based local cold backups. Added `test_dag_nodes.py`. | Antigravity |
@@ -28,7 +29,7 @@ Welcome to the AI Investment Advisor knowledge portal—a production-ready B2C S
 
 ```mermaid
 mindmap
-  root("(Knowledge Portal))")
+  root("(Knowledge Portal)))")
     ProductManager
       Master PRD
       Evolutionary Roadmap
@@ -79,9 +80,11 @@ mindmap
 - **[通知管線重構](./01_System_Architecture/通知管線重構-Notification-Pipeline-Refactor.md)**: 說明事件分級過濾、噪音抑制與 Telegram / Email 雙通道非同步架構。
 - **[底層通信協議](./00_Product_Strategy/Specs/智能體調度與通訊規範-Agentic-Orchestration-Specs.md)**: 詳解 Model Context Protocol (MCP) 與 Swarm 內部 Tool Calling 的通訊標準。
 - **[哨兵與評議會架構](./00_Product_Strategy/Specs/哨兵與評議會架構-Sentinel-Council-Architecture.md)**: 剖析 Fast/Smart/Advanced 3-Tier 降級引擎與碎形辯論機制的底層實作。
+- **[量化策略契約與演化生命週期](./03_Backend_Intelligence/量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution.md)**: 通用量化策略契約 (StrategyContract)、市場體制事件感知、認知盲區察覺與 36 年網格回測自學閉環。
 
 ### 🛡️ 維護者 (Maintainer - Governance)
 *確保所有程式碼提交與知識累積符合最高標準，負責資安基線、依賴項審計與效能監控。*
+- **[外部服務配額守衛](./06_SRE_Observability/外部服務配額守衛-External-Quota-Governor.md)**: 外部相依服務（Polygon, FRED, Tavily, eToro, LiteLLM）60% 利用率剛性上限與 40% 安全彈性空間治理。
 - **[單機自架手冊 (Self-Hosting Guide)](./06_SRE_Observability/單機自架手冊-Self-Hosting-Guide.md)**: 純單機 Docker Compose 離線架設、資源門檻與一鍵部署操作指引。
 - **[零外洩資料脫敏架構 (Zero-Leakage Sanitizer)](./05_Quality_Assurance/零外洩資料脫敏架構-Zero-Leakage-Sanitizer.md)**: 零日誌外洩、金融機敏資訊雜湊與雙向密鑰置換防護。
 - **[文件規範 (Wiki Standard)](./05_Quality_Assurance/文件規範-Wiki-Standard.md)**: 維護專案知識的「單一真理點」，確保連結扁平化與雙語雙軌並行的高一致性。
