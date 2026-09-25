@@ -126,3 +126,38 @@
   - 晉升實盤：`核發實盤執照` / `VolPivot 36年回測達標，已晉升實盤動態調度合約。`
   - 緊急熔斷：`已緊急熔斷` / `liquidity_sh 依操作者指示緊急下線並撤銷授權。`
 
+---
+
+## 7. 實盤置信度評分層動態接入 (Live Confidence Scoring & Adaptive Ensemble Integration)
+
+為使自主演化與微沙盒驗測之量化成果落實於實盤投資決策，系統於 `ConfidenceCompositorService`（負責驅動 `SentinelService` 閒置資金佈局）實作了自適應動態集成機制：
+
+### 1. 核心整合架構
+- **觸發與檢索**：當自研量化因子經由操作者手動核發實盤執照（`POST /api/v1/generated-code/{id}/approve`）或經 14 日金絲雀灰度無熔斷晉升為 `ACTIVE` 狀態時，系統即時納入實盤評分候選池。
+- **並行聚合**：`ConfidenceCompositorService` 在 `compute_composite_decision(ticker)` 決策管線中，並行收集 4 大基礎代理人與所有 `ACTIVE` 自研因子評分。
+
+### 2. 自適應權重動態分配公式 (Adaptive Weighting Architecture)
+系統堅持 4 大基礎代理人（基本面 0.35、動能 0.25、情緒 0.20、風控 0.20）的戰略核心地位，並對自研因子實施硬性權重上限防護：
+- **自研因子權重總上限**：所有 `ACTIVE` 自研因子合佔總權重上限為 **15%** ($W_{\text{synth\_total}} \le 0.15$)。
+  - 當存在 $N$ 個 `ACTIVE` 因子時，各因子獲配權重：
+    $$w_{\text{synth}, i} = \frac{0.15}{N}$$
+  - 4 大基礎代理人權重同步按比例縮放 $(1 - W_{\text{synth\_total}}) = 0.85$：
+    - Fundamental (基本面)：$0.35 \times 0.85 = 0.2975$
+    - Momentum (動能)：$0.25 \times 0.85 = 0.2125$
+    - Sentiment (情緒)：$0.20 \times 0.85 = 0.1700$
+    - Risk (風控)：$0.20 \times 0.85 = 0.1700$
+  - 系統總權重和嚴格維持 $1.0000$：
+    $$\sum_{k=1}^4 w_{\text{base}, k} \cdot 0.85 + \sum_{i=1}^N w_{\text{synth}, i} = 0.85 + 0.15 = 1.0$$
+- **無活化因子回退**：若當前無任何 `ACTIVE` 因子，系統平滑回退為標準 4 代理人權重 $(0.35, 0.25, 0.20, 0.20)$。
+
+### 3. 因子計算與 Sigmoid 置信度歸一化 (Factor Execution & Sigmoid Normalization)
+- **純函式動態評估**：自資料庫或快取動態載入純函式代碼，注入近 60 日行情數據執行 `calculate_factor(df, params)`。
+- **Sigmoid 尺度映射**：因子的原始數值經由有界 Sigmoid 函數平滑映射為與標準代理人對齊之 $[0.0, 10.0]$ 置信度量綱：
+  $$\text{Confidence} = 10.0 \times \frac{1}{1 + e^{-v}}$$
+  其中 $v = \text{float}(\text{factor\_value})$。
+- **可解釋性決策輸出**：決策之 `breakdown` 結構動態揭露 `Synth_{function_name}` 之評分與關鍵因子，確保每一筆部位分配皆具備清晰的透明度。
+
+### 4. Constraint #0 靜默失敗嚴格防禦 (Fail-Silent Prevention)
+- 因子純函式執行若遇任何異常（如行情缺失、數值溢出或語法邊界錯誤），嚴禁以 `except: pass` 吞沒錯誤。
+- 系統強制以 $\ge \text{WARNING}$ 層級記錄日誌，並主動傳播標記 `_fallback_reason="synthesized_factor_calc_failed"`。
+- 調用端得以降級剔除失效因子，確保絕不回傳偽造之置信度分數。
