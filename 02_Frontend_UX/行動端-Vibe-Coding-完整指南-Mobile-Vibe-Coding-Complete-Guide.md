@@ -20,13 +20,13 @@
 ```mermaid
 graph TD
     subgraph "GitHub (Cloud Hub)"
-        Issue["Issue #3: Mobile Session Hub]]"]
+        Issue["Issue #3: Mobile Session Hub]]]"]
     end
 
     subgraph "Local Environment (Spoke)"
-        Bridge["scripts/github_bridge.py]]"] <-->|Polls/Posts| Issue
-        Agent["Antigravity Agent]]"] <-->|Signal Files| Bridge
-        IDE["IDE Codebase]]"] <--> Agent
+        Bridge["scripts/github_bridge.py]]]"] <-->|Polls/Posts| Issue
+        Agent["Antigravity Agent]]]"] <-->|Signal Files| Bridge
+        IDE["IDE Codebase]]]"] <--> Agent
     end
 ```
 

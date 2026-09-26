@@ -51,13 +51,13 @@
 #### 2.1 系統容器視角 (Container Diagram — v9.0)
 ```mermaid
 graph TD
-    UI["Dashboard (Next.js + TypeScript)]]"] --> DB["Postgres (pgvector, account_id)]]"]
-    UI -->|WebSocket| MCP_Serv["MCP Microservice (FastAPI)\nSettingsService refactored]]"]
-    Sch["Scheduler (Async)]]"] --> Agents["Async Agent Swarm\n(11 roles + Council)]]"]
-    Agents -->|ITierRouter| LLM["LoggingLLMGateway\n(async chat)]]"]
-    Agents --> Local["Local Skills (Registry)]]"]
+    UI["Dashboard (Next.js + TypeScript)]]]"] --> DB["Postgres (pgvector, account_id)]]]"]
+    UI -->|WebSocket| MCP_Serv["MCP Microservice (FastAPI)\nSettingsService refactored]]]"]
+    Sch["Scheduler (Async)]]]"] --> Agents["Async Agent Swarm\n(11 roles + Council)]]]"]
+    Agents -->|ITierRouter| LLM["LoggingLLMGateway\n(async chat)]]]"]
+    Agents --> Local["Local Skills (Registry)]]]"]
     Agents --> MCP_Serv
-    MCP_Serv --> APIs["Polygon/FMP/FRED\nTavily/FinancialData.Net/Groq]]"]
+    MCP_Serv --> APIs["Polygon/FMP/FRED\nTavily/FinancialData.Net/Groq]]]"]
     Local --> APIs
 
     subgraph "Multi-Broker"
@@ -65,7 +65,7 @@ graph TD
     end
 
     subgraph "B2C Guardrails"
-        WHS["WebhookService\nX-API-Key routing]]"]
+        WHS["WebhookService\nX-API-Key routing]]]"]
         Billing[BillingService]
     end
 

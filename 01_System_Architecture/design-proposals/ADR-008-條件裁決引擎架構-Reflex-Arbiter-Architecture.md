@@ -40,14 +40,14 @@ classDiagram
     direction TB
     class IDecisionEngine {
         <<interface>>
-        +evaluate("request: DecisionRequest") DecisionResponse
+        +evaluate("request: DecisionRequest)") DecisionResponse
     }
     class ISanitizer {
         <<interface>>
-        +sanitize("raw_state: dict") dict
+        +sanitize("raw_state: dict)") dict
     }
     class HighAssuranceSanitizer {
-        +sanitize("raw_state: dict") dict
+        +sanitize("raw_state: dict)") dict
     }
     class ZeroKnowledgeAuditor {
         +record_decision(...) str

@@ -25,33 +25,33 @@
 
 ```mermaid
 graph TD
-    user["(User/Webhook)]]"] -->|Triggers| SENT["SentinelAgent\n(P1-P5 分流 + trigger_type 分類)]]"]
-    SENT -->|Classification & Priority| CIO["CIO Agent\n(接收 council_directive 指令)]]"]
-    CIO -->|asyncio.gather| ORCH{"SwarmOrchestrator\n(Async Fanout)}}"}
+    user["(User/Webhook)]]]"] -->|Triggers| SENT["SentinelAgent\n(P1-P5 分流 + trigger_type 分類)]]]"]
+    SENT -->|Classification & Priority| CIO["CIO Agent\n(接收 council_directive 指令)]]]"]
+    CIO -->|asyncio.gather| ORCH{"SwarmOrchestrator\n(Async Fanout)}}}"}
 
 subgraph "Role × Multi-Tier Swarm (v6.0)"
     subgraph "Sentiment Swarm"
-        SENT_FAST["News Scanner (Fast)]]"]
-        SENT_ADV["Social Pulse (Advanced)]]"]
+        SENT_FAST["News Scanner (Fast)]]]"]
+        SENT_ADV["Social Pulse (Advanced)]]]"]
     end
     subgraph "Fundamental Swarm"
-        FUND_FAST["Risk Scanner (Fast)]]"]
-        FUND_SMART["Revenue Extractor (Smart)]]"]
-        FUND_ADV["Valuation Modeler (Advanced)]]"]
+        FUND_FAST["Risk Scanner (Fast)]]]"]
+        FUND_SMART["Revenue Extractor (Smart)]]]"]
+        FUND_ADV["Valuation Modeler (Advanced)]]]"]
     end
-    MOM["Momentum Analyst (Smart)]]"]
-    MACRO["Macro Strategist (Smart)]]"]
+    MOM["Momentum Analyst (Smart)]]]"]
+    MACRO["Macro Strategist (Smart)]]]"]
 end
 
 subgraph "Thematic & Narrative Layer"
-    THEMATIC["ThematicAgent]]"]
-    NARRATIVE["Narrative Drift Agent\n(System 2 Auditor)]]"]
+    THEMATIC["ThematicAgent]]]"]
+    NARRATIVE["Narrative Drift Agent\n(System 2 Auditor)]]]"]
 end
 
 subgraph "Cognitive Governance (Phase 7)"
-    RISK["Risk Agent\n(RiskConsistencyGuard)]]"]
-    ENG["System Engineer Agent\n(Self-Evolution)]]"]
-    FAILSAFE["Fail-Safe Diagnostics\n(enhanced root-cause logging)]]"]
+    RISK["Risk Agent\n(RiskConsistencyGuard)]]]"]
+    ENG["System Engineer Agent\n(Self-Evolution)]]]"]
+    FAILSAFE["Fail-Safe Diagnostics\n(enhanced root-cause logging)]]]"]
 end
 
     ORCH -->|asyncio.gather| SENT_FAST & SENT_ADV
@@ -62,15 +62,15 @@ end
     ORCH -->|Aggregated Protocol| CIO
 
     CIO <-->|Validate| RISK
-    CIO <-->|Fractal Debate| COUNCIL{"CouncilService\n(async)}}"}
+    CIO <-->|Fractal Debate| COUNCIL{"CouncilService\n(async)}}}"}
 
-    THEMATIC -->|Update Theme Lists| SETTINGS["Settings/DB]]"]
+    THEMATIC -->|Update Theme Lists| SETTINGS["Settings/DB]]]"]
     NARRATIVE -->|Narrative Delta| CIO
     ENG -->|Alpha Code & Backtest| SETTINGS
     FAILSAFE -.->|Diagnostics| ORCH
 
-    DECISION["Final Decision]]"] -->|Skill: extract_actions| ACT_EXT_SKILL["Extract Trade Orders\n(Structured JSON)]]"]
-    ACT_EXT_SKILL -->|Trade Orders| ATS["AutomatedTradingService]]"]
+    DECISION["Final Decision]]]"] -->|Skill: extract_actions| ACT_EXT_SKILL["Extract Trade Orders\n(Structured JSON)]]]"]
+    ACT_EXT_SKILL -->|Trade Orders| ATS["AutomatedTradingService]]]"]
 ```
 
 ### 1. 代理人建構 (Agent Construction — v6.0)

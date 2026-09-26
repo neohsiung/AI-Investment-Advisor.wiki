@@ -38,43 +38,43 @@ updated: 2026-09-23
 
 ```mermaid
 flowchart TD
-    subgraph S1["階段一：標的發現與擴展 (Candidate Sourcing)]"]
-        Scout["OpportunityDetectionDAG<br/>(Momentum / Fundamental / Macro Scouts)]"]
-        ETF["市場龍頭 ETF 成分股<br/>(SPY / QQQ / SMH Top 25)]"]
-        News["MarketNewsFilterService<br/>(重大催化事件提取)]"]
-        Manual["用戶自選 / API 注入]"]
+    subgraph S1["階段一：標的發現與擴展 (Candidate Sourcing)]]"]
+        Scout["OpportunityDetectionDAG<br/>(Momentum / Fundamental / Macro Scouts)]]"]
+        ETF["市場龍頭 ETF 成分股<br/>(SPY / QQQ / SMH Top 25)]]"]
+        News["MarketNewsFilterService<br/>(重大催化事件提取)]]"]
+        Manual["用戶自選 / API 注入]]"]
     end
 
-    subgraph S2["階段二：品質把關與準入審查 (Admission Gate)]"]
-        Scout & ETF & News & Manual --> Hard{"【閘門 1】硬性一票否決<br/>股價≥$5 | 市值≥$2B | 日額≥$5M}"}
-        Hard -- "未達標" --> Reject["🚫 拒絕入池並記錄日誌]"]
-        Hard -- "通過" --> ScoreCalc["三維量化綜合評分<br/>0.45*Fund + 0.35*Tech + 0.20*Liq]"]
-        MacroEnv["外部宏觀體制偵測<br/>VIX / 殖利率倒掛 / SPY 年線]"] -.->|"動態調節標準 (+0.5分)"| ScoreCalc
+    subgraph S2["階段二：品質把關與準入審查 (Admission Gate)]]"]
+        Scout & ETF & News & Manual --> Hard{"【閘門 1】硬性一票否決<br/>股價≥$5 | 市值≥$2B | 日額≥$5M}}"}
+        Hard -- "未達標" --> Reject["🚫 拒絕入池並記錄日誌]]"]
+        Hard -- "通過" --> ScoreCalc["三維量化綜合評分<br/>0.45*Fund + 0.35*Tech + 0.20*Liq]]"]
+        MacroEnv["外部宏觀體制偵測<br/>VIX / 殖利率倒掛 / SPY 年線]]"] -.->|"動態調節標準 (+0.5分)"| ScoreCalc
         ScoreCalc -- "綜合評分 ≥ 6.5 (高波動/倒掛 7.0)" --> Active[("標的池 ticker_universe<br/>status = 'active' (受限於 max_active_tickers)")]
         ScoreCalc -- "評分不足" --> Reject
     end
 
-    subgraph S3["階段三：生命週期複檢與淘汰 (Eviction)]"]
-        Active --> Review{"【閘門 2】在池品質複檢<br/>(每週一 08:00 EST 排程)}"}
-        Review -- "評分 < 4.0 或跌破硬門檻" --> Evict["🗑️ 標記淘汰出池<br/>status = 'removed'<br/>進入 60 天冷卻]"]
-        Review -- "品質優良" --> Retain["保留活躍資格]"]
+    subgraph S3["階段三：生命週期複檢與淘汰 (Eviction)]]"]
+        Active --> Review{"【閘門 2】在池品質複檢<br/>(每週一 08:00 EST 排程)}}"}
+        Review -- "評分 < 4.0 或跌破硬門檻" --> Evict["🗑️ 標記淘汰出池<br/>status = 'removed'<br/>進入 60 天冷卻]]"]
+        Review -- "品質優良" --> Retain["保留活躍資格]]"]
     end
 
-    subgraph S4["階段四：轉倉清算與現金機會成本根除 (Rotation & Cash Deployment)]"]
-        Evict --> RebalancePlan["ConfidenceRebalanceService<br/>計算最佳目標權重]"]
-        Retain --> Research["多 Agent 研報確信度與預期報酬]"] --> RebalancePlan
-        CashCheck{"現金 > 5% 緩衝區？}"} --> RebalancePlan
+    subgraph S4["階段四：轉倉清算與現金機會成本根除 (Rotation & Cash Deployment)]]"]
+        Evict --> RebalancePlan["ConfidenceRebalanceService<br/>計算最佳目標權重]]"]
+        Retain --> Research["多 Agent 研報確信度與預期報酬]]"] --> RebalancePlan
+        CashCheck{"現金 > 5% 緩衝區？}}"} --> RebalancePlan
         
-        RebalancePlan --> Step1["步驟 1：已淘汰/超配部位全數賣出<br/>(Target Weight = 0.0, SELL)]"]
-        Step1 --> FreeCash["釋出流動現金]"]
-        FreeCash --> Step2{"步驟 2：轉倉機會成本判斷<br/>Δ = Score(新) - Score(舊) ≥ 2.0？}"}
-        Step2 -- "是 (或 Score ≥ 8.0)" --> Buy["步驟 3：依信心加權買入優質標的 (BUY)]"]
-        Step2 -- "否" --> Skip["略過平庸標的，保留現金]"]
+        RebalancePlan --> Step1["步驟 1：已淘汰/超配部位全數賣出<br/>(Target Weight = 0.0, SELL)]]"]
+        Step1 --> FreeCash["釋出流動現金]]"]
+        FreeCash --> Step2{"步驟 2：轉倉機會成本判斷<br/>Δ = Score(新) - Score(舊) ≥ 2.0？}}"}
+        Step2 -- "是 (或 Score ≥ 8.0)" --> Buy["步驟 3：依信心加權買入優質標的 (BUY)]]"]
+        Step2 -- "否" --> Skip["略過平庸標的，保留現金]]"]
     end
 
-    subgraph S5["階段五：實盤安全執行 (Broker Execution)]"]
-        Buy --> Exec["AutomatedTradingService<br/>- 資本上限 (tradable_capital)<br/>- 單日最大虧損斷路器<br/>- 零靜默失敗 (Constraint #0)]"]
-        Exec --> Broker["eToro 實盤 Broker API]"]
+    subgraph S5["階段五：實盤安全執行 (Broker Execution)]]"]
+        Buy --> Exec["AutomatedTradingService<br/>- 資本上限 (tradable_capital)<br/>- 單日最大虧損斷路器<br/>- 零靜默失敗 (Constraint #0)]]"]
+        Exec --> Broker["eToro 實盤 Broker API]]"]
     end
 ```
 
@@ -184,9 +184,15 @@ $$\Delta = \text{Score}_{\text{new}} - \text{Score}_{\text{liquidated}} \ge 2.0 
 - **容量排序 (Capacity Truncation)**：
   - 當活躍標的數量超出配置上限（如 `universe_max_active_tickers = 8`）時，系統依照三維品質綜合評分進行截面降序排序。
   - 前 $N$ 檔保留為 `status = 'active'`，其餘超出容量的標的自動轉化為 `status = 'candidate'`。
+- **持倉集中度收斂 (`alloc_max_holdings`)**：
+  - 小資本（例如 $1,000~$2,000 NLV）若過度分散於 15~20 檔標的，每檔僅佔 $10~$20，將造成持倉碎屑化並嚴重流失機會成本。
+  - 系統新增全域配置 `alloc_max_holdings`（預設 10 檔，允許 4~30 檔調整）。
+  - 在 `TickerUniverseService.optimize_allocations` 中，按置信度由高至低僅保留前 $K$ 檔為核心配置；其餘超出 $K$ 檔之次級標的目標權重強制賦予 $0.0$，於再平衡時自然產生 SELL 清倉委託，確保每檔核心部位享有足夠資本權重（$100~$150）。
 - **Candidate 自動歸零與平倉**：
   - 在每週自主再平衡引擎（`ConfidenceRebalanceService`）中，非活躍狀態（`candidate` 或 `removed`）的持倉標的其目標權重自動歸零（$\text{Target Weight} = 0.0$）。
   - 系統嚴格遵循「先賣後買」原則，在執行階段優先釋放非核心標的資金，轉化為可用流動現金。
+- **微型碎片主動清倉門檻 (`alloc_prune_micro_threshold_usd`)**：
+  - 新增 `alloc_prune_micro_threshold_usd`（預設 $30.0），針對目標權重歸零或低於此市值門檻的碎屑持倉，直接標記為強置清倉（`is_pruned = true`），徹底杜絕 $10 零碎持倉長期霸佔額度。
 - **最小單物理門檻過濾 (Minimum Trade Floor)**：
   - 所有產生的再平衡訂單，若金額變動 $|\Delta| < \text{min\_trade\_amount}$（例如 $\$10$），會由 `ConfidenceOptimizer` 自動過濾，杜絕 API 拒單與低效微型調倉。
 

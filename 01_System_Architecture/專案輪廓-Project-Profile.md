@@ -83,15 +83,15 @@ graph TD
 ```mermaid
 graph LR
     subgraph "AI Tiers (v9.0)"
-        A["Advanced 🚀]"] -->|Deep Analysis| LLMA["GPT-4o / Claude 3.5]"]
-        B["Smart 🧠]"] -->|Debate & Logic| LLMB["Gemini 1.5 Pro]"]
-        C["Fast ⚡]"] -->|Formatting| LLMC["GPT-4o-mini]"]
+        A["Advanced 🚀]]"] -->|Deep Analysis| LLMA["GPT-4o / Claude 3.5]]"]
+        B["Smart 🧠]]"] -->|Debate & Logic| LLMB["Gemini 1.5 Pro]]"]
+        C["Fast ⚡]]"] -->|Formatting| LLMC["GPT-4o-mini]]"]
     end
     
     subgraph "Data Tiers"
-        Hot["Hot 🔥]"] --> RD["Redis - Semantic Cache]"]
-        Warm["Warm ☀️]"] --> PG["Postgres - Structured]"]
-        Cold["Cold ❄️]"] --> FS["File System - Reports]"]
+        Hot["Hot 🔥]]"] --> RD["Redis - Semantic Cache]]"]
+        Warm["Warm ☀️]]"] --> PG["Postgres - Structured]]"]
+        Cold["Cold ❄️]]"] --> FS["File System - Reports]]"]
     end
 ```
 
@@ -114,22 +114,22 @@ graph LR
 
 ```mermaid
 graph TD
-    User((User)) <-->|Bilingual Chat| DASH["Streamlit Dashboard]"]
-    DASH <-->|Auth Redirect| HUB["FastAPI Auth Hub]"]
-    DASH <--> WF["WorkflowService]"]
+    User((User)) <-->|Bilingual Chat| DASH["Streamlit Dashboard]]"]
+    DASH <-->|Auth Redirect| HUB["FastAPI Auth Hub]]"]
+    DASH <--> WF["WorkflowService]]"]
     
     subgraph "Intelligent Core"
-        CIO["CIO Agent]"] <--> COUNCIL{Council}
-        CIO -->|Decompose| SUB["7 Specialized Agents]"]
-        SUB -->|Feedback| ENG["Engineer Agent<br/>Auto Optimize]"]
-        S["🦅 Sentinel<br/>5D Radar]"] --> SA["Sentinel Agent<br/>Prioritizer]"]
+        CIO["CIO Agent]]"] <--> COUNCIL{Council}
+        CIO -->|Decompose| SUB["7 Specialized Agents]]"]
+        SUB -->|Feedback| ENG["Engineer Agent<br/>Auto Optimize]]"]
+        S["🦅 Sentinel<br/>5D Radar]]"] --> SA["Sentinel Agent<br/>Prioritizer]]"]
         SA --> COUNCIL
     end
 
     subgraph "Data & Memory"
-        PG["PostgreSQL + pgvector]"]
-        RD["Redis Cache]"]
-        MEM["Adaptive Memory]"]
+        PG["PostgreSQL + pgvector]]"]
+        RD["Redis Cache]]"]
+        MEM["Adaptive Memory]]"]
     end
 
     WF --> CIO
@@ -137,9 +137,9 @@ graph TD
     CIO <--> RD
     
     subgraph "Execution"
-        ATS["AutomatedTradingService]"]
-        BF["BrokerFactory]"]
-        NS["NotificationService]"]
+        ATS["AutomatedTradingService]]"]
+        BF["BrokerFactory]]"]
+        NS["NotificationService]]"]
     end
     
     COUNCIL --> ATS

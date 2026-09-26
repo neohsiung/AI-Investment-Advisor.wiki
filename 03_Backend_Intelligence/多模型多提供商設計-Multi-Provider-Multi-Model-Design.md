@@ -63,21 +63,21 @@
 ```mermaid
 flowchart TB
     subgraph UI[設定 UI 僅 Next.js]
-        NX["Next.js AIEnginePanel<br/>Tab A Providers<br/>Tab B Models<br/>Tab C Tier Bindings<br/>Tab D Agent Overrides"]
+        NX["Next.js AIEnginePanel<br/>Tab A Providers<br/>Tab B Models<br/>Tab C Tier Bindings<br/>Tab D Agent Overrides]"]
     end
 
     subgraph ST[Streamlit]
-        STX["06_Settings AI 模型項<br/>改為導引訊息<br/>指向 Next.js settings 頁"]
+        STX["06_Settings AI 模型項<br/>改為導引訊息<br/>指向 Next.js settings 頁]"]
     end
 
     subgraph API[FastAPI v1/settings/llm/*]
-        EP1["Providers CRUD<br/>GET POST PATCH DELETE"]
-        EP2["Models CRUD<br/>GET POST PATCH DELETE"]
-        EP3["Discover<br/>POST /providers/:id/discover-models"]
-        EP4["Usages<br/>GET /models/:id/usages"]
-        EP5["Tiers CRUD<br/>GET PUT"]
-        EP6["Agent Overrides CRUD<br/>GET PUT"]
-        EP7["Test<br/>POST /providers/:id/test"]
+        EP1["Providers CRUD<br/>GET POST PATCH DELETE]"]
+        EP2["Models CRUD<br/>GET POST PATCH DELETE]"]
+        EP3["Discover<br/>POST /providers/:id/discover-models]"]
+        EP4["Usages<br/>GET /models/:id/usages]"]
+        EP5["Tiers CRUD<br/>GET PUT]"]
+        EP6["Agent Overrides CRUD<br/>GET PUT]"]
+        EP7["Test<br/>POST /providers/:id/test]"]
     end
 
     subgraph SVC[Service 層]
@@ -95,13 +95,13 @@ flowchart TB
     end
 
     subgraph ROUTER[路由器]
-        BR["BudgetAwareModelRouter<br/>擴充 resolve FK 到鏈"]
-        CR["CouncilTierRouter<br/>保持不變 只選 tier"]
-        RP["ResilientLLMPipeline<br/>執行 fallback"]
+        BR["BudgetAwareModelRouter<br/>擴充 resolve FK 到鏈]"]
+        CR["CouncilTierRouter<br/>保持不變 只選 tier]"]
+        RP["ResilientLLMPipeline<br/>執行 fallback]"]
     end
 
     subgraph GW[Gateway 工廠]
-        PF["ProviderFactory<br/>plugin 註冊"]
+        PF["ProviderFactory<br/>plugin 註冊]"]
         GW1[OpenAIGateway]
         GW2[OpenRouterGateway]
         GW3[GeminiGateway]
@@ -1698,7 +1698,7 @@ models:
 
 ```mermaid
 flowchart LR
-    subgraph PA["Phase A 基礎設施<br/>Provider + Model 獨立 CRUD"]
+    subgraph PA["Phase A 基礎設施<br/>Provider + Model 獨立 CRUD]"]
         A1[A1 DB migration 4 表]
         A2[A2 OllamaGateway]
         A3[A3 ProviderCatalog + YAML seed]

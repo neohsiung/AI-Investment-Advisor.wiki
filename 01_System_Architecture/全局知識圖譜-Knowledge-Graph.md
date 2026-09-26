@@ -18,49 +18,49 @@ updated: 2026-05-05
 ```mermaid
 graph TB
     subgraph "P0: 專案輪廓"
-        PO["專案概覽<br/>pad-project-overview"]
+        PO["專案概覽<br/>pad-project-overview]"]
     end
     
     subgraph "P1: 資料層"
-        DL["資料層<br/>pad-data-layer"]
-        ORM["ORM Models<br/>x34"]
-        REPO["Repositories<br/>x21"]
-        PROV["Data Providers<br/>x9 + Ingestors"]
+        DL["資料層<br/>pad-data-layer]"]
+        ORM["ORM Models<br/>x34]"]
+        REPO["Repositories<br/>x21]"]
+        PROV["Data Providers<br/>x9 + Ingestors]"]
     end
     
     subgraph "P2: Agent 層"
-        AL["Agent 層<br/>pad-agent-layer"]
-        BA["Base Agent<br/>+ Factory"]
-        AA["分析 Agents<br/>x7"]
-        DA["決策 Agents<br/>CIO/Engineer/Council"]
-        SW["Scout+Swarm<br/>pad-scout-swarm-system"]
-        SK["20 Skills<br/>pad-agent-skills"]
+        AL["Agent 層<br/>pad-agent-layer]"]
+        BA["Base Agent<br/>+ Factory]"]
+        AA["分析 Agents<br/>x7]"]
+        DA["決策 Agents<br/>CIO/Engineer/Council]"]
+        SW["Scout+Swarm<br/>pad-scout-swarm-system]"]
+        SK["20 Skills<br/>pad-agent-skills]"]
     end
     
     subgraph "P3: 服務層"
-        SL["服務層<br/>pad-service-layer"]
-        TS["Trading<br/>Services"]
-        RS["Risk +<br/>Sentinel"]
-        SCH["Scheduler +<br/>Notification"]
-        CIS["Other ~30<br/>Services"]
+        SL["服務層<br/>pad-service-layer]"]
+        TS["Trading<br/>Services]"]
+        RS["Risk +<br/>Sentinel]"]
+        SCH["Scheduler +<br/>Notification]"]
+        CIS["Other ~30<br/>Services]"]
     end
     
     subgraph "P4: 基礎設施層"
-        IL["基礎設施層<br/>pad-infrastructure-layer"]
-        LLM["LLM 路由<br/>18 files"]
-        MEM["三層記憶系統<br/>pad-memory-system"]
-        MCP["MCP Server<br/>+ SSE"]
-        CH["通知通道<br/>x9"]
-        APIEP["API Endpoints<br/>+ Dashboard"]
+        IL["基礎設施層<br/>pad-infrastructure-layer]"]
+        LLM["LLM 路由<br/>18 files]"]
+        MEM["三層記憶系統<br/>pad-memory-system]"]
+        MCP["MCP Server<br/>+ SSE]"]
+        CH["通知通道<br/>x9]"]
+        APIEP["API Endpoints<br/>+ Dashboard]"]
     end
     
     subgraph "P5: 部署層"
-        DEPL["部署層<br/>pad-deployment-layer"]
-        DOCKER["Docker<br/>10+ containers"]
+        DEPL["部署層<br/>pad-deployment-layer]"]
+        DOCKER["Docker<br/>10+ containers]"]
     end
     
     subgraph "P5: 全局圖"
-        DF["全局資料流圖<br/>pad-data-flow-map"]
+        DF["全局資料流圖<br/>pad-data-flow-map]"]
     end
     
     PO --> DL

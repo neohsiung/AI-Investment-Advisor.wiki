@@ -80,12 +80,12 @@ graph TD
 
 ```mermaid
 graph LR
-    CIO["CIO Agent<br/>Stateful Orchestrator]]]]"]
+    CIO["CIO Agent<br/>Stateful Orchestrator]]]]]"]
     
     subgraph 3-Tier Execution
-        F("⚡ Fast Tier<br/>Gemini Flash))))")
-        S("🧠 Smart Tier<br/>GPT-4o))))")
-        A("🚀 Advanced Tier<br/>Claude Sonnet))))")
+        F("⚡ Fast Tier<br/>Gemini Flash)))))")
+        S("🧠 Smart Tier<br/>GPT-4o)))))")
+        A("🚀 Advanced Tier<br/>Claude Sonnet)))))")
     end
     
     CIO -->|Task Delgation| F
@@ -96,7 +96,7 @@ graph LR
     S -->|Logic Debate| Vote
     A -->|Deep Insight| Vote
     
-    Vote --> Result("(Final Decision))))"))
+    Vote --> Result("(Final Decision)))))"))
 ```
 
 - **編排層 (Orchestrator)**: `CIOAgent` 負責任務拆解與資源調配，具備狀態記憶。

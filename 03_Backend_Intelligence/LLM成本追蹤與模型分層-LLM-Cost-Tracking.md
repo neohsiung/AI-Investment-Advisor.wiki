@@ -42,16 +42,16 @@
 ```mermaid
 graph TB
     subgraph "Application Layer (src/services/)"
-        CS["CouncilService]]"]
-        SS["SentinelService]]"]
+        CS["CouncilService]]]"]
+        SS["SentinelService]]]"]
     end
 
     subgraph "Infrastructure Layer (src/infrastructure/llm/)"
         ITR(["《interface》\nITierRouter\n.select_tier(context) → str"])
-        CTR["CouncilTierRouter\n(情境感知)]]"]
-        BAMR["BudgetAwareModelRouter\n(預算守衛)\nbudget_aware_model_router.py]]"]
-        LLM["LoggingLLMGateway\n(async def chat)\nllm_gateway.py]]"]
-        LLMRouter["LLMRouter\nllm_router.py]]"]
+        CTR["CouncilTierRouter\n(情境感知)]]]"]
+        BAMR["BudgetAwareModelRouter\n(預算守衛)\nbudget_aware_model_router.py]]]"]
+        LLM["LoggingLLMGateway\n(async def chat)\nllm_gateway.py]]]"]
+        LLMRouter["LLMRouter\nllm_router.py]]]"]
     end
 
     CS & SS -->|inject ITierRouter| CTR
@@ -59,9 +59,9 @@ graph TB
     CTR -->|Tier String| BAMR
     BAMR -->|LLMConfig| LLM
     LLM -->|usage.total_tokens| DB[("llm_calls\nPostgreSQL")]
-    LLM --> OR["OpenRouter API]]"]
+    LLM --> OR["OpenRouter API]]]"]
     BAMR -.->|config lookup| LLMRouter
-    DB --> BD["Budget Dashboard]]"]
+    DB --> BD["Budget Dashboard]]]"]
 ```
 
 ### 3.1 雙層路由器說明
@@ -76,13 +76,13 @@ graph TB
 
 ```mermaid
 graph LR
-    A["CouncilService / SentinelService]]"] --> B["ITierRouter\n(CouncilTierRouter)]]"]
-    B --> C["BudgetAwareModelRouter]]"]
-    C --> D["LoggingLLMGateway\n(async def chat)]]"]
+    A["CouncilService / SentinelService]]]"] --> B["ITierRouter\n(CouncilTierRouter)]]]"]
+    B --> C["BudgetAwareModelRouter]]]"]
+    C --> D["LoggingLLMGateway\n(async def chat)]]]"]
     D --> E{{"LoggingProxy"}}
     E --> F[("PostgreSQL\nllm_calls table")]
-    E --> G["OpenRouter API]]"]
-    F --> H["Budget Dashboard\n(SettingsService)]]"]
+    E --> G["OpenRouter API]]]"]
+    F --> H["Budget Dashboard\n(SettingsService)]]]"]
 ```
 
 1. **攔截**: `LoggingLLMGateway.chat()` 攔截所有 LLM 非同步調用。

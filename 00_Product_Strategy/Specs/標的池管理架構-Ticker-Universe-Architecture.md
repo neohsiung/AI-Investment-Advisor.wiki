@@ -160,13 +160,13 @@ CREATE INDEX idx_ticker_logs_user
 
 ```mermaid
 flowchart TD
-    A["候選來源<br/>S&P ETF / 全市場龍頭 / 手動"] --> B{"【閘門 1】品質把關<br/>QualityGateService"}
-    B -- "未達標" --> C["🚫 阻絕入池"]
+    A["候選來源<br/>S&P ETF / 全市場龍頭 / 手動]"] --> B{"【閘門 1】品質把關<br/>QualityGateService}"}
+    B -- "未達標" --> C["🚫 阻絕入池]"]
     B -- "通過" --> D[("標的池 ticker_universe<br/>status='active'")]
-    D --> E{"【閘門 2】在池品質複檢<br/>review_and_evict"}
-    E -- "分數惡化 < 4.0" --> F["🗑️ 自動剔除<br/>status='removed'"]
-    E -- "品質健全" --> G["保留活躍標的"]
-    G --> H["深入研究與權重配置"]
+    D --> E{"【閘門 2】在池品質複檢<br/>review_and_evict}"}
+    E -- "分數惡化 < 4.0" --> F["🗑️ 自動剔除<br/>status='removed']"]
+    E -- "品質健全" --> G["保留活躍標的]"]
+    G --> H["深入研究與權重配置]"]
 ```
 
 ### 3.2 Agent 職責劃分

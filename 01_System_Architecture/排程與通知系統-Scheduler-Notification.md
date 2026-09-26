@@ -19,7 +19,7 @@ created: 2026-05-05
 ```mermaid
 graph TD
     subgraph "Scheduler 子系統"
-        S_CLI["CLI Entry<br/>services/scheduler/src/app.py"] --> SM["SchedulerService<br/>src/services/scheduler_service.py"]
+        S_CLI["CLI Entry<br/>services/scheduler/src/app.py]"] --> SM["SchedulerService<br/>src/services/scheduler_service.py]"]
         SM --> |schedule library| J1[Daily Check]
         SM --> |schedule library| J2[Weekly Report]
         SM --> |schedule library| J3[Etoro Sync / 4h]
@@ -29,8 +29,8 @@ graph TD
     end
 
     subgraph "Notification 子系統"
-        N_API["Notification API<br/>services/notification/"] --> NS["NotificationService<br/>src/services/notification_service.py"]
-        NS --> CF["ChannelFactory<br/>src/infrastructure/channels/"]
+        N_API["Notification API<br/>services/notification/]"] --> NS["NotificationService<br/>src/services/notification_service.py]"]
+        NS --> CF["ChannelFactory<br/>src/infrastructure/channels/]"]
         CF --> L[LineBotAdapter]
         CF --> T[TelegramAdapter]
         CF --> E[EmailAdapter]
@@ -38,7 +38,7 @@ graph TD
         CF --> M[MessengerAdapter]
         CF --> G[GoogleChatAdapter]
         CF --> W[WebAdapter]
-        NS --> IF["InterestBasedFilter<br/>notification_filters.py"]
+        NS --> IF["InterestBasedFilter<br/>notification_filters.py]"]
     end
 
     S_CLI --> N_API

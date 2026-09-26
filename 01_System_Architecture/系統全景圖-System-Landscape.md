@@ -38,37 +38,37 @@
 
 ```mermaid
 graph TD
-    UI["Dashboard (Next.js + TypeScript)]]"] -->|WebSocket/REST| MCP_Serv["MCP Microservice\nservices/mcp_server]]"]
-    UI -->|REST| DB["PostgreSQL + pgvector\n(Multi-Tenant, account_id)]]"]
-    Sch["Streaming Scheduler\nservices/scheduler]]"] -->|asyncio Event| Agents["Async Agent Swarm\n(Sensory, CIO, Council)]]"]
-    Agents -->|ITierRouter| LLM["LLMGateway\n(LoggingProxy + Budget Guard)]]"]
-    Agents -->|Direct Call| Local["Local Skills (Registry)]]"]
+    UI["Dashboard (Next.js + TypeScript)]]]"] -->|WebSocket/REST| MCP_Serv["MCP Microservice\nservices/mcp_server]]]"]
+    UI -->|REST| DB["PostgreSQL + pgvector\n(Multi-Tenant, account_id)]]]"]
+    Sch["Streaming Scheduler\nservices/scheduler]]]"] -->|asyncio Event| Agents["Async Agent Swarm\n(Sensory, CIO, Council)]]]"]
+    Agents -->|ITierRouter| LLM["LLMGateway\n(LoggingProxy + Budget Guard)]]]"]
+    Agents -->|Direct Call| Local["Local Skills (Registry)]]]"]
     Agents -->|HTTP| MCP_Serv
-    MCP_Serv -->|Rate Limit / Scrubbing| APIs["Polygon/FMP/FRED\nTavily/FinancialData.Net]]"]
+    MCP_Serv -->|Rate Limit / Scrubbing| APIs["Polygon/FMP/FRED\nTavily/FinancialData.Net]]]"]
     Local -->|Search/Compute| APIs
 
     subgraph "Security Hardening (v9.0)"
-        SR["SecretRedactor\nsrc/utils/security.py]]"]
-        CODEQL["CodeQL Allowlist\n36 alerts resolved]]"]
-        SSE["SSE Stream Guard\n(no exception leaks)]]"]
+        SR["SecretRedactor\nsrc/utils/security.py]]]"]
+        CODEQL["CodeQL Allowlist\n36 alerts resolved]]]"]
+        SSE["SSE Stream Guard\n(no exception leaks)]]]"]
     end
 
     subgraph "B2C SaaS Guardrails"
-        Billing["BillingService]]"]
-        WHS["WebhookService (FastAPI)\nX-API-Key → user_id routing]]"]
-        Admin["Admin Metrics API]]"]
+        Billing["BillingService]]]"]
+        WHS["WebhookService (FastAPI)\nX-API-Key → user_id routing]]]"]
+        Admin["Admin Metrics API]]]"]
     end
 
     subgraph "Multi-Broker"
-        BF["BrokerFactory]]"] --> ET["Etoro]]"] & IK["IBKR]]"]
+        BF["BrokerFactory]]]"] --> ET["Etoro]]]"] & IK["IBKR]]]"]
     end
 
-    Agents -->|Auto-Hedge/Orders| ATS["AutomatedTradingService]]"]
+    Agents -->|Auto-Hedge/Orders| ATS["AutomatedTradingService]]]"]
     ATS -->|Execute| BF
     WHS -->|Trigger| Agents
 
     subgraph "Standalone Notification Microservice"
-        NS["NotificationService (FastAPI)\nservices/notification]]"] --> LNA["LINE Adapter]]"] & TGA["Telegram Adapter]]"] & MA["Email Adapter]]"]
+        NS["NotificationService (FastAPI)\nservices/notification]]]"] --> LNA["LINE Adapter]]]"] & TGA["Telegram Adapter]]]"] & MA["Email Adapter]]]"]
     end
 
     Agents -->|HTTP /notify| NS
@@ -89,12 +89,12 @@ graph TD
 
 ```mermaid
 graph TD
-    L1("L1: 存取層 Access\nChannelAdapter (async)))") --> L2
-    L2("L2: 控制層 Control\nLaneManager (asyncio Queue)))") --> L3
-    L3("L3: 認知層 Cognitive\nAsyncAgentRuntime))") --> L4
-    L4("L4: 記憶層 Memory\nVectorRepository + CognitiveMemory))") --> L5
-    L5("L5: 互動層 Interactive\nA2A Protocol (asyncio.gather)))") --> L6
-    L6("L6: 策略層 Strategic\nStrategyEngine → ActionExtractor))")
+    L1("L1: 存取層 Access\nChannelAdapter (async))))") --> L2
+    L2("L2: 控制層 Control\nLaneManager (asyncio Queue))))") --> L3
+    L3("L3: 認知層 Cognitive\nAsyncAgentRuntime)))") --> L4
+    L4("L4: 記憶層 Memory\nVectorRepository + CognitiveMemory)))") --> L5
+    L5("L5: 互動層 Interactive\nA2A Protocol (asyncio.gather))))") --> L6
+    L6("L6: 策略層 Strategic\nStrategyEngine → ActionExtractor)))")
 
     style L1 fill:#f9f,stroke:#333
     style L6 fill:#bbf,stroke:#333
@@ -113,12 +113,12 @@ graph TD
 
 ```mermaid
 graph LR
-    CS["CouncilService / SentinelService]]"] --> CTR["CouncilTierRouter\n("情境感知: VIX, 辯論輪次)")]]"]
-    CTR -->|Tier String| BAMR["BudgetAwareModelRouter\n(infra/llm/budget_aware_model_router.py)]]"]
-    BAMR -->|LLMConfig| LLM["LoggingLLMGateway\n(LoggingProxy)]]"]
+    CS["CouncilService / SentinelService]]]"] --> CTR["CouncilTierRouter\n("情境感知: VIX, 辯論輪次))")]]]"]
+    CTR -->|Tier String| BAMR["BudgetAwareModelRouter\n(infra/llm/budget_aware_model_router.py)]]]"]
+    BAMR -->|LLMConfig| LLM["LoggingLLMGateway\n(LoggingProxy)]]]"]
     LLM -->|usage.total_tokens| DB[("llm_calls\nPostgreSQL")]
-    LLM --> OR["OpenRouter API]]"]
-    DB --> BD["Budget Dashboard]]"]
+    LLM --> OR["OpenRouter API]]]"]
+    DB --> BD["Budget Dashboard]]]"]
 ```
 
 > **v9.0 架構異動**: `BudgetAwareModelRouter` 已從 `src/services/` 遷移至 `src/infrastructure/llm/`，完全符合 Clean Architecture 依賴規則。所有路由器必須繼承 `ITierRouter` 抽象介面。
@@ -133,22 +133,22 @@ graph LR
 ```mermaid
 graph LR
     subgraph "Docker Compose / Cloud Run"
-        Ing["Traefik Ingress]]"] --> Dashboard["services/dashboard\n(Next.js + TypeScript)]]"]
-        Dashboard --> DB["Postgres (pgvector)]]"]
-        Dashboard --> Redis["Redis Cache]]"]
-        Scheduler["services/scheduler]]"] -->|Trigger| Agents["Core Async Agents]]"]
-        Scheduler -->|Notify| Notif["services/notification]]"]
-        MCP_Serv["services/mcp_server\n(SettingsService refactored)]]"] -->|Data| APIs["Polygon/FMP]]"]
-        Dashboard -..->|OTLP| OTel["OTel Collector]]"]
+        Ing["Traefik Ingress]]]"] --> Dashboard["services/dashboard\n(Next.js + TypeScript)]]]"]
+        Dashboard --> DB["Postgres (pgvector)]]]"]
+        Dashboard --> Redis["Redis Cache]]]"]
+        Scheduler["services/scheduler]]]"] -->|Trigger| Agents["Core Async Agents]]]"]
+        Scheduler -->|Notify| Notif["services/notification]]]"]
+        MCP_Serv["services/mcp_server\n(SettingsService refactored)]]]"] -->|Data| APIs["Polygon/FMP]]]"]
+        Dashboard -..->|OTLP| OTel["OTel Collector]]]"]
         Scheduler -..->|OTLP| OTel
         MCP_Serv -..->|OTLP| OTel
         Notif -..->|OTLP| OTel
     end
     subgraph "SigNoz APM Stack"
         OTel --> ClickHouse
-        ClickHouse --> SigNozUI["SigNoz Dashboard (Port 8080)]]"]
+        ClickHouse --> SigNozUI["SigNoz Dashboard (Port 8080)]]]"]
     end
-    DB --> Storage["Persistence Storage]]"]
+    DB --> Storage["Persistence Storage]]]"]
 ```
 
 #### 5.2 安全架構 (Security Architecture — v9.0)
@@ -168,12 +168,12 @@ graph LR
 
 ```mermaid
 graph LR
-    Ext["External Alerts\n(TradingView/LINE/Telegram)]]"] -->|"Webhook (POST)"| Ngrok["Ngrok Tunnel]]"]
-    Ngrok -->|"Forward"| WHS["WebhookService (Port 8000)\nX-API-Key → user_id]]"]
-    WHS -->|"Verify + Route"| Routing["Router Dispatch]]"]
-    Routing -->|"EventAnalysisWorkflow"| Sentinel["SentinelService\n(async, deduplication)]]"]
-    Sentinel -->|"CRITICAL DANGER"| ATS["AutomatedTradingService]]"]
-    ATS -->|"Emergency Hedge"| Broker["BrokerFactory]]"]
+    Ext["External Alerts\n(TradingView/LINE/Telegram)]]]"] -->|"Webhook (POST)"| Ngrok["Ngrok Tunnel]]]"]
+    Ngrok -->|"Forward"| WHS["WebhookService (Port 8000)\nX-API-Key → user_id]]]"]
+    WHS -->|"Verify + Route"| Routing["Router Dispatch]]]"]
+    Routing -->|"EventAnalysisWorkflow"| Sentinel["SentinelService\n(async, deduplication)]]]"]
+    Sentinel -->|"CRITICAL DANGER"| ATS["AutomatedTradingService]]]"]
+    ATS -->|"Emergency Hedge"| Broker["BrokerFactory]]]"]
 ```
 
 #### 5.4 關鍵配置文件映射 (Infrastructure Registry)

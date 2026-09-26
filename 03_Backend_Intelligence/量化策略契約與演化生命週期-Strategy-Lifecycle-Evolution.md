@@ -173,7 +173,30 @@ $$\text{Position Margin USD} = \frac{\text{Account NLV} \times \text{Max Risk Pe
 
 ---
 
-## 6. 相關文件與架構索引 (Related Docs)
+## 6. 自研因子自動晉升排程與階梯權重釋放 (Factor Auto-Promotion & Tiered Weight Release)
+
+程式碼位置：`src/services/canary_shadow_runner.py`、`src/services/confidence_compositor_service.py`
+
+### 6.1 條件式漸進自動核准流水線
+系統針對沙盒微服務（Code Synthesis Sandbox）所合成出的自研量化因子，建立全自動化條件審查與晉升排程，消除人工審批卡關導致的研究機會成本流失：
+1. **自動灰度註冊 (`auto_enroll_verified_artifacts`)**：
+   - 離線演化排程（Celery `run_autonomous_evolution`）或 API 觸發時，自動掃描處於 `VERIFIED` 狀態之合格因子。
+   - 自動將其註冊納入 14 天金絲雀影子考覈期（狀態轉為 `PROVISIONAL`，`shadow_days_remaining = 14`）。
+2. **統計健壯性與即時跟蹤門檻 (`evaluate_auto_promotion`)**：
+   - **回測剛性門檻**：$Sharpe \ge 1.0$、$MaxDD \le 25.0\%$、$WFE \ge 0.70$、蒙地卡羅勝率 $\ge 75\%$。
+   - **影子期穩定度**：考覈期滿 14 天（或具備極高 WFE / 蒙地卡羅且平穩滿 7 天之快速通道），且在影子期內**未出現任何單日虧損 $\le -5.0\%$ 之極端異況**。
+   - 通過檢核者，狀態自動由 `PROVISIONAL` 躍遷至 `ACTIVE`，並即時透過 Telegram/Slack 發送多通道通知。
+
+### 6.2 階梯式釋放實盤權重 (Tiered Weight Release)
+為防止自動晉升因子對核心交易決策產生非預期震盪，實施平穩階梯權重控管：
+- **階段一（初始階梯 5%）**：新晉升之因子初始有效權重上限鎖定在 5%（`initial_weight_cap = 0.05`）。
+- **階段二（滿額釋放 15%）**：在實盤在線平穩運行滿 7 個交易日後，系統自動將其權重上限放寬至 15%（`max_weight_cap = 0.15`）。
+- **置信度評分層歸一化整合**：在 `ConfidenceCompositorService` 中，自研因子池合計權重上限為 15%，基礎 4 代理人（基本面、動能、情緒、風控）等比縮放至 85%，兼顧前沿因子 Alpha 捕捉與基礎盤剛性護欄。
+- **安全熔斷機制**：操作員仍保留隨時一鍵熔斷 (`KILLED`) 與下線回退能力。
+
+---
+
+## 7. 相關文件與架構索引 (Related Docs)
 
 - [[交易服務-Trading-Services|交易服務架構 (Trading Services)]]
 - [[哨兵與風控服務-Sentinel-Risk-Services|哨兵與風控服務 (Sentinel & Risk Services)]]

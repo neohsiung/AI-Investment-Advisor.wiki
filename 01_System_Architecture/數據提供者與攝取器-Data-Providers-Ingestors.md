@@ -47,7 +47,7 @@ updated: 2026-05-04
 
 ```mermaid
 graph LR
-    subgraph External["外部 API]"]
+    subgraph External["外部 API]]"]
         AV[Alpha Vantage]
         FMP[Financial Modeling Prep]
         FH[Finnhub]
@@ -58,8 +58,8 @@ graph LR
         FD[FinancialData]
         RW[Readwise]
     end
-    subgraph System["Provider Layer]"]
-        BASE["MarketDataProvider<br/>ABC Interface"]
+    subgraph System["Provider Layer]]"]
+        BASE["MarketDataProvider<br/>ABC Interface]"]
         YF --- BASE
         FMP --- BASE
         FH --- BASE
@@ -70,7 +70,7 @@ graph LR
         FD --- BASE
         RW[ReadwiseProvider] -.->|獨立介面<br/>no ABC| RW
     end
-    subgraph Services["消費方]"]
+    subgraph Services["消費方]]"]
         MS[MarketDataService]
         AS[Agent Services]
     end
