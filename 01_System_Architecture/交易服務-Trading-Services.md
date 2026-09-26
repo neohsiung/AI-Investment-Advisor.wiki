@@ -2,13 +2,14 @@
 title: 交易服務 (Trading Services)
 description: 交易執行服務 — eToro、IBKR、Broker 工廠、自動化交易
 tags: [pad, trading, service-layer, broker, etoro, ibkr]
-version: 1.2.0
+version: 1.3.0
 created: 2026-05-04
-updated: 2026-08-02
+updated: 2026-09-26
 ---
 
 | 日期 (Date) | 版本 (Version) | 變更說明 (Description) | 作者 (Author) |
 | :--- | :--- | :--- | :--- |
+| 2026-09-26 | v1.3.0 | 新增 OrderReconciliationService 掛單撮合狀態機與成交對賬引擎；新增 FactorOrthogonalizationService 因子正交性與共線性閘門。 / Added OrderReconciliationService lifecycle state machine & reconciliation engine; added FactorOrthogonalizationService collinearity gate. | Antigravity |
 | 2026-08-02 | v1.2.0 | BrokerFactory 改為指紋快取（可自動失效）並修正 demo 預設；新增 TradingProtectionsService 說明；行數校正；補 2026-08-02 eToro 憑證事故條目。 / BrokerFactory now uses fingerprint-based cache invalidation and a fail-safe demo default; added TradingProtectionsService section; line counts corrected; added 2026-08-02 eToro credential incident entry. | Hermes Agent |
 | 2026-06-20 | v1.1.0 | 迭代 eToro 服務說明，加入多租戶動態 API 基底網址與安全 loopback 埠口死鎖檢查邏輯。 / Updated eToro service docs with multi-tenant dynamic API base URL and port-aware loopback deadlock check logic. | Antigravity |
 
@@ -277,6 +278,32 @@ Declarative pre-trade protections (P4.2), sourced from the real (not self-graded
   - **自動執行判定解耦**：`AutomatedTradingService._determine_auto_execution_policy()` 透過 `StrategyRegistry.is_safety_control(strategy_id)` 統一判定是否屬於風險保護型操作（停損、階梯移動鎖利、強制避險清倉），確保安全控制指令無需人工核准即刻執行。
   - **動態槓桿與倉位縮放**：結合 `LeveragePolicyService` 實裝停損反比保證金定價風控公式，杜絕高槓桿爆倉風險。
 - **詳見**: [[量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution]]
+
+### 3.8 OrderReconciliationService 掛單撮合狀態機與成交對賬引擎 (2026-09-26 新增)
+
+- **檔案**: `src/services/order_reconciliation_service.py`
+- **設計動機**：
+  - 過去系統 `transactions` 中 `entry_category='trade'` 為 0 筆之核心盲點：eToro 在盤前/非交易時段或非即時撮合時回傳 `statusID=1` (pending)。過去單次下單函式在下單後立即呼叫 `sync_history()`，因交易所尚未撮合成交而抓不到歷史，且之後再無定期跟蹤，導致成交訂單永久遺失在帳本之外。
+- **核心架構與狀態轉移**：
+  - **下單登錄**：`AutomatedTradingService._execute_trade` 於送單成功時，若為 `pending`，即在 `transactions` 中登錄追蹤記錄（暫置 `entry_category='sync_adjustment'` 避免提前計入持倉，並在 `raw_data` 記錄 `broker_order_id`）。若為即時撮合 (`executed`)，則直接寫入 `entry_category='trade'`。
+  - **定時輪詢**：透過 Celery Beat 排程（每 5 分鐘執行一次）調度 `reconcile_pending_orders_task`，主動向券商查詢狀態（`IBroker.get_order_status`）。
+  - **撮合成交 (FILLED)**：
+    1. 躍遷更新 `transactions`（晉升標記 `entry_category='trade'`、寫入成交均價與手續費）。
+    2. 自動觸發 `position_lots` 重新 FIFO 播種，確保防護護欄（`TradingProtectionsService`）能正確感應歷史。
+    3. 觸發 `OutcomeReflectionService.record_decision()`，啟動 Alpha 演化回饋。
+    4. 推播即時成交通知（Telegram / Web）。
+  - **取消/失效 (CANCELLED / REJECTED / EXPIRED)**：更新狀態並釋放相關資金標記，超過 72 小時未撮合自動視為逾期失效。
+  - **自我運維死人開關**：已註冊於 `SelfOpsService.DISPATCHER_CHILD_TASKS`，防止排程落差。
+
+### 3.9 FactorOrthogonalizationService 自研因子正交性與共線性閘門 (2026-09-26 新增)
+
+- **檔案**: `src/services/factor_orthogonalization_service.py`
+- **設計動機**：
+  - LLM 合成因子可能產生形態極為相近的動能或均線變體。若未加截面與時序相關性檢驗即自動晉升，將重複瓜分實盤階梯權重上限（5% ~ 15%），產生虛假的多元分散。
+- **正交性檢定機制**：
+  - 提取候選因子影子追蹤（`shadow_tracking_log`）之每日模擬收益率序列，與所有線上 `ACTIVE` 因子計算 Pearson 與 Spearman 相關係數：$r_{max} = \max(|r_{pearson}|, |r_{spearman}|)$。
+  - 若歷史收益數據不足，自動降級為程式碼 Token Jaccard 相似度檢定。
+  - 於 `CanaryShadowRunner.evaluate_auto_promotion` 設立硬閘門：若 $r_{max} > \text{factor\_max\_correlation\_threshold}$（預設 0.65，可於 `settings` 動態調整），即阻斷自動晉升並回報衝突因子名稱。
 
 ---
 
