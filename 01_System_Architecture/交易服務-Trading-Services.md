@@ -9,6 +9,7 @@ updated: 2026-09-26
 
 | 日期 (Date) | 版本 (Version) | 變更說明 (Description) | 作者 (Author) |
 | :--- | :--- | :--- | :--- |
+| 2026-09-27 | v1.4.0 | 新增 TieredApprovalService 分級自動核准服務，支援小額高勝率訂單在四重安全邊界下自動放行。 / Added TieredApprovalService for multi-tier automated order approvals within strict safety bounds. | Antigravity |
 | 2026-09-26 | v1.3.0 | 新增 OrderReconciliationService 掛單撮合狀態機與成交對賬引擎；新增 FactorOrthogonalizationService 因子正交性與共線性閘門。 / Added OrderReconciliationService lifecycle state machine & reconciliation engine; added FactorOrthogonalizationService collinearity gate. | Antigravity |
 | 2026-08-02 | v1.2.0 | BrokerFactory 改為指紋快取（可自動失效）並修正 demo 預設；新增 TradingProtectionsService 說明；行數校正；補 2026-08-02 eToro 憑證事故條目。 / BrokerFactory now uses fingerprint-based cache invalidation and a fail-safe demo default; added TradingProtectionsService section; line counts corrected; added 2026-08-02 eToro credential incident entry. | Hermes Agent |
 | 2026-06-20 | v1.1.0 | 迭代 eToro 服務說明，加入多租戶動態 API 基底網址與安全 loopback 埠口死鎖檢查邏輯。 / Updated eToro service docs with multi-tenant dynamic API base URL and port-aware loopback deadlock check logic. | Antigravity |
@@ -304,6 +305,19 @@ Declarative pre-trade protections (P4.2), sourced from the real (not self-graded
   - 提取候選因子影子追蹤（`shadow_tracking_log`）之每日模擬收益率序列，與所有線上 `ACTIVE` 因子計算 Pearson 與 Spearman 相關係數：$r_{max} = \max(|r_{pearson}|, |r_{spearman}|)$。
   - 若歷史收益數據不足，自動降級為程式碼 Token Jaccard 相似度檢定。
   - 於 `CanaryShadowRunner.evaluate_auto_promotion` 設立硬閘門：若 $r_{max} > \text{factor\_max\_correlation\_threshold}$（預設 0.65，可於 `settings` 動態調整），即阻斷自動晉升並回報衝突因子名稱。
+
+### 3.8 TieredApprovalService (分級自動核准服務)
+
+- **檔案**: `src/services/tiered_approval_service.py`
+- **設計動機**：
+  - 過去系統在分數介於 `[min_threshold, threshold)`（如 6.8 ~ 7.5）時，強制走人工核准或直接放棄（autonomous_reporting_mode）。若使用者不在線，往往錯失最佳進場點位，導致實盤成交長期為 0 筆。
+- **四段分級決策矩陣 (Tiered Approval Matrix)**：
+  1. **Tier 1 (Direct Execution)**：信心分數 $\ge 7.5$（賣單 $\ge 6.0$），直接自動下單。
+  2. **Tier 2 (Tiered Auto-Approval)**：信心分數 $\ge 6.8$，單筆金額 $\le \$30$，當日累計自動核准筆數 $\le 3$ 筆，且 Sentinel 風控正常，系統直接自動核准放行下單，並推播報告通報使用者。
+  3. **Tier 3 (Manual Approval Required)**：超出小額安全邊界、次數已滿、或宏觀處於 PANIC/CRITICAL 時，降級發送待審核卡片等待人工裁決。
+  4. **Tier 4 (Skipped)**：低於最低信心門檻（3.0）時靜默忽略。
+- **原子計數與持久化**：
+  - 利用 Redis 鍵 `tiered_approval:daily_count:{user_id}:{date}` 進行原子化遞增（TTL 48 小時），離線或無 Redis 時無縫退化為本地內存記憶。
 
 ---
 

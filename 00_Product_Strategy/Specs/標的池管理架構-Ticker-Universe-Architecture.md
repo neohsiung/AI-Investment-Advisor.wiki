@@ -369,6 +369,35 @@ async def evaluate_removal(ticker: str, user_id: str) -> RemovalDecision:
     )
 ```
 
+### 5.3 兩階段金字塔標的初篩器 (Two-Stage Pyramid Screener)
+
+#### 架構背景與設計理念
+傳統標的池管理面臨兩難：
+1. **候選池過小**：若僅鎖定 30~40 檔傳統大型權值股，容易陷入「市場風格轉換時無強勢標的符合買入條件」的窘境。
+2. **計算成本爆炸**：若直接將 160+ 檔標的送交 LLM 多 Agent 評議會或深度財報剖析，Token 消耗與推理時間將呈指數級擴張。
+
+**兩階段金字塔架構 (Two-Stage Pyramid Solution)**：
+```mermaid
+flowchart TD
+    Pool["擴展候選池 (160+ 檔核心美股龍頭與成長標的)"] --> Stage1["Stage 1: 0 成本 Python 純量化過濾器 (PyramidScreenerService)"]
+    Stage1 -->|"排除仙股、低量、破位<br>動態量化評分 QuantScore"| Elite["Top 12 菁英候選名單"]
+    Elite --> Stage2["Stage 2: 深度品質把關 (QualityGateService)"]
+    Stage2 -->|"財務比率、流動性硬指標、基本面"| Pass["通過審查標的"]
+    Pass -->|"自動或手動納入"| Active["活躍標的池 (TickerUniverse)"]
+```
+
+#### 第一階段量化篩選指標 (Stage 1 Quant Formula)
+- **硬性門檻**：
+  - 價格門檻：$\text{Price} \ge \$5.00$（阻絕仙股）
+  - 流動性門檻：日均成交金額 $\ge \$10\text{M}$
+  - 趨勢保護：股價不低於 200 日均線的 75%（$\text{Price} \ge 0.75 \times \text{SMA}_{200}$，避免空頭自由落體）
+  - 超買超賣過濾：$25 \le \text{RSI}_{14} \le 85$
+- **量化動量評分 (Quant Score, 0-10 分)**：
+  - 趨勢多頭排列權重 (30%)：$\text{Price} \ge \text{SMA}_{50} \ge \text{SMA}_{200}$
+  - RSI 甜點區間權重 (25%)：$45 \le \text{RSI} \le 65$
+  - 20 日相對動量權重 (25%)：$+2\% \sim +15\%$ 溫和強勢
+  - 流動性溢價 (20%)：日均成交額 $> \$50\text{M}$
+
 ---
 
 ## 6. 再平衡整合 (Rebalance Integration)
