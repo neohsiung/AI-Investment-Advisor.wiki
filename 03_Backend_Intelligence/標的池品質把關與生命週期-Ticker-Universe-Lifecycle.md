@@ -38,43 +38,43 @@ updated: 2026-09-23
 
 ```mermaid
 flowchart TD
-    subgraph S1["階段一：標的發現與擴展 (Candidate Sourcing)]]"]
-        Scout["OpportunityDetectionDAG<br/>(Momentum / Fundamental / Macro Scouts)]]"]
-        ETF["市場龍頭 ETF 成分股<br/>(SPY / QQQ / SMH Top 25)]]"]
-        News["MarketNewsFilterService<br/>(重大催化事件提取)]]"]
-        Manual["用戶自選 / API 注入]]"]
+    subgraph S1["階段一：標的發現與擴展 (Candidate Sourcing)]]]"]
+        Scout["OpportunityDetectionDAG<br/>(Momentum / Fundamental / Macro Scouts)]]]"]
+        ETF["市場龍頭 ETF 成分股<br/>(SPY / QQQ / SMH Top 25)]]]"]
+        News["MarketNewsFilterService<br/>(重大催化事件提取)]]]"]
+        Manual["用戶自選 / API 注入]]]"]
     end
 
-    subgraph S2["階段二：品質把關與準入審查 (Admission Gate)]]"]
-        Scout & ETF & News & Manual --> Hard{"【閘門 1】硬性一票否決<br/>股價≥$5 | 市值≥$2B | 日額≥$5M}}"}
-        Hard -- "未達標" --> Reject["🚫 拒絕入池並記錄日誌]]"]
-        Hard -- "通過" --> ScoreCalc["三維量化綜合評分<br/>0.45*Fund + 0.35*Tech + 0.20*Liq]]"]
-        MacroEnv["外部宏觀體制偵測<br/>VIX / 殖利率倒掛 / SPY 年線]]"] -.->|"動態調節標準 (+0.5分)"| ScoreCalc
+    subgraph S2["階段二：品質把關與準入審查 (Admission Gate)]]]"]
+        Scout & ETF & News & Manual --> Hard{"【閘門 1】硬性一票否決<br/>股價≥$5 | 市值≥$2B | 日額≥$5M}}}"}
+        Hard -- "未達標" --> Reject["🚫 拒絕入池並記錄日誌]]]"]
+        Hard -- "通過" --> ScoreCalc["三維量化綜合評分<br/>0.45*Fund + 0.35*Tech + 0.20*Liq]]]"]
+        MacroEnv["外部宏觀體制偵測<br/>VIX / 殖利率倒掛 / SPY 年線]]]"] -.->|"動態調節標準 (+0.5分)"| ScoreCalc
         ScoreCalc -- "綜合評分 ≥ 6.5 (高波動/倒掛 7.0)" --> Active[("標的池 ticker_universe<br/>status = 'active' (受限於 max_active_tickers)")]
         ScoreCalc -- "評分不足" --> Reject
     end
 
-    subgraph S3["階段三：生命週期複檢與淘汰 (Eviction)]]"]
-        Active --> Review{"【閘門 2】在池品質複檢<br/>(每週一 08:00 EST 排程)}}"}
-        Review -- "評分 < 4.0 或跌破硬門檻" --> Evict["🗑️ 標記淘汰出池<br/>status = 'removed'<br/>進入 60 天冷卻]]"]
-        Review -- "品質優良" --> Retain["保留活躍資格]]"]
+    subgraph S3["階段三：生命週期複檢與淘汰 (Eviction)]]]"]
+        Active --> Review{"【閘門 2】在池品質複檢<br/>(每週一 08:00 EST 排程)}}}"}
+        Review -- "評分 < 4.0 或跌破硬門檻" --> Evict["🗑️ 標記淘汰出池<br/>status = 'removed'<br/>進入 60 天冷卻]]]"]
+        Review -- "品質優良" --> Retain["保留活躍資格]]]"]
     end
 
-    subgraph S4["階段四：轉倉清算與現金機會成本根除 (Rotation & Cash Deployment)]]"]
-        Evict --> RebalancePlan["ConfidenceRebalanceService<br/>計算最佳目標權重]]"]
-        Retain --> Research["多 Agent 研報確信度與預期報酬]]"] --> RebalancePlan
-        CashCheck{"現金 > 5% 緩衝區？}}"} --> RebalancePlan
+    subgraph S4["階段四：轉倉清算與現金機會成本根除 (Rotation & Cash Deployment)]]]"]
+        Evict --> RebalancePlan["ConfidenceRebalanceService<br/>計算最佳目標權重]]]"]
+        Retain --> Research["多 Agent 研報確信度與預期報酬]]]"] --> RebalancePlan
+        CashCheck{"現金 > 5% 緩衝區？}}}"} --> RebalancePlan
         
-        RebalancePlan --> Step1["步驟 1：已淘汰/超配部位全數賣出<br/>(Target Weight = 0.0, SELL)]]"]
-        Step1 --> FreeCash["釋出流動現金]]"]
-        FreeCash --> Step2{"步驟 2：轉倉機會成本判斷<br/>Δ = Score(新) - Score(舊) ≥ 2.0？}}"}
-        Step2 -- "是 (或 Score ≥ 8.0)" --> Buy["步驟 3：依信心加權買入優質標的 (BUY)]]"]
-        Step2 -- "否" --> Skip["略過平庸標的，保留現金]]"]
+        RebalancePlan --> Step1["步驟 1：已淘汰/超配部位全數賣出<br/>(Target Weight = 0.0, SELL)]]]"]
+        Step1 --> FreeCash["釋出流動現金]]]"]
+        FreeCash --> Step2{"步驟 2：轉倉機會成本判斷<br/>Δ = Score(新) - Score(舊) ≥ 2.0？}}}"}
+        Step2 -- "是 (或 Score ≥ 8.0)" --> Buy["步驟 3：依信心加權買入優質標的 (BUY)]]]"]
+        Step2 -- "否" --> Skip["略過平庸標的，保留現金]]]"]
     end
 
-    subgraph S5["階段五：實盤安全執行 (Broker Execution)]]"]
-        Buy --> Exec["AutomatedTradingService<br/>- 資本上限 (tradable_capital)<br/>- 單日最大虧損斷路器<br/>- 零靜默失敗 (Constraint #0)]]"]
-        Exec --> Broker["eToro 實盤 Broker API]]"]
+    subgraph S5["階段五：實盤安全執行 (Broker Execution)]]]"]
+        Buy --> Exec["AutomatedTradingService<br/>- 資本上限 (tradable_capital)<br/>- 單日最大虧損斷路器<br/>- 零靜默失敗 (Constraint #0)]]]"]
+        Exec --> Broker["eToro 實盤 Broker API]]]"]
     end
 ```
 

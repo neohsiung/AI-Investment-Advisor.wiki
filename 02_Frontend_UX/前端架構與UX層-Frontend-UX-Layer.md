@@ -130,10 +130,10 @@ export const apiClient = {
 
 ```mermaid
 graph TD
-    Page["UI View Layer\n(Streamlit Pages)]]]"] --> Service["Service Layer\n(Orchestration)]]]"]
-    Service --> Repo["Repository Layer\n(Data Access)]]]"]
-    Service --> Ext["External APIs / Agents]]]"]
-    Service --> Calc["Domain Logic\n(Calculators)]]]"]
+    Page["UI View Layer\n(Streamlit Pages)]]]]"] --> Service["Service Layer\n(Orchestration)]]]]"]
+    Service --> Repo["Repository Layer\n(Data Access)]]]]"]
+    Service --> Ext["External APIs / Agents]]]]"]
+    Service --> Calc["Domain Logic\n(Calculators)]]]]"]
 ```
 
 ### 2.2 BasePage 樣板方法 (Template Method)
@@ -142,10 +142,10 @@ graph TD
 
 ```mermaid
 graph LR
-    Init["__init__()]]]"] --> Config["set_page_config()]]]"]
-    Config --> Auth["check_auth()]]]"]
-    Auth --> Run["run()]]]"]
-    Run --> Render["render() — 子類覆寫]]]"]
+    Init["__init__()]]]]"] --> Config["set_page_config()]]]]"]
+    Config --> Auth["check_auth()]]]]"]
+    Auth --> Run["run()]]]]"]
+    Run --> Render["render() — 子類覆寫]]]]"]
 ```
 
 ### 2.3 頁面清單 (Page Registry)

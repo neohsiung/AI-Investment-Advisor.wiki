@@ -1,97 +1,134 @@
 ---
-title: 碎股交易與再平衡 (Fractional Trading & Rebalance)
-description: 雙軌再平衡架構、券商最低單限制與微型資本最佳化調倉機制
-tags: [trading, rebalance, fractional, etoro, risk, portfolio]
-version: 2.0.0
+title: 碎股交易與狀態驅動再平衡 (Fractional Trading & State-Driven Rebalance)
+description: 雙軌再平衡架構、中長期贏家深研保護、短期機會成本動態防線與智慧資金再部署
+tags: [trading, rebalance, fractional, etoro, risk, portfolio, winner-protection]
+version: 3.0.0
 created: 2026-08-15
-updated: 2026-09-24
+updated: 2026-09-27
 ---
 
-# ⚖️ 碎股交易與再平衡 (Fractional Trading & Rebalance)
+# ⚖️ 碎股交易與狀態驅動再平衡 (Fractional Trading & State-Driven Rebalance)
 
-系統專為支援美股碎股交易（Fractional Shares）與不同資產規模之自動調倉而設計。為兼顧「即時風險防禦」與「週期多因子優化」，架構採用**雙軌再平衡機制 (Dual-Track Rebalancing Architecture)**。
+### 版本紀錄 (Version History)
+
+| Date | Version | Description | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-08-15 | v1.0.0 | 初版。記錄碎股交易與基礎再平衡架構。 | Claude Opus 5 |
+| 2026-09-24 | v2.0.0 | 雙軌再平衡機制與主動資本置換架構實裝。 | Antigravity |
+| 2026-09-27 | v3.0.0 | 狀態驅動全面重構：中長期結構贏家深研認證（LongTermWinnerService）、短期機會成本防線（OpportunityCostService）、先賣後買智慧資金再部署閉環（0% Cash Drag）與開盤時鐘（MarketClock）休市硬防護。 | Antigravity |
 
 ---
 
-## 雙軌再平衡機制架構 (Dual-Track Architecture)
+## 一、 架構核心原則：狀態決定買賣，機會成本導向
+
+傳統機械式再平衡存在「**獲利砍贏家、資金留死錢**」的結構缺陷（例如持倉因上漲佔比達 46%，系統機械式強平砍倉，截斷優質企業長線複利；或清退非核心持倉後資金閒置造成高達 48% 的 Cash Drag）。
+
+本系統在 2026-09-27 完成核心重構，確立兩大底層哲學：
+1. **集中權重損害高，但相對報酬也較高**：買賣決策必須由「**標的當下內在狀態**」決定，而非由單純的「**靜態持倉比例**」決定。
+2. **買賣與機會成本有關**：只有當留存標的之邊際期望收益顯著低於外部標的（扣除摩擦成本），或長線結構破壞時才賣出；長線結構性贏家給予全額複利保護，但若短線動能停滯且外部有顯著良機，則戰術調節超額部分，杜絕「死錢 (Dead Money)」拖累。
+
+---
+
+## 二、 雙軌再平衡與贏家保護架構 (Dual-Track Architecture)
 
 ```mermaid
 flowchart TD
     subgraph Track1["軌道一：哨兵集中度即時防禦 (Sentinel Real-Time Drift)]"]
         Tick["Sentinel 15分鐘巡檢]"] --> DriftCheck{"單一部位 > max_single_position_weight (25%)？}"}
-        DriftCheck -- "是" --> Trim["調節過重部位至 0.9*max_weight<br/>(防禦性減碼，防止黑天鵝)]"]
+        DriftCheck -- "是" --> RunnerCheck{"是否為獲利且走強之奔跑贏家 (Runner)？}"}
+        RunnerCheck -- "是" --> Soften["脫敏軟化評分 (<= 4.0 分)<br/>維持持倉，不觸發強平]"]
+        RunnerCheck -- "否" --> Trim["調節過重部位至 0.9*max_weight<br/>(防禦性減碼，防止黑天鵝)]"]
         DriftCheck -- "否" --> Healthy["維持部位]"]
     end
 
     subgraph Track2["軌道二：置信度驅動自主再平衡 (Weekly Confidence Rebalance)]"]
-        Beat["Celery Beat 每週排程<br/>weekly-confidence-rebalance]"] --> Opt["TickerUniverseService.optimize_allocations()<br/>- 依信心度計算活躍標的目標權重]"]
-        Opt --> Weights["_get_current_weights()<br/>錨定 tradable_capital 授權上限]"]
+        Beat["Celery Beat 每週一 09:35 EST 排程<br/>weekly-confidence-rebalance]"] --> MClock{"MarketClock 開盤時鐘校驗<br/>是否為美股常規交易時段？}"}
+        MClock -- "否 (休市/週末)" --> BlockClosed["攔截送單 (market_closed)<br/>規避跳空滑點與券商拒單]"]
+        MClock -- "是 (開盤 5 分鐘後)" --> Opt["計算目標池置信度與目標權重]"]
+        
+        Opt --> Weights["_get_current_weights()<br/>以真實總淨值 raw_total 為分母 (加總恆為 100%)]"]
         Weights --> Plan["ConfidenceRebalanceService.get_rebalance_plan()]"]
         
-        Plan --> Filter{"【下單物理門檻過濾】<br/>abs(delta_amount) < min_trade_amount ($10)？}"}
-        Filter -- "是" --> Drop["略過微幅碎單 (零磨損)]"]
-        Filter -- "否" --> GenTrade["生成有效調倉訂單 (≥ $10)]"]
+        Plan --> WinnerEval{"超額持倉逐檔深研審查<br/>(LongTermWinnerService)}"}
+        WinnerEval -- "中長期結構贏家 + 短期動能強" --> FullProtect["FULL_PROTECT_COMPOUNDING<br/>100% 全額保護，賣單為 0]"]
+        WinnerEval -- "中長期贏家但短線動能受阻/有機會成本" --> TrimExcess["TRIM_EXCESS_FOR_OPPORTUNITY<br/>保護核心底倉，僅調節超額部位消滅死錢]"]
+        WinnerEval -- "破 200MA 或品質劣化" --> NoProtect["NO_PROTECTION_REBALANCE<br/>無特權，常規再平衡賣出]"]
+
+        Plan --> SellsFirst["步驟 1：先賣 (Sells First)<br/>- 100% 清退 0 評分之非核心死資本<br/>- 執行戰術調節賣單]"]
+        SellsFirst --> FreedCash["釋放流動性現金 (例如 $595.07 USD)]"]
         
-        GenTrade --> Step1["步驟 1：先賣 (Sells First)<br/>- 清算 candidate / removed 出池部位 (Target=0%)<br/>- 調節超配標的]"]
-        Step1 --> FreedCash["釋放可動用現金流]"]
-        FreedCash --> Step2{"轉倉機會成本判斷<br/>ΔScore ≥ 2.0 或 Score ≥ 8.0？}"}
-        Step2 -- "是" --> Buy["步驟 2：後買 (Buys)<br/>依信心加權買入核心活躍標的]"]
-        Step2 -- "否" --> CashBuffer["保留現金緩衝]"]
+        FreedCash --> SmartDeploy["步驟 2：後買 (Smart Cash Deployment)<br/>按需依比例智慧縮放，將資金全額分配至<br/>欠配額之高確信目標加碼買單 (>= $10 USD)]"]
+        SmartDeploy --> ZeroDrag["零現金拖累 (Cash Drag = 0%)<br/>賣出金額對稱滿足買入金額]"]
     end
 ```
 
-### 1. 軌道一：哨兵集中度即時防禦 (Sentinel Drift Protection)
-在 `process_tick` 循環中，哨兵調用 `_check_allocation_drift`：
-- **觸發閾值**: `max_single_position_weight` (預設 25.0%)。
-- **目標權重**: 觸發後降至 `max_weight * 0.9` 緩衝區。
-- **計算公式**: `shares_to_sell = round(((current_weight - target_weight) * total_portfolio_value) / current_price, 2)`。
+---
 
-### 2. 軌道二：置信度驅動自主再平衡 (`ConfidenceRebalanceService`)
-週期性執行全組合優化，專為**券商最低委託限制（如 eToro $10 美元）**與**可交易資本上限**嚴格調校：
-- **可交易資本單一母體**: 資產總值與持倉比例計算一律受 `tradable_capital` 鉗制，確保部位與下單計算受限於授權資金範圍，杜絕溢出風險。
-- **最小下單門檻強制過濾**: 在 `get_rebalance_plan` 中直接檢查 `abs(delta_amount) < min_trade_usd`（例如 $10），過濾微幅碎單，消除券商拒單與摩擦手續費。
-- **非活躍與淘汰部位主動清倉**: 檢查當前持倉中未列於活躍標的目標的部位（已轉為 candidate 或 removed）或市值低於 `alloc_prune_micro_threshold_usd`（預設 $30）之碎片持倉，自動標記為 `is_pruned = true` 並生成 `target_weight = 0.0` 的平倉賣單，主動騰出流動性。
-- **先賣後買執行流**: 嚴格先清算釋放流動性，再以釋出資金依機會成本買入不足部位。
+## 三、 核心模組實作細節
 
-### 3. 高訊驅動主動資本置換 (`reclaim_capital_for_buy`)
-當市場盤中或掃描時出現極高置信度之買入機會（例如置信度評分 $\ge 8.5$），但帳戶可用現金不足以支付目標下單金額時：
-1. **逆向排序末位部位**：系統即時掃描當前持倉，依「置信度評分由低至高」、「淘汰/微型持倉優先」之原則建立資本置換候選隊列。
-2. **計算最低必要平倉額**：僅平倉必要之末位資產（避免過度殺跌），平倉所得資金直接滿足新進高置信度標的買入。
-3. **無縫串接實盤執行**：支援預先規劃（Dry-Run）與即時執行（`execute = True`），徹底消除「看得到買不到」的現金機會成本流失。
+### 1. 中長期贏家深研服務 (`LongTermWinnerService`)
+針對所有佔比超出目標基準之持倉，不再進行機械式強平，而是執行多維深研驗證：
+- **中長期結構指標**：
+  - 股價穩健運行於 200 日多頭生命線（SMA200）之上；
+  - 中期均線呈多頭排列（SMA50 $\ge$ SMA200）；
+  - `QualityGateService` 基本面財務指標（ROE、負債比、流動比率）綜合評分 $\ge 6.0$；
+  - 歷史確信度評分 $\ge 0.60$。
+- **短期動能與機會成本動態防線**：
+  - 檢測 20 日短均線（SMA20）、RSI 及 MACD 柱狀體健康度；
+  - 對比目標池內候選加碼標的，評估是否存在顯著機會成本差額（$\Delta \ge 2.5$）。
+- **三級防禦狀態**：
+  1. `FULL_PROTECT_COMPOUNDING`：結構贏家且動能強勁 $\to$ 100% 全額保護，不砍贏家。
+  2. `TRIM_EXCESS_FOR_OPPORTUNITY`：結構雖好但短線破線或外部有高動能良機 $\to$ 保留核心目標基準（底倉一股不砍），戰術調節超出之浮動超額部位，轉投高邊際效用標的，杜絕短線死錢拖累。
+  3. `NO_PROTECTION_REBALANCE`：未通過長線深研（破 200MA 或品質不達標） $\to$ 無特權，按標準權重再平衡賣出。
+
+### 2. 智慧資金再部署閉環 (`Smart Cash Deployment`)
+- **分母修復**：持倉權重計算基準統一為帳戶真實總淨值 `raw_total = total_equity + total_cash`，徹底解決過去受資本上限截斷導致權重虛胖至 240% 的歷史缺陷。
+- **閉環流動性對稱分配**：
+  - 11 檔非核心死資本全額平倉，精準釋放 \$595.07 USD 現金；
+  - 資金全額注入 7 檔優質目標股加碼買單（每筆 \$77 ~ \$94 USD，大幅高於券商 \$10 門檻）；
+  - 現金閒置率（Cash Drag）降至 **0.00%**。
+
+### 3. 機會成本換庫引擎 (`OpportunityCostService`)
+在 `evaluate_swap()` 中考量：
+- 扣除雙向手續費與滑點之摩擦門檻（Friction Hurdle）；
+- 持倉未實現損益（虧損標的若論點破壞果斷停損；獲利標的給予長線複利寬容）；
+- 奔跑贏家（Runner）保護乘數：處於 `FULL_PROTECT_COMPOUNDING` 之標的，換庫門檻自適應拉高至 1.75 倍，防止頻繁換倉損耗 Alpha。
+
+### 4. 買賣擇時與開盤時鐘防線 (`MarketClock`)
+- **日曆避險視窗**：美股開盤前 5 分鐘（09:30~09:35 EST）因開盤競價撮合點差極寬，系統將自主調倉排程鎖定於 **每週一 09:35 EST**（台北時間週一 21:35）。
+- **休市硬阻斷**：在 `ConfidenceRebalanceService.execute_rebalance(enforce_market_hours=True)` 與 API 端點中，強制校驗 `MarketClock.is_market_open()`。若遇週末或休市，主動攔截送單並返回 `market_closed`，杜絕休市掛單滑點與券商拒單。
 
 ---
 
-## 配置設定 (Configuration Registry)
+## 四、 配置設定 (Configuration Registry)
 
 相關參數儲存於 `settings` 表中，可透過 [系統設定操作手冊](LLM系統設定操作手冊-LLM-Settings-User-Guide) 調整：
 
 | 參數鍵名 | 建議預設值 | 說明 |
 | :--- | :---: | :--- |
-| `tradable_capital_usd` | 依配置 | 受託法定資本上限（不可分性計算之母體） |
-| `alloc_max_holdings` | `10` | 組合最大核心持倉數（Top-K 集中化，排除碎屑部位） |
-| `alloc_prune_micro_threshold_usd` | `30.0` | 微型碎片主動清倉門檻（美元，低於此值且目標為 0 優先清倉） |
-| `universe_max_active_tickers` | `8` | 活躍標的持倉上限（避免微型資本過度分散） |
-| `alloc_min_position` | `0.08` | 最小單一部位 8%，確保調倉訂單具備流動性 |
-| `alloc_max_position` | `0.20` | 最大單一部位 20%，分散單一個股風險 |
-| `target_cash_ratio` | `0.10` | 保留 10% 現金緩衝，其餘資金捕捉 Alpha |
-| `min_trade_amount` | `10.0` | 券商美股現貨最低下單金額門檻 |
-| `preferred_broker` | `etoro` | 設定為 `etoro` 啟用實盤碎股邏輯 |
+| `protect_winning_compounders` | `True` | 啟用狀態驅動贏家保護，禁止對健康贏家進行機械式強平 |
+| `rebalance_risk_diversification_enabled` | `True` | 啟用風險分散與超額利潤戰術調節 |
+| `opportunity_swap_min_delta` | `2.0` | 盤中主動換庫最低機會成本差額門檻 |
+| `min_trade_amount` | `10.0` | 券商美股現貨最低下單金額門檻（美元） |
+| `preferred_broker` | `etoro` | 設定券商驅動核心（支援碎股與市價/限價模式） |
 
 ---
 
-## 常見問題 (FAQ)
+## 五、 實盤調倉預覽工具
 
-- **Q: 為什麼每週再平衡會自動賣出不在池內的股票？**
-  - A: 標的池經 `QualityGateService` 審查後，弱勢標的會降級為 `candidate` 或 `removed`。`ConfidenceRebalanceService` 會自動將其目標權重設為 `0.0` 並產生平倉委託，將資金集中於活躍核心標的。
-- **Q: 券商最低買入限制為何？**
-  - A: 以 eToro 美股現貨為例，最低單筆委託為 **$10 USD**。系統已在 `get_rebalance_plan` 與 `AutomatedTradingService` 雙重內嵌門檻檢查，金額不足 $10 的微幅調倉會被自動略過，確保送出訂單 100% 合規。
-- **Q: 小額或微型資本規模下如何避免調倉金額太小？**
-  - A: 透過收斂活躍持倉上限（例如 6 ~ 8 檔），拉大單一部位權重，確保常態調倉或再平衡金額皆可順利跨越券商最低委託門檻。
+量化操作員與使用者可隨時執行離線乾跑（Dry-Run）工具，檢驗最新組合狀態與調倉指令：
+
+```bash
+# 執行實盤自主再平衡預覽 (包含市場時鐘與贏家深研狀態)
+python scripts/preview_rebalance.py
+```
 
 ---
 
 ## 🔗 相關頁面 (Related)
 
-- [資本上限政策](資本上限政策-Capital-Policy)
+- [交易服務](交易服務-Trading-Services)
+- [賣出信心評分](賣出信心評分-Exit-Confidence-Scoring)
 - [標的池品質把關與生命週期](標的池品質把關與生命週期-Ticker-Universe-Lifecycle)
 - [哨兵與風控服務](哨兵與風控服務-Sentinel-Risk-Services)
+- [資本上限政策](資本上限政策-Capital-Policy)

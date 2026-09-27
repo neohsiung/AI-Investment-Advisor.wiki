@@ -24,18 +24,18 @@ v9.0 記憶系統由兩個維度組成：**技術儲存層（4 Tiers）** 與 **
 ```mermaid
 graph TB
     subgraph "Cognitive Tier (Phase 7 — CognitiveMemoryManager)"
-        WM["Working Memory<br/>(短期工作狀態, <4K tokens, ~24h)]]]"]
-        EM["Episodic Memory<br/>(情節記憶, 7-30天, 漸進壓縮)]]]"]
-        SM["Semantic Memory<br/>(語意知識, 永久, pgvector)]]]"]
-        RCG["RiskConsistencyGuard<br/>(跨週期觀點一致性驗證)]]]"]
-        WAL["WAL Protocol<br/>(Context Overflow Guard, >80% 觸發)]]]"]
-        MDS["MemoryDistillationService<br/>(ThreadPoolExecutor async bridge)]]]"]
+        WM["Working Memory<br/>(短期工作狀態, <4K tokens, ~24h)]]]]"]
+        EM["Episodic Memory<br/>(情節記憶, 7-30天, 漸進壓縮)]]]]"]
+        SM["Semantic Memory<br/>(語意知識, 永久, pgvector)]]]]"]
+        RCG["RiskConsistencyGuard<br/>(跨週期觀點一致性驗證)]]]]"]
+        WAL["WAL Protocol<br/>(Context Overflow Guard, >80% 觸發)]]]]"]
+        MDS["MemoryDistillationService<br/>(ThreadPoolExecutor async bridge)]]]]"]
     end
 
     subgraph "Storage Tier (v5.0)"
-        HOT["🚀 Hot — Redis<br/>ResponseCache, Session (TTL 24h-7d)]]]"]
-        WARM["🧠 Warm — PostgreSQL + pgvector<br/>RAG, Reranking, Preferences, cognitive_memories]]]"]
-        COLD["❄️ Cold — Raw Files / CSV<br/>Ingestion Sources]]]"]
+        HOT["🚀 Hot — Redis<br/>ResponseCache, Session (TTL 24h-7d)]]]]"]
+        WARM["🧠 Warm — PostgreSQL + pgvector<br/>RAG, Reranking, Preferences, cognitive_memories]]]]"]
+        COLD["❄️ Cold — Raw Files / CSV<br/>Ingestion Sources]]]]"]
     end
 
     WM --> |壓縮 async bridge| MDS
@@ -160,11 +160,11 @@ class RiskConsistencyGuard:
 
 ```mermaid
 graph LR
-    U["User Identity<br/>(LINE/Email)]]]"] --> P(Portfolio)
+    U["User Identity<br/>(LINE/Email)]]]]"] --> P(Portfolio)
     P --> |aggregates| POS(Positions)
     P --> |logs| TX(Transactions)
     TX -.-> |Single Source of Truth| POS
-    SC["SecurityContext<br/>(Market/Tech/News)]]]"] --> A{Agent Inference}
+    SC["SecurityContext<br/>(Market/Tech/News)]]]]"] --> A{Agent Inference}
     POS --> A
 ```
 

@@ -9,6 +9,7 @@ updated: 2026-09-26
 
 | 日期 (Date) | 版本 (Version) | 變更說明 (Description) | 作者 (Author) |
 | :--- | :--- | :--- | :--- |
+| 2026-09-27 | v1.5.0 | 狀態驅動贏家保護與機會成本再平衡升級，新增 LongTermWinnerService 與 OpportunityCostService，整合 MarketClock 休市時鐘硬阻斷。 / Upgraded to state-driven winner preservation and opportunity cost engine; added LongTermWinnerService & OpportunityCostService; integrated MarketClock hard closure block. | Antigravity |
 | 2026-09-27 | v1.4.0 | 新增 TieredApprovalService 分級自動核准服務，支援小額高勝率訂單在四重安全邊界下自動放行。 / Added TieredApprovalService for multi-tier automated order approvals within strict safety bounds. | Antigravity |
 | 2026-09-26 | v1.3.0 | 新增 OrderReconciliationService 掛單撮合狀態機與成交對賬引擎；新增 FactorOrthogonalizationService 因子正交性與共線性閘門。 / Added OrderReconciliationService lifecycle state machine & reconciliation engine; added FactorOrthogonalizationService collinearity gate. | Antigravity |
 | 2026-08-02 | v1.2.0 | BrokerFactory 改為指紋快取（可自動失效）並修正 demo 預設；新增 TradingProtectionsService 說明；行數校正；補 2026-08-02 eToro 憑證事故條目。 / BrokerFactory now uses fingerprint-based cache invalidation and a fail-safe demo default; added TradingProtectionsService section; line counts corrected; added 2026-08-02 eToro credential incident entry. | Hermes Agent |
@@ -130,7 +131,7 @@ graph TD
         IB[IBKR Service]
     end
     subgraph "Domain"
-        DO["Domain Models<br/>Order/Position/Account]]"]
+        DO["Domain Models<br/>Order/Position/Account]]]"]
         IBR[IBroker Interface]
     end
     subgraph "Data Layer"
@@ -318,6 +319,26 @@ Declarative pre-trade protections (P4.2), sourced from the real (not self-graded
   4. **Tier 4 (Skipped)**：低於最低信心門檻（3.0）時靜默忽略。
 - **原子計數與持久化**：
   - 利用 Redis 鍵 `tiered_approval:daily_count:{user_id}:{date}` 進行原子化遞增（TTL 48 小時），離線或無 Redis 時無縫退化為本地內存記憶。
+
+### 3.9 LongTermWinnerService (中長期結構贏家深研服務)
+
+- **檔案**: `src/services/long_term_winner_service.py`
+- **設計動機**：
+  - 傳統再平衡在個股因上漲而超標時機械式砍倉，扼殺優質標的長線複利。系統建立狀態驅動機制，唯有通過技術面（SMA200 多頭生命線、SMA50 多頭排列）、基本面品質（QualityGate 財務健康度 $\ge 6.0$）與歷史確信度的標的方獲認證。
+- **動態三級保護**：
+  1. `FULL_PROTECT_COMPOUNDING`：結構贏家且短線動能強勁，100% 全額保護，賣單為 0。
+  2. `TRIM_EXCESS_FOR_OPPORTUNITY`：結構良好但短線跌破 20MA 或存在外部良機，堅決保護核心底倉（Target Weight），僅調節超額浮動利潤，消滅短線死錢（Dead Money）拖累。
+  3. `NO_PROTECTION_REBALANCE`：未通過長線審核標的，回歸常規再平衡。
+
+### 3.10 OpportunityCostService (機會成本換庫評估引擎)
+
+- **檔案**: `src/services/opportunity_cost_service.py`
+- **設計動機**：
+  - 解決盲目換庫造成的白付手續費與無效折騰。
+- **換庫決策模型 (`evaluate_swap`)**：
+  - 扣除雙向手續費與滑點之摩擦門檻（Friction Hurdle，預設 0.5 分）；
+  - 考量現有持倉未實現損益與長線狀態；
+  - 奔跑贏家（Runner）自適應保護：處於全額保護之標的，換庫門檻拉高至 1.75 倍，確保僅有在外部出現壓倒性超額收益機會時才放行換倉。
 
 ---
 

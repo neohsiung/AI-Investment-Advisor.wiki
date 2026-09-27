@@ -160,13 +160,13 @@ CREATE INDEX idx_ticker_logs_user
 
 ```mermaid
 flowchart TD
-    A["候選來源<br/>S&P ETF / 全市場龍頭 / 手動]"] --> B{"【閘門 1】品質把關<br/>QualityGateService}"}
-    B -- "未達標" --> C["🚫 阻絕入池]"]
+    A["候選來源<br/>S&P ETF / 全市場龍頭 / 手動]]"] --> B{"【閘門 1】品質把關<br/>QualityGateService}}"}
+    B -- "未達標" --> C["🚫 阻絕入池]]"]
     B -- "通過" --> D[("標的池 ticker_universe<br/>status='active'")]
-    D --> E{"【閘門 2】在池品質複檢<br/>review_and_evict}"}
-    E -- "分數惡化 < 4.0" --> F["🗑️ 自動剔除<br/>status='removed']"]
-    E -- "品質健全" --> G["保留活躍標的]"]
-    G --> H["深入研究與權重配置]"]
+    D --> E{"【閘門 2】在池品質複檢<br/>review_and_evict}}"}
+    E -- "分數惡化 < 4.0" --> F["🗑️ 自動剔除<br/>status='removed']]"]
+    E -- "品質健全" --> G["保留活躍標的]]"]
+    G --> H["深入研究與權重配置]]"]
 ```
 
 ### 3.2 Agent 職責劃分
@@ -379,11 +379,11 @@ async def evaluate_removal(ticker: str, user_id: str) -> RemovalDecision:
 **兩階段金字塔架構 (Two-Stage Pyramid Solution)**：
 ```mermaid
 flowchart TD
-    Pool["擴展候選池 (160+ 檔核心美股龍頭與成長標的)"] --> Stage1["Stage 1: 0 成本 Python 純量化過濾器 (PyramidScreenerService)"]
-    Stage1 -->|"排除仙股、低量、破位<br>動態量化評分 QuantScore"| Elite["Top 12 菁英候選名單"]
-    Elite --> Stage2["Stage 2: 深度品質把關 (QualityGateService)"]
-    Stage2 -->|"財務比率、流動性硬指標、基本面"| Pass["通過審查標的"]
-    Pass -->|"自動或手動納入"| Active["活躍標的池 (TickerUniverse)"]
+    Pool["擴展候選池 (160+ 檔核心美股龍頭與成長標的)]"] --> Stage1["Stage 1: 0 成本 Python 純量化過濾器 (PyramidScreenerService)]"]
+    Stage1 -->|"排除仙股、低量、破位<br>動態量化評分 QuantScore"| Elite["Top 12 菁英候選名單]"]
+    Elite --> Stage2["Stage 2: 深度品質把關 (QualityGateService)]"]
+    Stage2 -->|"財務比率、流動性硬指標、基本面"| Pass["通過審查標的]"]
+    Pass -->|"自動或手動納入"| Active["活躍標的池 (TickerUniverse)]"]
 ```
 
 #### 第一階段量化篩選指標 (Stage 1 Quant Formula)

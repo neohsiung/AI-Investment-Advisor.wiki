@@ -129,8 +129,8 @@ PostgreSQL / SQLite / Redis / yfinance
 ```mermaid
 graph TB
     subgraph "外部依賴"
-        BaseRepo["BaseRepository<br/>src.data.database]"]
-        Models["ORM Models<br/>src.data.models]"]
+        BaseRepo["BaseRepository<br/>src.data.database]]"]
+        Models["ORM Models<br/>src.data.models]]"]
         Domain[src.domain.entities/interfaces]
     end
     subgraph "Repository 內部關聯"

@@ -22,13 +22,13 @@ graph BT
     end
 
     subgraph "Analysis Agents (7)"
-        MA["MacroAgent<br/>smart/24h]"]
-        MO["MomentumAgent<br/>fast/4h]"]
-        SA["SentimentAgent<br/>fast/4h]"]
-        FA2["FundamentalAgent<br/>smart/24h]"]
-        TA["ThematicAgent<br/>smart/24h]"]
-        RA["RiskAgent<br/>fast/4h]"]
-        SEA["SensoryAgent<br/>fast/no-cache]"]
+        MA["MacroAgent<br/>smart/24h]]"]
+        MO["MomentumAgent<br/>fast/4h]]"]
+        SA["SentimentAgent<br/>fast/4h]]"]
+        FA2["FundamentalAgent<br/>smart/24h]]"]
+        TA["ThematicAgent<br/>smart/24h]]"]
+        RA["RiskAgent<br/>fast/4h]]"]
+        SEA["SensoryAgent<br/>fast/no-cache]]"]
     end
 
     subgraph "Swarm Layer"

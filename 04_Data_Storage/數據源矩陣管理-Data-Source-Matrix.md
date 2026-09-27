@@ -24,7 +24,7 @@ graph TD
     classDef webhook fill:#fff3cd,stroke:#ff8f00,stroke-width:2px;
     classDef sentinel fill:#e1bee7,stroke:#5e35b1,stroke-width:2px;
 
-    UI["🖥️ Dashboard: Settings > Data Sources]]]]]"]:::ui
+    UI["🖥️ Dashboard: Settings > Data Sources]]]]]]"]:::ui
     
     subgraph "Track 1: Active Polling ("Scheduled")
         P_FRED[FRED]:::polling
@@ -48,7 +48,7 @@ graph TD
     UI -.->|Saves Enabled State & Keys| DB["(Settings Storage")]
     CS -.->|Reads Keys| DB
     
-    CS --> SENTINEL("(🦅 Sentinel Core Engine)))))")):::sentinel
+    CS --> SENTINEL("(🦅 Sentinel Core Engine))))))")):::sentinel
     MCP --> |process_event()| SENTINEL
     
     SENTINEL --> |Aggregate & Escalate| COUNCIL_ATS[Council Or ATS Auto-Hedge]

@@ -49,9 +49,9 @@ journey
 flowchart TD
     Trigger([市場異態觸發]) --> JevCheck[Reflex 裁決引擎判定]
     JevCheck --> DecisionQ{優先級與置信度}
-    DecisionQ -->|P0 且 置信度 >= 0.96 且 VIX >= 30| AutoHedge["自動避險執行: eToro 立即平倉/減倉]"]
-    DecisionQ -->|置信度 0.70 ~ 0.95| Escalate["升級至 CIO 評議會: 召開深度辯論]"]
-    DecisionQ -->|置信度 < 0.70 或 P3| Ignore["記錄日誌: 視為常態雜訊不干擾交易]"]
+    DecisionQ -->|P0 且 置信度 >= 0.96 且 VIX >= 30| AutoHedge["自動避險執行: eToro 立即平倉/減倉]]"]
+    DecisionQ -->|置信度 0.70 ~ 0.95| Escalate["升級至 CIO 評議會: 召開深度辯論]]"]
+    DecisionQ -->|置信度 < 0.70 或 P3| Ignore["記錄日誌: 視為常態雜訊不干擾交易]]"]
     Escalate --> DebateResult{評議會投票}
     DebateResult -->|共識通過| AutoHedge
     DebateResult -->|否決| Keep[維持原投資組合]

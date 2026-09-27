@@ -31,15 +31,15 @@ tags: [sre, self-hosting, docker, deployment, operations]
 
 ```mermaid
 flowchart TD
-    Browser["瀏覽器儀表板 (:8088)]]"] --> Nginx["Nginx 閘道 (:8088)]]"]
-    Nginx --> UI["Next.js 前端 (:3001)]]"]
-    Nginx --> API["FastAPI 後端 (:8000)]]"]
+    Browser["瀏覽器儀表板 (:8088)]]]"] --> Nginx["Nginx 閘道 (:8088)]]]"]
+    Nginx --> UI["Next.js 前端 (:3001)]]]"]
+    Nginx --> API["FastAPI 後端 (:8000)]]]"]
     
     API --> DB[("PostgreSQL 16 + pgvector (:5432)")]
     API --> Cache[("Redis 7 快取 (:6379)")]
     
-    Beat["Celery Beat 排程]]"] --> Cache
-    Worker["Celery Worker 任務叢集]]"] --> Cache
+    Beat["Celery Beat 排程]]]"] --> Cache
+    Worker["Celery Worker 任務叢集]]]"] --> Cache
     Worker --> DB
 ```
 
