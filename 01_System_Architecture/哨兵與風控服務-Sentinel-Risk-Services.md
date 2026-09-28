@@ -155,6 +155,22 @@ $$\text{Position Margin USD} = \frac{\text{Account NLV} \times \text{Max Risk Pc
 
 確定性規則執行：使用 Regex 掃描 Markdown 表格，將超限權重 (>20%) 替換為 `20.0%*(依風控原則限制最大權重)*`
 
+### 5. EventImpactService 與雙軌事件量化偏置閉環 (`src/services/event_impact_service.py`, 2026-09-28 新增)
+
+解決重大外部事件與系統後續交易決策脫節問題，嚴格分軌治理**個經 (Micro)** 與**總經 (Macro)**：
+
+- **個經軌道 (Microeconomic Impact)**：
+  - 標的特異性事件（券商降評、財報、管理層異動）以指數時間衰減：$Impact_{micro}(t) = I_0 \cdot 2^{-\Delta t / 36\text{h}}$，偏置上限 $\pm 1.5$ pt。
+  - 微調買進綜合分（`ConfidenceCompositorService` 加入 `Event_Bias` 因子）。
+  - 出場評估注入利空標題，杜絕快徑豁免，並設立風險評分下限 $Score_{risk} \ge 5.0 + |Impact| \times 2.0$。
+  - 機會成本（`OpportunityCostService`）識別重大負面事件衝擊（$\le -1.2$），解除贏家特權放行換倉。
+- **總經軌道 (Macroeconomic Impact)**：
+  - 系統性宏觀衝擊（FOMC、CPI、地緣衝突）以持久半衰期（96h）追蹤總經壓力 $M(t) \in [-1.0, +1.0]$。
+  - **個股 Alpha 評分完全零污染**，絕不重覆扣減個股分數。
+  - 依壓力指數動態調升投資組合整體現金防禦水位（最高 $+15\%$ 現金比率）。
+  - 暫態提高全市場自動交易買進執行門檻（最高 $+0.8$ pt），動盪期僅做極高確定性開倉。
+- **前端可視化**：在市場情報簡報新增「即時事件量化偏置監控卡片」，提供實時衰減時數監控與手動撤銷（Dismiss）權限。
+
 ---
 
 ## 優先級系統 (Priority System)

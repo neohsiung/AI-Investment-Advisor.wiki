@@ -14,6 +14,7 @@ updated: 2026-08-12
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
 | 2026-08-12 | v1.0.0 | 初版。記錄 `ExitCompositorService` 取代六處寫死常數。 | Claude Opus 5 |
+| 2026-09-28 | v1.3.0 | 整合 EventImpactService 個經事件量化偏置閉環，注入利空新聞解除快徑豁免，並設立風險評分下限。 | Antigravity |
 | 2026-09-27 | v1.2.0 | 集中度因子對獲利奔跑者（Winning Runners）軟化脫敏，配合 LongTermWinnerService 杜絕機械式砍贏家。 | Antigravity |
 | 2026-09-21 | v1.1.0 | 長期投資模式升級：廢除固定停損停利、平滑正常回檔、新增機會成本換庫與集中度再平衡。 | Antigravity |
 
@@ -69,8 +70,10 @@ updated: 2026-08-12
   - 若 `enable_fixed_stops=True`（用戶強制開啟固定停損）：觸及 `stop_loss_pct` 給 10。
 - **集中度（獲利奔跑者軟化脫敏）**：若未受保護，觸及上限給 ~9，超越越多越飽和；但在 2026-09-27 升級後，若啟用贏家保護（`protect_winning_compounders=True`）且部位處於獲利走強狀態，集中度評分強制軟化箝制於 $\le 4.0$ 分（標記 `winner_protected=True`），即使部位高達 45% 亦不被單純權重比例強平，全額保護標的複利奔跑。單靠集中度無法達到 6.0 的賣出門檻。
 - **動能反轉**：跌破 20MA 5% 以上給 9；高於 20MA 10% 以上給 1。
-- **風險**：LLM 失敗時給**中性 5.0 而非 10**——把供應商中斷當成「高風險」會造成
-  假性全組合清倉。
+- **風險（事件量化偏置閉環，2026-09-28 升級）**：
+  - 整合 `EventImpactService`：當標的遭遇生效中之個經利空事件（如券商降評、財務預警等，$Impact_{micro} < 0$），系統自動將具體新聞標題注入 `reason_hint`，**解除快徑豁免（Fast Path Exemption）**。
+  - 強制設立風險因子評分下限：$Score_{risk} \ge \min(10.0, 5.0 + |Impact_{micro}| \times 2.0)$（例如降評衝擊 -1.5，風險分保底 8.0 分，標記 `event_bias_floor_applied=True`），顯著推升平倉急迫度。
+  - 無事件且 LLM 失敗時給**中性 5.0 而非 10**——把供應商中斷當成「高風險」會造成假性全組合清倉。
 
 ### 3. 輸出結構
 
