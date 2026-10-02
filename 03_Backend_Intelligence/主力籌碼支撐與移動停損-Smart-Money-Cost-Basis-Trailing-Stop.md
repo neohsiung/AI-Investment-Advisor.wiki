@@ -13,6 +13,7 @@ updated: 2026-10-02
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-02 | v1.1.0 | 新增非線性分段動態移動停損（Tiered TSL: Initial / Breakeven / Trailing / Harvest 四階）與 Redis 高水位持久化追蹤。 | Antigravity |
 | 2026-10-02 | v1.0.0 | 初版。整合 Anchored VWAP 與 Volume Profile POC 主力成本支撐，解鎖 eToro 現貨原生 TSL，建立雙層獲利鎖定防護網。 | Antigravity |
 
 ---
@@ -25,11 +26,11 @@ updated: 2026-10-02
 1. **忽略主力機構籌碼結構**：
    - 停損若設在籌碼密集區之上，容易在主力洗盤或正常日內雜訊中被掃出場（Stop Hunt）；
    - 停損若設在主要支撐過遠處，則在破位時承擔不必要的超額虧損。
-2. **缺乏券商即時移動鎖利聯動**：
-   - 傳統方式僅依賴本地排程（每 15 分鐘）輪詢行情，若盤中遭遇「衝高暴跌」的極端行情，本地系統反應可能延遲；
-   - eToro 券商具備原生 **Trailing Stop Loss (TSL)** 功能，但過去現貨部位（Leverage=1）因防範 min-pip 報錯而略過了止損下發。
+2. **缺乏動態分段與券商原生移動鎖利聯動**：
+   - 固定趴數的移動停損在初期（獲利 1%~3%）容易因正常波動被過早洗出場；而在後期（獲利 > 20%）又因回檔距離過寬導致大幅利潤回吐；
+   - 容器重啟或多 worker 運作時，若無持久化的高水位追蹤，持倉峰值將會遺失。
 
-本模組的核心目標：**找出主力買入的平均價格（Smart Money Institutional Cost Basis）確立關鍵支撐價格（Support Price），並藉由「主力防守底線 + eToro 原生移動停損」雙重機制牢牢鎖住獲利。**
+本模組的核心目標：**找出主力買入的平均價格（Smart Money Institutional Cost Basis）確立關鍵支撐價格（Support Price），並藉由「非線性分段動態移動停損（Tiered TSL）+ 主力防守底線 + eToro 原生移動停損」全面鎖住獲利。**
 
 ---
 
@@ -75,12 +76,26 @@ $$\text{AVWAP} = \frac{\sum_{i=\text{anchor}}^N (\text{Typical Price}_i \times \
 
 ---
 
-### 3. 雙層獲利鎖定防護網 (Dual-Layer Profit-Locking)
+### 3. 非線性分段動態移動停損體系 (Tiered TSL Model)
 
-| 機制層級 | 運作主體 | 觸發方式 | 核心效益 |
-| :--- | :--- | :--- | :--- |
-| **第一層：券商原生移動停損** | eToro Matching Engine | 開倉時下發 `IsTrailingStopLoss=True` 與 `StopLossRate` | 由 eToro 伺服器逐 Tick 即時追蹤市價高點，無需本機連線即可在盤中即時向上推升停損線，回檔即平倉鎖利。 |
-| **第二層：本地動態籌碼棘輪** | Sentinel & ExitCompositor | 盤中輪詢與每日結算時動態計算更高階籌碼支撐 | 當標的獲利超過 +8%（保本鎖定）或 +15%（波段追蹤）時，重新計算上方形成的次級主力成本峰（新 HVN），強制停損線單向只升不降。若現價跌破主力防線且在成本上方，提前了結鎖利。 |
+系統透過 [`compute_dynamic_atr_exit`](file:///Users/neohsiung/Work/Projects/investment-advisor/src/services/exit_compositor_service.py) 與 [`SentinelService`](file:///Users/neohsiung/Work/Projects/investment-advisor/src/services/sentinel_service.py) 提供四階利潤鎖定階梯：
+
+```mermaid
+flowchart LR
+    T0["Tier 0: INITIAL\n(Peak < +5%)\n寬鬆呼吸空間\n1.5~2.5x ATR"] --> T1["Tier 1: BREAKEVEN\n(Peak >= +5%)\n成本保本防線\nEntry * 1.005"]
+    T1 --> T2["Tier 2: TRAILING\n(Peak >= +15%)\n動態追蹤停利\n鎖定 >= 40% 峰值利潤"]
+    T2 --> T3["Tier 3: HARVEST\n(Peak >= +25%)\n極窄收割停利\n1.2x ATR / 鎖定 >= 65%"]
+```
+
+| 階梯 | 觸發條件 (Peak PnL) | 停損定價公式 | 階段名稱 (`ratchet_stage`) | 核心目標 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tier 0** | $< +5.0\%$ | $\max(\text{Entry} - \text{mult} \times \text{ATR}, P_{\text{support}} \times 0.992)$ | `INITIAL` | 給予呼吸空間（牛市 2.5x ATR，中性 2.0x ATR），防範早盤噪音洗盤。 |
+| **Tier 1** | $\ge +5.0\%$ | $\max(\text{Active Stop}, \text{Entry} \times 1.005, P_{\text{support}} \times 0.992)$ | `BREAKEVEN` 或 `SUPPORT_LOCKED` | 立即上推至損益兩平點上方（50 bps 覆蓋手續費），立於不敗之地。 |
+| **Tier 2** | $\ge +15.0\%$ | $\max(\text{Active Stop}, \text{Peak} - 2.0 \times \text{ATR}, \text{Entry} + 0.40 \times \Delta_{\text{peak}})$ | `TRAILING` | 啟動移動追蹤停利，並設定最低保證獲利底線（40% 峰值利潤）。 |
+| **Tier 3** | $\ge +25.0\%$ | $\max(\text{Active Stop}, \text{Peak} - 1.2 \times \text{ATR}, \text{Entry} + 0.65 \times \Delta_{\text{peak}})$ | `HARVEST` | 極度收緊追蹤距離（1.2x ATR，熊市 0.8x ATR），鎖定至少 65% 利潤，拒絕大幅回吐。 |
+
+* **單調遞增特性**：$\text{Stop}_t \ge \text{Stop}_{t-1}$，停損線只升不降。
+* **Redis 高水位持久化**：以 `sentinel:peak:{user_id}:{ticker}` 儲存歷史最高價（TTL 60 天），配合行程內快取，確保 worker 重啟或排程調度時峰值不遺失。
 
 ---
 
@@ -93,16 +108,17 @@ $$\text{AVWAP} = \frac{\sum_{i=\text{anchor}}^N (\text{Typical Price}_i \times \
 - **風控決策服務**：[`src/services/leverage_policy_service.py`](file:///Users/neohsiung/Work/Projects/investment-advisor/src/services/leverage_policy_service.py)
   - 現貨與 X2 槓桿開倉時，自動調用主力籌碼服務錨定關鍵支撐。
 - **動態出場棘輪**：[`src/services/exit_compositor_service.py`](file:///Users/neohsiung/Work/Projects/investment-advisor/src/services/exit_compositor_service.py)
-  - 在 `compute_dynamic_atr_exit` 增設 `institutional_support_price`，停損線單向只升不降。
+  - 實作 `compute_dynamic_atr_exit` 四階動態棘輪計算（Initial, Breakeven, Trailing, Harvest）。
 - **哨兵風控監控**：[`src/services/sentinel_service.py`](file:///Users/neohsiung/Work/Projects/investment-advisor/src/services/sentinel_service.py)
-  - 盤中巡檢持倉若跌破主力籌碼支撐，發出獲利了結平倉信號。
+  - 實作 `_resolve_and_update_peak` 進行高水位持久化追蹤，盤中巡檢調用 Tiered TSL 與主力支撐檢驗，即時鎖利平倉。
 
 ---
 
 ### 5. 測試驗證
 
-單元測試涵蓋率 100%（共 48 項測試全數通過）：
+單元測試全數通過：
 - `tests/unit/services/test_smart_money_support_service.py` (6 passed)
 - `tests/unit/core/test_etoro_integration.py` (11 passed)
-- `tests/unit/services/test_exit_compositor.py` (22 passed)
+- `tests/unit/services/test_exit_compositor.py` (23 passed，含 Harvest 與分段階梯測試)
+- `tests/unit/services/test_sentinel_position_exits.py` (16 passed，含 Harvest 出場、Redis 峰值讀寫與信心評分)
 - `tests/unit/services/test_leverage_policy_service.py` (9 passed)
