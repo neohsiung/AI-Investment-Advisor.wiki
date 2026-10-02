@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-02 | v8.3 | **Shadow Ledger & Paper Validation Track (P2)**: 實裝獨立影子交易帳本 (`AlchemyShadowLedgerRepository`) 與虛擬撮合服務 (`ShadowLedgerService`)；模擬 0.05% 滑價與手續費，逐日 MTM 盯市與自峰值最大回撤追蹤；嚴格執行 7~14 天觀察期、正報酬、回撤控制與主力籌碼防線 4 重畢業門檻；於 `UniverseLifecycleService` 新晉標的自動導入影子驗證，並於 `AutomatedTradingService` 攔截未畢業標的之實盤下單，確保實盤資金零風險。 | Antigravity |
 | 2026-10-02 | v8.2 | **Smart Money Support & Trailing Stop Loss**: 整合 Anchored VWAP 與 Volume Profile POC 主力平均成本支撐，確立結構性防守線 ($P_{\text{support}}$)；解鎖 eToro 現貨原生移動停損 (TSL)，打造券商撮合即時推升與 Sentinel/ExitCompositor 雙層利潤鎖定防護網。 | Antigravity |
 | 2026-09-25 | v8.1 | **Systemic Strategy Lifecycle & Quota Governor**: 實裝通用量化策略契約與註冊中心 (StrategyRegistry)、市場體制總線與認知盲區自我察覺、36 年回測實證與自動滾動演進循環 (Celery Beat)、停損反比保證金定價風控公式、雙軌移動停損與階梯鎖利、外部服務 60% 配額防護 (ExternalQuotaGovernor) 與單元測試隔離機制。 | Antigravity |
 | 2026-09-20 | v8.0 | **Docs-to-Wiki & BDD E2E Consolidation**: 整併 docs/ 內容至 wiki/、新增產品需求規格總綱 (Master PRD) 含 PRD-to-SDD 映射矩陣、建立端到端行為驅動測試規格 (BDD Specs) 與可執行測試套件 (test_bdd_e2e_scenarios.py)、修復全站相對路徑斷鏈。 | Antigravity |
@@ -71,6 +72,7 @@ mindmap
 - **[LLM模型分層最佳化規劃](./03_Backend_Intelligence/LLM模型分層最佳化規劃-LLM-Tier-Optimization-Plan.md)**: NVIDIA NIM 免費額度優先與 Ollama 本機降級架構配置。
 - **[測試與外部服務整合](./05_Quality_Assurance/測試與外部服務整合-Testing-External-Services.md)**: 了解如何模擬 (Mock) LLM 回應以撰寫可靠的單元測試，達成 100% 錯誤路徑覆蓋。
 - **[主力籌碼支撐與移動停損](./03_Backend_Intelligence/主力籌碼支撐與移動停損-Smart-Money-Cost-Basis-Trailing-Stop.md)**: 錨定 VWAP (AVWAP) 與 Volume Profile POC 主力平均成本支撐，搭配 eToro 原生移動停損 (TSL) 雙層獲利鎖定架構。
+- **[影子交易與紙上驗證軌道](./03_Backend_Intelligence/影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track.md)**: 虛擬滑價撮合、逐日 MTM 盯市、高水位與回撤追蹤、主力成本防線檢驗、7~14 天畢業提拔與實盤資金防護架構。
 - **[端到端行為驅動測試規格 (BDD E2E Specs)](./05_Quality_Assurance/端到端行為驅動測試規格-BDD-E2E-Testing-Specs.md)**: 採用 Given-When-Then 行為驅動維度之端到端自動化驗測案例規範與測試套件。
 
 ### 📐 架構師 (Architect - Blueprints)
@@ -83,6 +85,7 @@ mindmap
 - **[底層通信協議](./00_Product_Strategy/Specs/智能體調度與通訊規範-Agentic-Orchestration-Specs.md)**: 詳解 Model Context Protocol (MCP) 與 Swarm 內部 Tool Calling 的通訊標準。
 - **[哨兵與評議會架構](./00_Product_Strategy/Specs/哨兵與評議會架構-Sentinel-Council-Architecture.md)**: 剖析 Fast/Smart/Advanced 3-Tier 降級引擎與碎形辯論機制的底層實作。
 - **[量化策略契約與演化生命週期](./03_Backend_Intelligence/量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution.md)**: 通用量化策略契約 (StrategyContract)、市場體制事件感知、認知盲區察覺與 36 年網格回測自學閉環。
+- **[影子交易與紙上驗證軌道](./03_Backend_Intelligence/影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track.md)**: 建立實盤前緩衝演練軌道，結合 Celery Beat 盤後自動化 MTM 與生命週期優勝劣汰閉環。
 
 ### 🛡️ 維護者 (Maintainer - Governance)
 *確保所有程式碼提交與知識累積符合最高標準，負責資安基線、依賴項審計與效能監控。*
