@@ -57,6 +57,8 @@
  - [[動態模型分層路由-Dynamic-Tier-Routing|動態模型分層路由 (Dynamic Tier Routing)]]
  - [[賣出信心評分-Exit-Confidence-Scoring|賣出信心評分 (Exit Confidence Scoring)]] 🆕
  - [[主力籌碼支撐與移動停損-Smart-Money-Cost-Basis-Trailing-Stop|主力籌碼支撐與移動停損 (Smart Money Support & Trailing Stop)]] 🛡️ 🆕
+ - [[影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track|影子交易與紙上驗證軌道 (Shadow Ledger Validation Track)]] 🛡️ 🆕
+ - [[即時戰情中心與互動推播-Actionable-Alert-Hub|即時戰情中心與互動推播 (Actionable Alert Hub)]] 🚨 🆕
  - [[標的池品質把關與生命週期-Ticker-Universe-Lifecycle|標的池品質把關與生命週期 (Quality Gate & Lifecycle)]] 🛡️ 🆕
  - [[決策卡與核准流程-Decision-Card-Approval|決策卡與核准流程 (Decision Card & Approval)]] 🆕
  - [[Gamma成本優化規劃-Gamma-Cost-Optimization-Plan|Gamma 成本優化規劃]]
