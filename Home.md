@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-02 | v8.2 | **Smart Money Support & Trailing Stop Loss**: 整合 Anchored VWAP 與 Volume Profile POC 主力平均成本支撐，確立結構性防守線 ($P_{\text{support}}$)；解鎖 eToro 現貨原生移動停損 (TSL)，打造券商撮合即時推升與 Sentinel/ExitCompositor 雙層利潤鎖定防護網。 | Antigravity |
 | 2026-09-25 | v8.1 | **Systemic Strategy Lifecycle & Quota Governor**: 實裝通用量化策略契約與註冊中心 (StrategyRegistry)、市場體制總線與認知盲區自我察覺、36 年回測實證與自動滾動演進循環 (Celery Beat)、停損反比保證金定價風控公式、雙軌移動停損與階梯鎖利、外部服務 60% 配額防護 (ExternalQuotaGovernor) 與單元測試隔離機制。 | Antigravity |
 | 2026-09-20 | v8.0 | **Docs-to-Wiki & BDD E2E Consolidation**: 整併 docs/ 內容至 wiki/、新增產品需求規格總綱 (Master PRD) 含 PRD-to-SDD 映射矩陣、建立端到端行為驅動測試規格 (BDD Specs) 與可執行測試套件 (test_bdd_e2e_scenarios.py)、修復全站相對路徑斷鏈。 | Antigravity |
 | 2026-08-23 | v7.1 | **PR #50 文件收尾**：補齊金鑰輪換流程與「只改 `.env` 會靜默孤兒化密文」的坑、設定優先序定案（`settings` 表最高，`TRADING_MODE` 為刻意反向例外）、migration 鏈與 ORM parity、n8n 匯入備份與 `SKIP_N8N_IMPORT`、CI 契約（綠 log 不等於測試跑過）、健康檢查與冷熱重啟差異；更正系統入口埠口；建立代理人編制唯一對照表（10 / 7 / 4 / 11 各指不同子系統）；修復 65 條斷鏈。 | Claude Opus 5 |
@@ -69,6 +70,7 @@ mindmap
 - **[動態模型分層路由](./03_Backend_Intelligence/動態模型分層路由-Dynamic-Tier-Routing.md)**: 深入了解 Fast/Smart/Advanced 3-Tier 降級引擎與費率控制策略。
 - **[LLM模型分層最佳化規劃](./03_Backend_Intelligence/LLM模型分層最佳化規劃-LLM-Tier-Optimization-Plan.md)**: NVIDIA NIM 免費額度優先與 Ollama 本機降級架構配置。
 - **[測試與外部服務整合](./05_Quality_Assurance/測試與外部服務整合-Testing-External-Services.md)**: 了解如何模擬 (Mock) LLM 回應以撰寫可靠的單元測試，達成 100% 錯誤路徑覆蓋。
+- **[主力籌碼支撐與移動停損](./03_Backend_Intelligence/主力籌碼支撐與移動停損-Smart-Money-Cost-Basis-Trailing-Stop.md)**: 錨定 VWAP (AVWAP) 與 Volume Profile POC 主力平均成本支撐，搭配 eToro 原生移動停損 (TSL) 雙層獲利鎖定架構。
 - **[端到端行為驅動測試規格 (BDD E2E Specs)](./05_Quality_Assurance/端到端行為驅動測試規格-BDD-E2E-Testing-Specs.md)**: 採用 Given-When-Then 行為驅動維度之端到端自動化驗測案例規範與測試套件。
 
 ### 📐 架構師 (Architect - Blueprints)
