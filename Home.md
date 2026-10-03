@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-03 | v9.1 | **Smart Order Routing & Liquidity-Aware Execution (E1)**: 實裝執行層智能訂單路由服務 (`SmartOrderRoutingService`)，支援 DIRECT_LIMIT、TWAP、VWAP 三大執行路由；實裝 20 日日均成交量 ($ADV_{20}$) 剛性流動性防護限制（預設 1.5%），超額部分轉入待執行 Rollover 隊列；實裝自適應 TWAP 拆單，結合時間間隔與股數雙重隨機微擾 ($\pm 15\%$)，杜絕 HFT 做市商模式識別；實裝 VWAP 日內 U-Curve 典型流動性加權；建立實時滑價監控與異常熔斷機制 (Circuit Breaker)，單筆滑價超過 35 bps 立即熔斷撤銷剩餘子單。 | Antigravity |
 | 2026-10-03 | v9.0 | **Regime-Conditioned Dynamic Multi-Factor Alpha Ensemble (M6)**: 實裝體制感知動態多因子融合服務 (`MultiFactorEnsembleService`)，涵蓋動能 ($F_{\text{mom}}$)、品質 ($F_{\text{qual}}$)、成長價值 ($F_{\text{val}}$)、低波動 ($F_{\text{low\_vol}}$) 與主力籌碼 ($F_{\text{smart}}$) 五大因子庫；實裝橫截面 3 個標準差縮尾 (Winsorization) 與百分位標準化；隨宏觀市場體制自動切換因子暴露矩陣（牛市追動能與主力籌碼、震盪重品質與 PEG 價值、熊市危機由低波動與現金流品質主導防守），產出 $[0.10, 1.00]$ 合成 Alpha 信念得分與風格歸因分解。 | Antigravity |
 | 2026-10-03 | v8.9 | **Real-Time Stress Testing & CVaR Tail Risk Defense (M5)**: 實裝極端黑天鵝壓力測試與尾部防禦服務 (`StressTestingService`)，內建 2008 GFC、2020 疫情熔斷、2022 激進升息與 2024 科技股踩踏四大歷史情境重演；精算歷史與參數化 VaR (95%/99%) 及條件在險價值 CVaR (Expected Shortfall @ 99%)；實裝 1,000 次蒙地卡羅幾何布朗運動路徑模擬，精算 60 天內跌破 12% MDD 之機率；提供預防性降險機制 (Pre-emptive De-risking)，超標時自動強制拉升防禦現金至 35%~50% 並阻尼壓縮高 Beta / 高 Vol 資產。 | Antigravity |
 | 2026-10-03 | v8.8 | **Adaptive Multi-Asset Backtest & Dynamic Fractional Kelly Sizing (M4)**: 實裝動態分數凱利部位定價服務 (`KellySizingService`)，依歷史勝率 $p$ 與盈虧賠率 $b$ 精算 Quarter-Kelly ($0.25 f^*$)，設定 2%~20% 剛性邊界與樣本數門檻平滑回退；實裝多標的自適應投組回測引擎 (`MultiAssetPortfolioBacktestEngine`)，逐日（Bar-by-Bar）貫穿 M1 逆波動平價與體制現金防線、M2 相關分群與 Beta 阻尼、M3 機會成本換庫與 Alpha 衰減，並整合 M4 凱利部位定價；產出直面對比基準 (Baseline 等權 vs. Adaptive) 與參數敏感度分析。 | Antigravity |
@@ -84,6 +85,7 @@ mindmap
 - **[動態目標波動率與體制自適應配置](./03_Backend_Intelligence/動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting.md)**: 體制感知動態現金防線（牛市 5%、震盪 20%、熊市危機 50%）、逆波動率風險平價加權 (ERC)、目標年化波動率縮放 (14%) 與單檔 20% 剛性上限。
 - **[動態相關性分群與總體Beta穿透](./03_Backend_Intelligence/動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta.md)**: 60 日滾動相關性矩陣、圖連通分量聚類、複合集群 30% 上限約束、標的市場 Beta 穿透與體制自適應加權 Beta 阻尼縮放架構。
 - **[非線性換庫機會成本與Alpha衰減](./03_Backend_Intelligence/非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay.md)**: 雙向摩擦阻尼倍數 ($2.5 \times$)、動態利差門檻 ($\text{Hurdle} = 1.75\%$)、持倉天數追蹤、贏家複利保護與動能鈍化指數衰減 ($\lambda = 0.035$)。
+- **[執行層智能訂單路由與流動性感知分批執行](./03_Backend_Intelligence/執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing.md)**: 20 日日均成交量 ($ADV_{20}$) 1.5% 上限與 Rollover 隊列、自適應 TWAP (時間/數量微擾 $\pm 15\%$)、VWAP 日內 U-Curve 流動性加權、35 bps 即時滑價監控與 Circuit Breaker 熔斷保護。
 - **[端到端行為驅動測試規格 (BDD E2E Specs)](./05_Quality_Assurance/端到端行為驅動測試規格-BDD-E2E-Testing-Specs.md)**: 採用 Given-When-Then 行為驅動維度之端到端自動化驗測案例規範與測試套件。
 
 ### 📐 架構師 (Architect - Blueprints)
@@ -97,6 +99,7 @@ mindmap
 - **[動態目標波動率與體制自適應配置](./03_Backend_Intelligence/動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting.md)**: 雙層防禦架構：Top-Down 宏觀體制防線與 Bottom-Up 逆波動平價配置、目標投組年化波動率控制與單檔集中度約束。
 - **[動態相關性分群與總體Beta穿透](./03_Backend_Intelligence/動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta.md)**: 跨板塊共振削峰 (Cluster Cap $\le 30\%$) 與投組總體市場 Beta 自適應阻尼防護機制。
 - **[非線性換庫機會成本與Alpha衰減](./03_Backend_Intelligence/非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay.md)**: 換庫機會成本非線性過濾、邊際微幅利差攔截 (`HOLD_INSUFFICIENT_EDGE`) 與持倉 Alpha 衰減資本自然輪動架構。
+- **[執行層智能訂單路由與流動性感知分批執行](./03_Backend_Intelligence/執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing.md)**: 投組訊號至券商執行層之流動性感知降滑價架構，包含市場衝擊防護、HFT 反掠奪隨機微擾與非同步訂單簿微結構異常熔斷。
 - **[底層通信協議](./00_Product_Strategy/Specs/智能體調度與通訊規範-Agentic-Orchestration-Specs.md)**: 詳解 Model Context Protocol (MCP) 與 Swarm 內部 Tool Calling 的通訊標準。
 - **[哨兵與評議會架構](./00_Product_Strategy/Specs/哨兵與評議會架構-Sentinel-Council-Architecture.md)**: 剖析 Fast/Smart/Advanced 3-Tier 降級引擎與碎形辯論機制的底層實作。
 - **[量化策略契約與演化生命週期](./03_Backend_Intelligence/量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution.md)**: 通用量化策略契約 (StrategyContract)、市場體制事件感知、認知盲區察覺與 36 年網格回測自學閉環。
