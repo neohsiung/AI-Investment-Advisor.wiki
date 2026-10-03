@@ -63,6 +63,7 @@
  - [[動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta|動態相關性分群與總體Beta穿透 (Dynamic Correlation Clustering & Beta)]] 🛡️ 🆕
  - [[非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay|非線性換庫機會成本與Alpha衰減 (Opportunity Cost & Alpha Decay)]] 🛡️ 🆕
  - [[自適應投組回測與凱利部位定價-Adaptive-Backtesting-Kelly-Sizing|自適應投組回測與凱利部位定價 (Adaptive Backtesting & Kelly Sizing)]] 🛡️ 🆕
+ - [[極端黑天鵝壓力測試與CVaR尾部防禦-Stress-Testing-CVaR-Defense|極端黑天鵝壓力測試與CVaR尾部防禦 (Stress Testing & CVaR Defense)]] 🛡️ 🆕
  - [[標的池品質把關與生命週期-Ticker-Universe-Lifecycle|標的池品質把關與生命週期 (Quality Gate & Lifecycle)]] 🛡️ 🆕
  - [[決策卡與核准流程-Decision-Card-Approval|決策卡與核准流程 (Decision Card & Approval)]] 🆕
  - [[Gamma成本優化規劃-Gamma-Cost-Optimization-Plan|Gamma 成本優化規劃]]
