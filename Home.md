@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-03 | v8.8 | **Adaptive Multi-Asset Backtest & Dynamic Fractional Kelly Sizing (M4)**: 實裝動態分數凱利部位定價服務 (`KellySizingService`)，依歷史勝率 $p$ 與盈虧賠率 $b$ 精算 Quarter-Kelly ($0.25 f^*$)，設定 2%~20% 剛性邊界與樣本數門檻平滑回退；實裝多標的自適應投組回測引擎 (`MultiAssetPortfolioBacktestEngine`)，逐日（Bar-by-Bar）貫穿 M1 逆波動平價與體制現金防線、M2 相關分群與 Beta 阻尼、M3 機會成本換庫與 Alpha 衰減，並整合 M4 凱利部位定價；產出直面對比基準 (Baseline 等權 vs. Adaptive) 與參數敏感度分析。 | Antigravity |
 | 2026-10-03 | v8.7 | **Dynamic Opportunity Cost Hurdle & Holding Alpha Decay (M3)**: 實裝雙向交易摩擦阻尼 ($F_{\text{roundtrip}} = 2 \times (\text{slippage} + \text{commission})$) 與非線性換庫門檻 ($\Delta \text{ExpectedProfit} > 2.5 \times F_{\text{roundtrip}} + 1.0\%$)，徹底根除微幅利差之無謂換手與摩擦侵蝕；實裝持倉天數追蹤與 Alpha 鈍化衰減機制 (`AlphaDecayService`)，超過 20 交易日若跌破 20MA 或動能鈍化施加指數阻尼，保護強勢贏家複利，同時加速鈍化部位向外圍影子池畢業標的自然釋放資本。 | Antigravity |
 | 2026-10-03 | v8.6 | **Dynamic Correlation Clustering & Portfolio Beta Shielder (M2)**: 實裝候選池 60 日滾動日報酬率與 Pearson 相關係數矩陣，以貪婪圖連通分量（Connected Components）自動聚類高相關共振群組，施加複合集群 30% 剛性上限約束（Cluster Cap $\le 30\%$），杜絕跨產業假分散風險；穿透個股相對標普 500 之 60 日市場 Beta，計算投組加權市場預期 Beta，依宏觀體制動態落實目標 Beta 阻尼縮放（牛市 1.10、震盪 0.85、熊市 0.40），系統性風險敞口超標時自動平滑削峰轉化為現金防線。 | Antigravity |
 | 2026-10-03 | v8.5 | **Dynamic Volatility Targeting & Regime Cash Buffer (M1)**: 實裝動態體制感知現金防線（牛市 5%、震盪 20%、熊市危機 50%），熊市危機全面阻斷買入開倉防止接飛刀；於 `TickerUniverseService` 引入 60 日歷史年化波動率與逆波動率風險平價加權 (ERC)；實裝投組預期年化波動率估算與目標年化波動率縮放 (Target Volatility Scaling $\le 14\%$)；施加單檔 20% 剛性配置上限，徹底杜絕單一科技股非對稱風險綁架。 | Antigravity |
