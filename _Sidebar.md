@@ -60,6 +60,7 @@
  - [[影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track|影子交易與紙上驗證軌道 (Shadow Ledger Validation Track)]] 🛡️ 🆕
  - [[即時戰情中心與互動推播-Actionable-Alert-Hub|即時戰情中心與互動推播 (Actionable Alert Hub)]] 🚨 🆕
  - [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|動態目標波動率與體制自適應配置 (Dynamic Volatility Targeting)]] 🛡️ 🆕
+ - [[動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta|動態相關性分群與總體Beta穿透 (Dynamic Correlation Clustering & Beta)]] 🛡️ 🆕
  - [[標的池品質把關與生命週期-Ticker-Universe-Lifecycle|標的池品質把關與生命週期 (Quality Gate & Lifecycle)]] 🛡️ 🆕
  - [[決策卡與核准流程-Decision-Card-Approval|決策卡與核准流程 (Decision Card & Approval)]] 🆕
  - [[Gamma成本優化規劃-Gamma-Cost-Optimization-Plan|Gamma 成本優化規劃]]
