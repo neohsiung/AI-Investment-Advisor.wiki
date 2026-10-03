@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-03 | v8.5 | **Dynamic Volatility Targeting & Regime Cash Buffer (M1)**: 實裝動態體制感知現金防線（牛市 5%、震盪 20%、熊市危機 50%），熊市危機全面阻斷買入開倉防止接飛刀；於 `TickerUniverseService` 引入 60 日歷史年化波動率與逆波動率風險平價加權 (ERC)；實裝投組預期年化波動率估算與目標年化波動率縮放 (Target Volatility Scaling $\le 14\%$)；施加單檔 20% 剛性配置上限，徹底杜絕單一科技股非對稱風險綁架。 | Antigravity |
 | 2026-10-03 | v8.4 | **Actionable Alert Hub (P3)**: 實裝即時推播戰情中心 (`ActionableAlertHubService`) 與單鍵行控引擎；支援 Telegram Inline Buttons (`callback_query`) 與 Slack Block Kit 雙向互動；整合主力跌破、連損熔斷、影子考核與大額滑價 4 大核心事件；提供 `/support <TICKER>` 與 `/shadow` 即時對話指令與 HMAC 安全防偽驗證。 | Antigravity |
 | 2026-10-02 | v8.3 | **Shadow Ledger & Paper Validation Track (P2)**: 實裝獨立影子交易帳本 (`AlchemyShadowLedgerRepository`) 與虛擬撮合服務 (`ShadowLedgerService`)；模擬 0.05% 滑價與手續費，逐日 MTM 盯市與自峰值最大回撤追蹤；嚴格執行 7~14 天觀察期、正報酬、回撤控制與主力籌碼防線 4 重畢業門檻；於 `UniverseLifecycleService` 新晉標的自動導入影子驗證，並於 `AutomatedTradingService` 攔截未畢業標的之實盤下單，確保實盤資金零風險。 | Antigravity |
 | 2026-10-02 | v8.2 | **Smart Money Support & Trailing Stop Loss**: 整合 Anchored VWAP 與 Volume Profile POC 主力平均成本支撐，確立結構性防守線 ($P_{\text{support}}$)；解鎖 eToro 現貨原生移動停損 (TSL)，打造券商撮合即時推升與 Sentinel/ExitCompositor 雙層利潤鎖定防護網。 | Antigravity |
@@ -75,6 +76,7 @@ mindmap
 - **[主力籌碼支撐與移動停損](./03_Backend_Intelligence/主力籌碼支撐與移動停損-Smart-Money-Cost-Basis-Trailing-Stop.md)**: 錨定 VWAP (AVWAP) 與 Volume Profile POC 主力平均成本支撐，搭配 eToro 原生移動停損 (TSL) 雙層獲利鎖定架構。
 - **[影子交易與紙上驗證軌道](./03_Backend_Intelligence/影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track.md)**: 虛擬滑價撮合、逐日 MTM 盯市、高水位與回撤追蹤、主力成本防線檢驗、7~14 天畢業提拔與實盤資金防護架構。
 - **[即時戰情中心與互動推播](./03_Backend_Intelligence/即時戰情中心與互動推播-Actionable-Alert-Hub.md)**: Telegram / Slack 雙向行動卡片（一鍵平倉、暫停交易、重設熔斷、確認淘汰）、`/support` 與 `/shadow` 即時查詢指令與 Webhook 互動行控架構。
+- **[動態目標波動率與體制自適應配置](./03_Backend_Intelligence/動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting.md)**: 體制感知動態現金防線（牛市 5%、震盪 20%、熊市危機 50%）、逆波動率風險平價加權 (ERC)、目標年化波動率縮放 (14%) 與單檔 20% 剛性上限。
 - **[端到端行為驅動測試規格 (BDD E2E Specs)](./05_Quality_Assurance/端到端行為驅動測試規格-BDD-E2E-Testing-Specs.md)**: 採用 Given-When-Then 行為驅動維度之端到端自動化驗測案例規範與測試套件。
 
 ### 📐 架構師 (Architect - Blueprints)
@@ -85,6 +87,7 @@ mindmap
 - **[DAG工作流引擎架構](./01_System_Architecture/DAG工作流引擎架構-DAG-Workflow-Engine.md)**: 剖析並行執行層、多層快取設計與 Map-Reduce 拓樸的技術實作。
 - **[通知管線重構](./01_System_Architecture/通知管線重構-Notification-Pipeline-Refactor.md)**: 說明事件分級過濾、噪音抑制與 Telegram / Email 雙通道非同步架構。
 - **[即時戰情中心與互動推播](./03_Backend_Intelligence/即時戰情中心與互動推播-Actionable-Alert-Hub.md)**: 雙向非同步通知事件閉環、Telegram 64-byte payload 精簡設計、Slack HMAC-SHA256 簽名防偽與零延遲 `answerCallbackQuery` 反饋架構。
+- **[動態目標波動率與體制自適應配置](./03_Backend_Intelligence/動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting.md)**: 雙層防禦架構：Top-Down 宏觀體制防線與 Bottom-Up 逆波動平價配置、目標投組年化波動率控制與單檔集中度約束。
 - **[底層通信協議](./00_Product_Strategy/Specs/智能體調度與通訊規範-Agentic-Orchestration-Specs.md)**: 詳解 Model Context Protocol (MCP) 與 Swarm 內部 Tool Calling 的通訊標準。
 - **[哨兵與評議會架構](./00_Product_Strategy/Specs/哨兵與評議會架構-Sentinel-Council-Architecture.md)**: 剖析 Fast/Smart/Advanced 3-Tier 降級引擎與碎形辯論機制的底層實作。
 - **[量化策略契約與演化生命週期](./03_Backend_Intelligence/量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution.md)**: 通用量化策略契約 (StrategyContract)、市場體制事件感知、認知盲區察覺與 36 年網格回測自學閉環。
