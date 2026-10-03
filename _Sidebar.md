@@ -66,6 +66,7 @@
  - [[極端黑天鵝壓力測試與CVaR尾部防禦-Stress-Testing-CVaR-Defense|極端黑天鵝壓力測試與CVaR尾部防禦 (Stress Testing & CVaR Defense)]] 🛡️ 🆕
  - [[體制感知動態多因子Alpha融合-Dynamic-Multi-Factor-Ensemble|體制感知動態多因子Alpha融合 (Dynamic Multi-Factor Ensemble)]] 🚀 🆕
  - [[執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing|執行層智能訂單路由與流動性感知分批執行 (Smart Order Routing & Slicing)]] ⚡ 🆕
+ - [[即時訂單執行監控與成交回報反饋-Order-Execution-Feedback|即時訂單執行監控與成交回報反饋 (Order Execution Feedback & Analytics)]] ⚡ 🆕
  - [[貝葉斯隱馬爾可夫體制轉移與在線現在預測-Bayesian-HMM-Regime|貝葉斯隱馬爾可夫體制轉移與在線現在預測 (Bayesian HMM Regime)]] 🔮 🆕
  - [[統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence|統一投組自適應智慧聚合服務 (Portfolio Adaptive Intelligence)]] 🧠 🆕
  - [[黑天鵝極值理論尾部風險外推-Extreme-Value-Theory|黑天鵝極值理論尾部風險外推 (Extreme Value Theory Tail Risk)]] 🦅 🆕

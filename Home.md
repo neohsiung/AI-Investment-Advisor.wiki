@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-03 | v9.5 | **Order Execution Feedback & Real-Time Slippage Analytics (E2)**: 實裝即時訂單執行監控與成交回報反饋服務 (`OrderExecutionFeedbackService`)，構建微觀結構執行閉環；落實 Perold (1988) 實施缺口 (Implementation Shortfall) 結構化歸因（延遲成本、市場衝擊、時滯波動、顯性佣金與未成交機會成本）；實裝 Almgren-Chriss (2000) 平方根法則在線 EWMA 動態校準市場衝擊參數 $\eta$；提供逆向選擇異常預警與跨場所 (IBKR, eToro, Paper) 綜合品質評分；與 E1 SOR 閉環聯動自適應延展分批窗口。 | Antigravity |
 | 2026-10-03 | v9.4 | **Extreme Value Theory Tail Risk Extrapolation (O2)**: 實裝黑天鵝極值理論尾部風險外推服務 (`ExtremeValueTheoryService`)，採用超額峰值法 (POT) 與廣義帕雷托分佈 (GPD)，突破常態與經驗分佈限制；實裝機率加權矩法 (PWM) 與最大似然估計 (MLE)；推導閉式解 $VaR_\alpha$ 與 Expected Shortfall ($ES_\alpha$) 99.9% 尾部外推；計算肥尾比率 (Tail Fatness Ratio) 與黑天鵝預警評級 (`NORMAL`, `ELEVATED`, `HIGH`, `EXTREME_BLACK_SWAN`)；深度融接至 M5 壓力測試與 D1 自適應五維健康雷達。 | Antigravity |
 | 2026-10-03 | v9.3 | **Portfolio Adaptive Intelligence Orchestrator (D1)**: 實裝統一投組自適應智慧聚合服務 (`PortfolioAdaptiveIntelligenceService`)，一體化協調與熔接 M1~M6、E1 與 O1 八大核心模組；構建五維投組健康雷達（體制適應度、分散化效率、因子風格均衡度、尾部抗跌力、資本安全度），精算 $[0.0, 100.0]$ 自適應健康總評分與四大預警等級 (`OPTIMAL`, `BALANCED`, `CAUTION`, `CRITICAL`)；端到端閉環推導調倉換庫建議與 E1 SOR TWAP/VWAP 執行排程；提供三組專屬 RESTful API 端點 (`/health`, `/diagnose`, `/rebalance-plan`) 與快取保護。 | Antigravity |
 | 2026-10-03 | v9.2 | **Bayesian HMM Regime Transition & Online Nowcasting (O1)**: 實裝貝葉斯隱馬爾可夫體制轉移與在線現在預測服務 (`BayesianRegimeHMMService`)，以三狀態（牛市/震盪/熊市危機）連續後驗機率分佈 $\pi_t$ 取代離散階梯硬門檻，徹底消除臨界抖動與斷崖跳躍；納入狀態轉移機率矩陣 $A$ 與時序延續性 ($p=0.92$)；計算香農體制熵與置信度指數；實裝柔性平滑混合政策 (Soft Mixture Blending)，實現連續現金防線、Beta 阻尼與 M6 因子平滑加權。 | Antigravity |
@@ -89,6 +90,7 @@ mindmap
 - **[動態相關性分群與總體Beta穿透](./03_Backend_Intelligence/動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta.md)**: 60 日滾動相關性矩陣、圖連通分量聚類、複合集群 30% 上限約束、標的市場 Beta 穿透與體制自適應加權 Beta 阻尼縮放架構。
 - **[非線性換庫機會成本與Alpha衰減](./03_Backend_Intelligence/非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay.md)**: 雙向摩擦阻尼倍數 ($2.5 \times$)、動態利差門檻 ($\text{Hurdle} = 1.75\%$)、持倉天數追蹤、贏家複利保護與動能鈍化指數衰減 ($\lambda = 0.035$)。
 - **[執行層智能訂單路由與流動性感知分批執行](./03_Backend_Intelligence/執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing.md)**: 20 日日均成交量 ($ADV_{20}$) 1.5% 上限與 Rollover 隊列、自適應 TWAP (時間/數量微擾 $\pm 15\%$)、VWAP 日內 U-Curve 流動性加權、35 bps 即時滑價監控與 Circuit Breaker 熔斷保護。
+- **[即時訂單執行監控與成交回報反饋](./03_Backend_Intelligence/即時訂單執行監控與成交回報反饋-Order-Execution-Feedback.md)**: Perold 實施缺口 (IS) 結構化歸因分解、Almgren-Chriss (2000) $\eta$ 在線動態校準、逆向選擇與做市商毒性訂單流預警、跨場所品質評估與 E1 SOR 閉環自適應時間窗口調節。
 - **[貝葉斯隱馬爾可夫體制轉移與在線現在預測](./03_Backend_Intelligence/貝葉斯隱馬爾可夫體制轉移與在線現在預測-Bayesian-HMM-Regime.md)**: 3-State HMM、多變量高斯發射似然、貝葉斯在線濾波 (Forward Step)、香農體制熵與置信度、柔性平滑混合政策 (Soft Mixture Blending)。
 - **[統一投組自適應智慧聚合服務](./03_Backend_Intelligence/統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence.md)**: 一體化協同調度 M1~M6、E1、O1 與 O2，構建五維投組健康雷達評分系統與端到端執行排程。
 - **[黑天鵝極值理論尾部風險外推](./03_Backend_Intelligence/黑天鵝極值理論尾部風險外推-Extreme-Value-Theory.md)**: 超額峰值法 (POT) 門檻自適應選取、廣義帕雷托分佈 (GPD) 參數擬合 (PWM/MLE)、閉式解 99.9% VaR/ES 尾部外推、肥尾比率與黑天鵝預警評級。
