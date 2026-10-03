@@ -67,6 +67,7 @@
  - [[體制感知動態多因子Alpha融合-Dynamic-Multi-Factor-Ensemble|體制感知動態多因子Alpha融合 (Dynamic Multi-Factor Ensemble)]] 🚀 🆕
  - [[執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing|執行層智能訂單路由與流動性感知分批執行 (Smart Order Routing & Slicing)]] ⚡ 🆕
  - [[貝葉斯隱馬爾可夫體制轉移與在線現在預測-Bayesian-HMM-Regime|貝葉斯隱馬爾可夫體制轉移與在線現在預測 (Bayesian HMM Regime)]] 🔮 🆕
+ - [[統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence|統一投組自適應智慧聚合服務 (Portfolio Adaptive Intelligence)]] 🧠 🆕
  - [[標的池品質把關與生命週期-Ticker-Universe-Lifecycle|標的池品質把關與生命週期 (Quality Gate & Lifecycle)]] 🛡️ 🆕
  - [[決策卡與核准流程-Decision-Card-Approval|決策卡與核准流程 (Decision Card & Approval)]] 🆕
  - [[Gamma成本優化規劃-Gamma-Cost-Optimization-Plan|Gamma 成本優化規劃]]
