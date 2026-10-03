@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-03 | v8.7 | **Dynamic Opportunity Cost Hurdle & Holding Alpha Decay (M3)**: 實裝雙向交易摩擦阻尼 ($F_{\text{roundtrip}} = 2 \times (\text{slippage} + \text{commission})$) 與非線性換庫門檻 ($\Delta \text{ExpectedProfit} > 2.5 \times F_{\text{roundtrip}} + 1.0\%$)，徹底根除微幅利差之無謂換手與摩擦侵蝕；實裝持倉天數追蹤與 Alpha 鈍化衰減機制 (`AlphaDecayService`)，超過 20 交易日若跌破 20MA 或動能鈍化施加指數阻尼，保護強勢贏家複利，同時加速鈍化部位向外圍影子池畢業標的自然釋放資本。 | Antigravity |
 | 2026-10-03 | v8.6 | **Dynamic Correlation Clustering & Portfolio Beta Shielder (M2)**: 實裝候選池 60 日滾動日報酬率與 Pearson 相關係數矩陣，以貪婪圖連通分量（Connected Components）自動聚類高相關共振群組，施加複合集群 30% 剛性上限約束（Cluster Cap $\le 30\%$），杜絕跨產業假分散風險；穿透個股相對標普 500 之 60 日市場 Beta，計算投組加權市場預期 Beta，依宏觀體制動態落實目標 Beta 阻尼縮放（牛市 1.10、震盪 0.85、熊市 0.40），系統性風險敞口超標時自動平滑削峰轉化為現金防線。 | Antigravity |
 | 2026-10-03 | v8.5 | **Dynamic Volatility Targeting & Regime Cash Buffer (M1)**: 實裝動態體制感知現金防線（牛市 5%、震盪 20%、熊市危機 50%），熊市危機全面阻斷買入開倉防止接飛刀；於 `TickerUniverseService` 引入 60 日歷史年化波動率與逆波動率風險平價加權 (ERC)；實裝投組預期年化波動率估算與目標年化波動率縮放 (Target Volatility Scaling $\le 14\%$)；施加單檔 20% 剛性配置上限，徹底杜絕單一科技股非對稱風險綁架。 | Antigravity |
 | 2026-10-03 | v8.4 | **Actionable Alert Hub (P3)**: 實裝即時推播戰情中心 (`ActionableAlertHubService`) 與單鍵行控引擎；支援 Telegram Inline Buttons (`callback_query`) 與 Slack Block Kit 雙向互動；整合主力跌破、連損熔斷、影子考核與大額滑價 4 大核心事件；提供 `/support <TICKER>` 與 `/shadow` 即時對話指令與 HMAC 安全防偽驗證。 | Antigravity |
@@ -79,6 +80,7 @@ mindmap
 - **[即時戰情中心與互動推播](./03_Backend_Intelligence/即時戰情中心與互動推播-Actionable-Alert-Hub.md)**: Telegram / Slack 雙向行動卡片（一鍵平倉、暫停交易、重設熔斷、確認淘汰）、`/support` 與 `/shadow` 即時查詢指令與 Webhook 互動行控架構。
 - **[動態目標波動率與體制自適應配置](./03_Backend_Intelligence/動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting.md)**: 體制感知動態現金防線（牛市 5%、震盪 20%、熊市危機 50%）、逆波動率風險平價加權 (ERC)、目標年化波動率縮放 (14%) 與單檔 20% 剛性上限。
 - **[動態相關性分群與總體Beta穿透](./03_Backend_Intelligence/動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta.md)**: 60 日滾動相關性矩陣、圖連通分量聚類、複合集群 30% 上限約束、標的市場 Beta 穿透與體制自適應加權 Beta 阻尼縮放架構。
+- **[非線性換庫機會成本與Alpha衰減](./03_Backend_Intelligence/非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay.md)**: 雙向摩擦阻尼倍數 ($2.5 \times$)、動態利差門檻 ($\text{Hurdle} = 1.75\%$)、持倉天數追蹤、贏家複利保護與動能鈍化指數衰減 ($\lambda = 0.035$)。
 - **[端到端行為驅動測試規格 (BDD E2E Specs)](./05_Quality_Assurance/端到端行為驅動測試規格-BDD-E2E-Testing-Specs.md)**: 採用 Given-When-Then 行為驅動維度之端到端自動化驗測案例規範與測試套件。
 
 ### 📐 架構師 (Architect - Blueprints)
@@ -91,6 +93,7 @@ mindmap
 - **[即時戰情中心與互動推播](./03_Backend_Intelligence/即時戰情中心與互動推播-Actionable-Alert-Hub.md)**: 雙向非同步通知事件閉環、Telegram 64-byte payload 精簡設計、Slack HMAC-SHA256 簽名防偽與零延遲 `answerCallbackQuery` 反饋架構。
 - **[動態目標波動率與體制自適應配置](./03_Backend_Intelligence/動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting.md)**: 雙層防禦架構：Top-Down 宏觀體制防線與 Bottom-Up 逆波動平價配置、目標投組年化波動率控制與單檔集中度約束。
 - **[動態相關性分群與總體Beta穿透](./03_Backend_Intelligence/動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta.md)**: 跨板塊共振削峰 (Cluster Cap $\le 30\%$) 與投組總體市場 Beta 自適應阻尼防護機制。
+- **[非線性換庫機會成本與Alpha衰減](./03_Backend_Intelligence/非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay.md)**: 換庫機會成本非線性過濾、邊際微幅利差攔截 (`HOLD_INSUFFICIENT_EDGE`) 與持倉 Alpha 衰減資本自然輪動架構。
 - **[底層通信協議](./00_Product_Strategy/Specs/智能體調度與通訊規範-Agentic-Orchestration-Specs.md)**: 詳解 Model Context Protocol (MCP) 與 Swarm 內部 Tool Calling 的通訊標準。
 - **[哨兵與評議會架構](./00_Product_Strategy/Specs/哨兵與評議會架構-Sentinel-Council-Architecture.md)**: 剖析 Fast/Smart/Advanced 3-Tier 降級引擎與碎形辯論機制的底層實作。
 - **[量化策略契約與演化生命週期](./03_Backend_Intelligence/量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution.md)**: 通用量化策略契約 (StrategyContract)、市場體制事件感知、認知盲區察覺與 36 年網格回測自學閉環。
