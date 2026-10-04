@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-04 | v9.13 | **Intraday Liquidity Shock & Adaptive Circuit Breaker (P7)**: 實裝盤中即時流動性衝擊與突發波動緊急熔斷器 (`IntradayLiquidityCircuitBreakerService`)；建立微秒級 (<1μs) 記憶體查表評估；支援四大微觀衝擊偵測模式（買賣點差擴張 `SPREAD_EXPANSION` $\ge 3.0\times$ 且 $\ge 50$ bps、瞬時跳空閃崩 `PRICE_GAP_SHOCK` $\ge 3.5\%$、盤中波動率劇增 `VOLATILITY_SURGE` $\ge 3.0\sigma$ 與手動緊急熔斷 `MANUAL`）；提供標的級與全域級 (GLOBAL) 雙層阻斷；深度整合 E1 智能訂單路由 (`SmartOrderRoutingService`)，熔斷時直接拒絕拆單排程並標記 `CIRCUIT_BREAKER_HALTED`；深度整合 P3 行動推播戰情中心 (`ActionableAlertHubService`)，觸發時派發雙向行動卡片（Telegram / Slack），支援 `[🟢 一鍵解除熔斷 (Resume)]`、`[🛡️ 強制轉入防守現金 (Cash)]`、`[⏸️ 延長冷卻 30 分鐘 (Extend)]`；暴露 `/api/v1/execution/circuit-breaker/*` 五大 RESTful API 端點。 | Antigravity |
 | 2026-10-04 | v9.12 | **Council Debate Memory & Vector Retrieval (A3)**: 實裝評議會辯論歷史向量檢索與決策歸因知識庫服務 (`CouncilDebateMemoryService`)；將 `council_minutes` 辯論紀要與 `decision_outcomes` 事後真實實現報酬、基準 Alpha 及因果教訓在線打通；實裝多因子複合重排模型 ($\text{Score} = 0.5 \text{Sim} + 0.2 \text{Recency} + 0.3 \text{Attribution}$) 與 30 天半衰期衰減；將經典前例合成結構化 Markdown 注入評議會專家 System Prompt 與 CIO 終審裁決；支援嵌入模型離線時安全降級至全文檢索；暴露 `/api/v1/council/memory/search` 與 `/api/v1/council/memory/{session_id}` RESTful API。 | Antigravity |
 | 2026-10-04 | v9.11 | **Adaptive Execution Slippage Compensator & Feedback Loop (P6)**: 實裝自適應訂單執行滑價補償與成交回報反饋環 (`AdaptiveExecutionSlippageCompensator`)；建立真實成交偏離比率追蹤 ($R_k = S_{\text{realized}} / S_{\text{expected}}$) 與在線 EWMA 滑價補償乘數 ($M_{\text{slip}} \in [0.5, 3.0]$)；當滑價偏高或出現逆向選擇時自動疊加防護緩衝，並閉環反饋至 E1 智能訂單路由（動態細化切片數、擴展時間窗、收緊限價熔斷）；打通 M3 非線性機會成本門檻，將標的真實雙向摩擦 ($F_{\text{roundtrip}}$) 注入換庫評估，徹底阻絕追逐低流動性假 Alpha；無縫整合 P5 影子畢業提拔排程，並暴露 `/api/v1/execution/slippage/*` RESTful API。 | Antigravity |
 | 2026-10-04 | v9.10 | **Shadow-to-Live Automated Promotion Loop (P5)**: 實裝外圍影子交易資產畢業提拔與實盤輪轉閉環服務 (`ShadowPromotionOrchestrator`)；打通 P2 影子紙上帳本 (`ShadowLedgerService`)、M3 非線性換庫機會成本門檻 (`OpportunityCostService`)、M3 Alpha 鈍化衰減服務 (`AlphaDecayService`)、E1 智能訂單路由 (`SmartOrderRoutingService`) 與 P3 雙向推播戰情中心 (`ActionableAlertHubService`)；依投組持倉容量與可用資金動態判定直接開倉 (`DIRECT_PROMOTION`) 或利差置換輪轉 (`CAPITAL_ROTATION`)；保護鎖定標的 (Pinned Immunity) 並懲罰衰減死資本；產生 E1 SOR TWAP/VWAP 拆單排程並推播雙向戰情卡 (Telegram / Slack Actionable Alert)；暴露 `/api/v1/ticker-universe/shadow/promotions` RESTful API。 | Antigravity |
@@ -76,7 +77,7 @@ flowchart TD
         P4["P4 模擬退火超參數演化 (Walk-Forward WFO >= 0.55)"]
     end
 
-    subgraph Execution ["⚡ 智能執行與微觀閉環 (E1, E2, P1~P3, P5, P6)"]
+    subgraph Execution ["⚡ 智能執行與微觀閉環 (E1, E2, P1~P3, P5~P7)"]
         E1["E1 智能訂單路由 (ADV20 1.5% + TWAP/VWAP 隨機拆單)"]
         E2["E2 實施缺口歸因分解 & 在線 Almgren-Chriss 校準"]
         P1["P1 主力籌碼支撐 (AVWAP/POC) & 券商原生雙軌 TSL"]
@@ -84,6 +85,7 @@ flowchart TD
         P3["P3 雙向推播戰情中心 (Telegram / Slack 行控按鈕)"]
         P5["P5 影子畢業提拔與實盤輪轉閉環 (Shadow-to-Live Promotion)"]
         P6["P6 自適應滑價補償器 (EWMA Multiplier & 閉環微調)"]
+        P7["P7 盤中流動性衝擊與自適應熔斷器 (Intraday Circuit Breaker <1μs)"]
     end
 
     subgraph Storage ["💾 記憶與混合資料儲存 (Hybrid Storage)"]
@@ -103,6 +105,8 @@ flowchart TD
     E1 <--> E2
     E1 <--> P6
     P6 <--> M3
+    E1 <-->|is_halted 查表阻斷| P7
+    P7 -.->|熔斷推播戰情卡| P3
     QuantEngines --> P2
     P2 --> P5
     P5 --> P6
@@ -120,6 +124,7 @@ flowchart TD
 ### 👑 產品經理 (Product Manager - Vision)
 *聚焦於商業價值、產品演進軌跡與核心業務邏輯的定義，目標是最大化 Alpha 產出與風險防禦。*
 - **[產品需求規格總綱 (Master PRD)](./00_Product_Strategy/產品需求規格總綱-PRD-Master-System-Specs.md)**: 產品願景、使用者旅程、FR1–FR6、NFR1–NFR4 與 **PRD 至 SDD 架構映射矩陣**，可依此產出完全一致的系統設計。
+- **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: 盤中微秒級點差突增、瞬時跳空閃崩與波動率暴增監控，E1 SOR 拆單排程阻斷與 P3 行動卡片一鍵解除/防守現金。
 - **[評議會辯論歷史向量檢索與決策歸因知識庫](./03_Backend_Intelligence/評議會辯論歷史向量檢索與決策歸因知識庫-Council-Debate-Memory.md)**: 歷史共識與真實超額歸因在線打通、多因子複合重排模型與提示詞終審經驗教訓注入。
 - **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: 實際滑價追蹤、自適應 EWMA 偏離補償乘數、高滑價假 Alpha 防禦與 SOR 自適應細切單。
 - **[影子交易畢業提拔與實盤輪轉閉環](./03_Backend_Intelligence/影子交易畢業提拔與實盤輪轉閉環-Shadow-Promotion-Loop.md)**: 考核合格標的容量診斷、非線性換庫機會成本門檻、Alpha 鈍化持倉淘汰與 E1 SOR 拆單排程。
@@ -138,6 +143,7 @@ flowchart TD
 *聚焦於快速上手開發、API 整合實踐、以及如何在測試覆蓋率 > 75% 的標準下貢獻代碼。*
 - **[快速啟動與操作指南](./06_SRE_Observability/快速啟動與操作指南-Quickstart-User-Guide.md)**: 如何在 5 分鐘內建置環境並透過 Docker Compose 啟動全端點。
 - **[環境設定與本地開發](./06_SRE_Observability/環境設定與本地開發-Environment-Local-Dev.md)**: 掌握 Python Async I/O 除錯技巧與本地端 VS Code 配置。
+- **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: `IntradayLiquidityCircuitBreakerService`、微秒級記憶體查表、點差/跳空/波動暴增判定、E1 SOR 阻斷集成、P3 雙向回調與 `/api/v1/execution/circuit-breaker/*` RESTful 端點。
 - **[評議會辯論歷史向量檢索與決策歸因知識庫](./03_Backend_Intelligence/評議會辯論歷史向量檢索與決策歸因知識庫-Council-Debate-Memory.md)**: `CouncilDebateMemoryService`、pgvector 餘弦檢索、全文降級備援、多因子重排演算法與 `/api/v1/council/memory/*` RESTful 端點。
 - **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: `AdaptiveExecutionSlippageCompensator`、真實成交偏離比率追蹤、EWMA 滑價補償乘數、逆向選擇懲罰緩衝、SOR 自適應切片與換庫磨擦閉環反饋。
 - **[影子交易畢業提拔與實盤輪轉閉環](./03_Backend_Intelligence/影子交易畢業提拔與實盤輪轉閉環-Shadow-Promotion-Loop.md)**: `ShadowPromotionOrchestrator`、`OpportunityCostService` 利差精算、`AlphaDecayService` 鈍化折減、E1 SOR 拆單與 Telegram/Slack 雙向行動卡片按鈕回調機制。
@@ -167,6 +173,7 @@ flowchart TD
 
 ### 📐 架構師 (Architect - Blueprints)
 *聚焦於高併發系統設計、微服務邊界劃分、以及為何選擇如此混搭 (PostgreSQL + Redis + pgvector) 的數據庫拓樸。*
+- **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: 微秒級 (<1μs) 記憶體防護查表設計、全域 vs 標的級雙層狀態機、E1 SOR 拆單排程事前阻斷架構與 P3 雙向互動閉環。
 - **[評議會辯論歷史向量檢索與決策歸因知識庫](./03_Backend_Intelligence/評議會辯論歷史向量檢索與決策歸因知識庫-Council-Debate-Memory.md)**: 關聯 `council_minutes` 與 `decision_outcomes` 之零遷移架構、多因子重排評分與情節記憶提示詞合成。
 - **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: 基於真實市場成交反饋之閉環自適應架構，連接 E1 SOR 微觀執行與 M3 機會成本非線性門檻，防範滑價假 Alpha 侵蝕。
 - **[影子交易畢業提拔與實盤輪轉閉環](./03_Backend_Intelligence/影子交易畢業提拔與實盤輪轉閉環-Shadow-Promotion-Loop.md)**: 串接外圍影子帳本 (P2) 與實盤資產置換 (M3/E1/P3) 之全自動化閉環架構，實裝鎖定標的置換豁免與摩擦損耗換手抑制。
