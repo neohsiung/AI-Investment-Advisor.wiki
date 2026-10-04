@@ -53,6 +53,7 @@
 ## 🧠 後端智能層 (Intelligence Layer)
 
 ### 🏛️ 自適應調度與體制外推 (Adaptive Core)
+- [[評議會辯論歷史向量檢索與決策歸因知識庫-Council-Debate-Memory|A3 評議會辯論記憶與決策歸因 (Council Debate Memory)]] 🏛️ 🆕
 - [[在線認知盲區偵測與自動反省校準-Cognitive-Blindspot-Detector|A2 在線認知盲區偵測與自動反省 (Cognitive Blindspot)]] 🧐 🆕
 - [[自適應評議會元學習閉環-Adaptive-Council-Meta-Learning|A1 自適應評議會元學習閉環 (Adaptive Council Meta-Learning)]] ⚖️ 🆕
 - [[統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence|D1 統一投組自適應智慧聚合 (Adaptive Orchestrator)]] 🧠 🆕
