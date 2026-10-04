@@ -76,6 +76,7 @@
 - [[影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track|P2 影子交易與紙上驗證軌道 (Shadow Ledger)]] 🛡️ 🆕
 - [[即時戰情中心與互動推播-Actionable-Alert-Hub|P3 即時戰情中心與互動推播 (Actionable Alerts)]] 🚨 🆕
 - [[影子交易畢業提拔與實盤輪轉閉環-Shadow-Promotion-Loop|P5 影子畢業提拔與實盤輪轉閉環 (Shadow-to-Live Promotion)]] 🔄 🆕
+- [[自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator|P6 自適應訂單執行滑價補償與反饋環 (Adaptive Slippage Compensator)]] 🎯 🆕
 - [[賣出信心評分-Exit-Confidence-Scoring|賣出信心評分 (Exit Confidence Scoring)]] 🆕
 - [[碎股交易與再平衡-Fractional-Trading-Rebalance|碎股交易與再平衡 (Fractional Trading)]]
 

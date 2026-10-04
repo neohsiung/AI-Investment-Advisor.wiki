@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-04 | v9.11 | **Adaptive Execution Slippage Compensator & Feedback Loop (P6)**: 實裝自適應訂單執行滑價補償與成交回報反饋環 (`AdaptiveExecutionSlippageCompensator`)；建立真實成交偏離比率追蹤 ($R_k = S_{\text{realized}} / S_{\text{expected}}$) 與在線 EWMA 滑價補償乘數 ($M_{\text{slip}} \in [0.5, 3.0]$)；當滑價偏高或出現逆向選擇時自動疊加防護緩衝，並閉環反饋至 E1 智能訂單路由（動態細化切片數、擴展時間窗、收緊限價熔斷）；打通 M3 非線性機會成本門檻，將標的真實雙向摩擦 ($F_{\text{roundtrip}}$) 注入換庫評估，徹底阻絕追逐低流動性假 Alpha；無縫整合 P5 影子畢業提拔排程，並暴露 `/api/v1/execution/slippage/*` RESTful API。 | Antigravity |
 | 2026-10-04 | v9.10 | **Shadow-to-Live Automated Promotion Loop (P5)**: 實裝外圍影子交易資產畢業提拔與實盤輪轉閉環服務 (`ShadowPromotionOrchestrator`)；打通 P2 影子紙上帳本 (`ShadowLedgerService`)、M3 非線性換庫機會成本門檻 (`OpportunityCostService`)、M3 Alpha 鈍化衰減服務 (`AlphaDecayService`)、E1 智能訂單路由 (`SmartOrderRoutingService`) 與 P3 雙向推播戰情中心 (`ActionableAlertHubService`)；依投組持倉容量與可用資金動態判定直接開倉 (`DIRECT_PROMOTION`) 或利差置換輪轉 (`CAPITAL_ROTATION`)；保護鎖定標的 (Pinned Immunity) 並懲罰衰減死資本；產生 E1 SOR TWAP/VWAP 拆單排程並推播雙向戰情卡 (Telegram / Slack Actionable Alert)；暴露 `/api/v1/ticker-universe/shadow/promotions` RESTful API。 | Antigravity |
 | 2026-10-04 | v9.9 | **Cognitive Blindspot Detector & Self-Reflection Alignment (A2)**: 實裝在線認知盲區偵測與自動反省校準服務 (`CognitiveBlindspotService`)，分析歷史 `decision_outcomes` 連續失誤序列 (streak) 與體制勝率；分類 5 大偏誤模式 (`TREND_OVERCONFIDENCE`, `DOWNTREND_DENIAL`, `ANCHORING_BIAS`, `FALSE_ALARM_PARANOIA`, `REGIME_MISMATCH`)；自動生成結構化反省約束引導 (`corrective_guidance`) 並剛性注入至專家 Agent 辯論 System Prompt 及 CIO 終審交叉審查；建立 Alembic 023 資料庫遷移、ORM 模型與 `/api/v1/council/blindspots` REST 端點。 | Antigravity |
 | 2026-10-04 | v9.8 | **Adaptive Council Meta-Learning Loop (A1)**: 實裝自適應評議會元學習閉環服務 (`AdaptiveCouncilMetaLearningService`)，將 D1 五維健康總分、O1 貝氏 HMM 動態體制與 O2 EVT 極值黑天鵝預警剛性注入評議會前置先驗 (`prior_context`)；實作歷史決策結算表現事後歸因 (`decision_outcomes`) 與 Laplace 平滑滾動勝率追蹤；依市場體制在線校準專家投票權重 (`meta_weights`)，並在黑天鵝警報觸發時賦予 Risk Agent 一票否決權 (`veto_power`)；暴露 `/api/v1/council/meta-learning/*` REST 端點。 | Antigravity |
@@ -72,13 +73,14 @@ flowchart TD
         P4["P4 模擬退火超參數演化 (Walk-Forward WFO >= 0.55)"]
     end
 
-    subgraph Execution ["⚡ 智能執行與微觀閉環 (E1, E2, P1~P3, P5)"]
+    subgraph Execution ["⚡ 智能執行與微觀閉環 (E1, E2, P1~P3, P5, P6)"]
         E1["E1 智能訂單路由 (ADV20 1.5% + TWAP/VWAP 隨機拆單)"]
         E2["E2 實施缺口歸因分解 & 在線 Almgren-Chriss 校準"]
         P1["P1 主力籌碼支撐 (AVWAP/POC) & 券商原生雙軌 TSL"]
         P2["P2 影子交易紙上驗證軌道 (7-14天實盤緩衝畢業門檻)"]
         P3["P3 雙向推播戰情中心 (Telegram / Slack 行控按鈕)"]
         P5["P5 影子畢業提拔與實盤輪轉閉環 (Shadow-to-Live Promotion)"]
+        P6["P6 自適應滑價補償器 (EWMA Multiplier & 閉環微調)"]
     end
 
     subgraph Storage ["💾 記憶與混合資料儲存 (Hybrid Storage)"]
@@ -96,8 +98,11 @@ flowchart TD
     COUNCIL --> E1
     D1 --> E1
     E1 <--> E2
+    E1 <--> P6
+    P6 <--> M3
     QuantEngines --> P2
     P2 --> P5
+    P5 --> P6
     P5 --> E1
     E1 --> Broker[("eToro / IBKR 券商下單介面")]
     D1 <--> Storage
@@ -112,6 +117,7 @@ flowchart TD
 ### 👑 產品經理 (Product Manager - Vision)
 *聚焦於商業價值、產品演進軌跡與核心業務邏輯的定義，目標是最大化 Alpha 產出與風險防禦。*
 - **[產品需求規格總綱 (Master PRD)](./00_Product_Strategy/產品需求規格總綱-PRD-Master-System-Specs.md)**: 產品願景、使用者旅程、FR1–FR6、NFR1–NFR4 與 **PRD 至 SDD 架構映射矩陣**，可依此產出完全一致的系統設計。
+- **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: 實際滑價追蹤、自適應 EWMA 偏離補償乘數、高滑價假 Alpha 防禦與 SOR 自適應細切單。
 - **[影子交易畢業提拔與實盤輪轉閉環](./03_Backend_Intelligence/影子交易畢業提拔與實盤輪轉閉環-Shadow-Promotion-Loop.md)**: 考核合格標的容量診斷、非線性換庫機會成本門檻、Alpha 鈍化持倉淘汰與 E1 SOR 拆單排程。
 - **[條件裁決引擎產品規格 (PRD Reflex Arbiter)](./00_Product_Strategy/條件裁決引擎產品規格-PRD-Reflex-Arbiter.md)**: 聚焦低延遲條件裁決、P0 熔斷避險與 System 2 仲裁降級規格。
 - **[單機轉型路線圖 (Roadmap M1-M8)](./00_Product_Strategy/單機轉型路線圖-Transformation-Roadmap-M1-M8.md)**: 單機可執行的 8 大里程碑落地規劃與交付檢查點。
@@ -128,6 +134,7 @@ flowchart TD
 *聚焦於快速上手開發、API 整合實踐、以及如何在測試覆蓋率 > 75% 的標準下貢獻代碼。*
 - **[快速啟動與操作指南](./06_SRE_Observability/快速啟動與操作指南-Quickstart-User-Guide.md)**: 如何在 5 分鐘內建置環境並透過 Docker Compose 啟動全端點。
 - **[環境設定與本地開發](./06_SRE_Observability/環境設定與本地開發-Environment-Local-Dev.md)**: 掌握 Python Async I/O 除錯技巧與本地端 VS Code 配置。
+- **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: `AdaptiveExecutionSlippageCompensator`、真實成交偏離比率追蹤、EWMA 滑價補償乘數、逆向選擇懲罰緩衝、SOR 自適應切片與換庫磨擦閉環反饋。
 - **[影子交易畢業提拔與實盤輪轉閉環](./03_Backend_Intelligence/影子交易畢業提拔與實盤輪轉閉環-Shadow-Promotion-Loop.md)**: `ShadowPromotionOrchestrator`、`OpportunityCostService` 利差精算、`AlphaDecayService` 鈍化折減、E1 SOR 拆單與 Telegram/Slack 雙向行動卡片按鈕回調機制。
 - **[在線認知盲區偵測與自動反省校準](./03_Backend_Intelligence/在線認知盲區偵測與自動反省校準-Cognitive-Blindspot-Detector.md)**: 歷史決策失誤序列偵測 (Streak Detection)、5 大認知偏誤分類、結構化反省提示詞生成與 System Prompt/CIO 剛性注入機制。
 - **[自適應評議會元學習閉環](./03_Backend_Intelligence/自適應評議會元學習閉環-Adaptive-Council-Meta-Learning.md)**: Laplace 平滑勝率估計、貝氏體制元權重在線校準、黑天鵝一票否決權與 Council/CIO 前置先驗注入。
@@ -155,6 +162,7 @@ flowchart TD
 
 ### 📐 架構師 (Architect - Blueprints)
 *聚焦於高併發系統設計、微服務邊界劃分、以及為何選擇如此混搭 (PostgreSQL + Redis + pgvector) 的數據庫拓樸。*
+- **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: 基於真實市場成交反饋之閉環自適應架構，連接 E1 SOR 微觀執行與 M3 機會成本非線性門檻，防範滑價假 Alpha 侵蝕。
 - **[影子交易畢業提拔與實盤輪轉閉環](./03_Backend_Intelligence/影子交易畢業提拔與實盤輪轉閉環-Shadow-Promotion-Loop.md)**: 串接外圍影子帳本 (P2) 與實盤資產置換 (M3/E1/P3) 之全自動化閉環架構，實裝鎖定標的置換豁免與摩擦損耗換手抑制。
 - **[自適應評議會元學習閉環](./03_Backend_Intelligence/自適應評議會元學習閉環-Adaptive-Council-Meta-Learning.md)**: 專家事後勝率歸因、體制動態權重校準與黑天鵝一票否決權架構。
 - **[自適應戰情室雷達儀表板](./02_Frontend_UX/自適應戰情室雷達儀表板-Adaptive-Radar-Dashboard.md)**: 前端 SWR 輪詢與後端 `/diagnose` 零配置查詢之高內聚低耦合架構。
