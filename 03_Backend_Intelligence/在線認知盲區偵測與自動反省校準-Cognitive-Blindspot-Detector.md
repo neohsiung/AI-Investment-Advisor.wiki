@@ -6,7 +6,7 @@
 - **首度實裝日期**: 2026-10-04
 - **負責核心**: `src/services/cognitive_blindspot_service.py`
 - **對應資料模型**: `src/data/models.py` (`AgentCognitiveBlindspot`)
-- **資料庫遷移**: `alembic/versions/023_add_agent_cognitive_blindspots.py`
+- **資料庫遷移**: `alembic/versions/023_agent_cognitive_blindspots.py`
 - **REST API 端點**: `/api/v1/council/blindspots`
 
 ---
@@ -93,7 +93,7 @@ flowchart TD
 
 ## 5. 資料庫模型與 Alembic 遷移 (Database Schema)
 
-資料庫遷移腳本：`alembic/versions/023_add_agent_cognitive_blindspots.py`
+資料庫遷移腳本：`alembic/versions/023_agent_cognitive_blindspots.py`
 
 ```sql
 CREATE TABLE IF NOT EXISTS agent_cognitive_blindspots (
