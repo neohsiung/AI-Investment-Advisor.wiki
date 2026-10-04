@@ -21,58 +21,88 @@
 | 2026-10-02 | v8.2 | **Smart Money Support & Trailing Stop Loss**: 整合 Anchored VWAP 與 Volume Profile POC 主力平均成本支撐，確立結構性防守線 ($P_{\text{support}}$)；解鎖 eToro 現貨原生移動停損 (TSL)，打造券商撮合即時推升與 Sentinel/ExitCompositor 雙層利潤鎖定防護網。 | Antigravity |
 | 2026-09-25 | v8.1 | **Systemic Strategy Lifecycle & Quota Governor**: 實裝通用量化策略契約與註冊中心 (StrategyRegistry)、市場體制總線與認知盲區自我察覺、36 年回測實證與自動滾動演進循環 (Celery Beat)、停損反比保證金定價風控公式、雙軌移動停損與階梯鎖利、外部服務 60% 配額防護 (ExternalQuotaGovernor) 與單元測試隔離機制。 | Antigravity |
 | 2026-09-20 | v8.0 | **Docs-to-Wiki & BDD E2E Consolidation**: 整併 docs/ 內容至 wiki/、新增產品需求規格總綱 (Master PRD) 含 PRD-to-SDD 映射矩陣、建立端到端行為驅動測試規格 (BDD Specs) 與可執行測試套件 (test_bdd_e2e_scenarios.py)、修復全站相對路徑斷鏈。 | Antigravity |
-| 2026-08-23 | v7.1 | **PR #50 文件收尾**：補齊金鑰輪換流程與「只改 `.env` 會靜默孤兒化密文」的坑、設定優先序定案（`settings` 表最高，`TRADING_MODE` 為刻意反向例外）、migration 鏈與 ORM parity、n8n 匯入備份與 `SKIP_N8N_IMPORT`、CI 契約（綠 log 不等於測試跑過）、健康檢查與冷熱重啟差異；更正系統入口埠口；建立代理人編制唯一對照表（10 / 7 / 4 / 11 各指不同子系統）；修復 65 條斷鏈。 | Claude Opus 5 |
-| 2026-07-19 | v7.0 | **The Swarm Workflow Refactor**: Implemented `DAGExecutor` for parallel node processing, granular three-level caching, dynamic model tier routing, and JSON-based local cold backups. Added `test_dag_nodes.py`. | Antigravity |
-| 2026-06-14 | v6.2 | **Bug Fix Release**: Fixed 4 issues — (1) TransactionRecord schema allowed qty=0/price=0 for DEPOSIT, (2) Transaction API date field mapped wrong column (`date`→`trade_date`), (3) Performance history NaN leverage caused all-zero output, (4) Dashboard agent performance missing `await` on async function. Added unit tests.
-**錯誤修復版本**：修復 4 個問題 — (1) TransactionRecord schema 允許 DEPOSIT 的 qty=0/price=0, (2) Transaction API date 欄位映射錯誤, (3) 績效歷史 NaN leverage 導致全零輸出, (4) Dashboard agent performance 缺少 await。新增單元測試。 | Hermes Agent |
-| 2026-04-05 | v6.0 | **The B2C SaaS Evolution**: Implemented Multi-tenant Subscriptions (`BillingService`), Proactive Alerting (`SensoryAgent` + Web Push), Rate-Limit Fallbacks, and PII Scrubbing Middleware for Production-readiness. | Antigravity |
-| 2026-03-13 | v5.6 | **Universal Prioritization Upgrade**: Integrated `SentinelAgent` for all-source event prioritization, introduced `[CONVINCING_ACTION]` structured decision triggers, and synchronized cross-wiki architecture blueprints. | Antigravity |
-| 2026-02-21 | v5.1 | **Stability & Accuracy Release (v1.2.0+)**: Refactored test suite to native `pytest-asyncio`, optimized Sentinel monitoring via batch fetching, and implemented real-time accuracy analytics based on `price_at_signal`. | Neo |
-| 2026-02-21 | v5.0 | **Microservices Monorepo & Observability**: Integrated SigNoz APM, OpenTelemetry, and Standalone Notification Service into the architecture. | Neo |
-| 2026-02-20 | v4.2 | **Production Standardization**: Standardized all internal links and file structures for Production v1.0.0 release. | Neo |
-| 2026-02-18 | v4.1 | **Architectural Sync**: Enhanced persona-based navigation and Mermaid diagrams. | Neo |
 
+---
 
-歡迎來到 AI Investment Advisor 的專業知識門戶。本專案不只是一個實驗室原型的投資系統，現已正式進化為具備多租戶計費與即時防護的企業級 (Enterprise-grade) SaaS 智能體協作平台。
+歡迎來到 **AI Investment Advisor** 的專業知識門戶。本專案不只是一個實驗室原型的投資系統，現已正式進化為具備多租戶計費、即時防護、貝葉斯在線體制轉移與極值理論尾部防禦的企業級 (Enterprise-grade) 自主量化平台。
 
-Welcome to the AI Investment Advisor knowledge portal—a production-ready B2C SaaS agent swarm platform built on rigorous engineering and governance.
+Welcome to the **AI Investment Advisor** knowledge portal—a production-ready autonomous quantitative hedge fund brain and adaptive swarm intelligence platform.
+
+---
+
+## 🏛️ 系統全域架構拓樸 (Unified Architecture Topology)
+
+```mermaid
+flowchart TD
+    subgraph UI ["🎨 前端戰情室層 (Next.js 16 + React 19)"]
+        WAR["UI1 自適應風控戰情室 (/adaptive)"]
+        RADAR["五維健康雷達視覺化 (Recharts RadarChart + A11y Table)"]
+        PROV["真實度儀表 (Zero Fabricated Data Badges: Holdings/Macro/Tail)"]
+        WAR --> RADAR
+        WAR --> PROV
+    end
+
+    subgraph Orchestrator ["🧠 自適應調度中樞 (D1 Orchestrator)"]
+        D1["D1 統一投組自適應智慧聚合服務 (Health Score 0-100)"]
+        HEALTH["健康評級判定 (OPTIMAL / BALANCED / CAUTION / CRITICAL)"]
+        D1 --> HEALTH
+    end
+
+    subgraph RegimeRisk ["🔮 動態體制與極值防禦 (O1, O2)"]
+        O1["O1 貝氏 HMM 動態體制轉移 (Continuous Nowcasting & Soft Blending)"]
+        O2["O2 極值理論黑天鵝外推 (EVT POT + GPD 99.9% VaR/CVaR)"]
+    end
+
+    subgraph QuantEngines ["📊 多維量化分析與演化引擎 (M1~M6, P4)"]
+        M1["M1 動態波動率平價 (ERC 14% Cap & 現金防線)"]
+        M2["M2 相關性分群聚類 (30% Cluster Cap) & Beta 阻尼"]
+        M3["M3 換庫機會成本門檻 (2.5x 摩擦) & Alpha 衰減保護"]
+        M4["M4 凱利部位定價 (0.25 f*) & 逐日多資產回測"]
+        M5["M5 四大情境壓力測試 & 1000次 GBM 蒙地卡羅"]
+        M6["M6 體制感知動態五因子 Alpha 融合"]
+        P4["P4 模擬退火超參數演化 (Walk-Forward WFO >= 0.55)"]
+    end
+
+    subgraph Execution ["⚡ 智能執行與微觀閉環 (E1, E2, P1~P3)"]
+        E1["E1 智能訂單路由 (ADV20 1.5% + TWAP/VWAP 隨機拆單)"]
+        E2["E2 實施缺口歸因分解 & 在線 Almgren-Chriss 校準"]
+        P1["P1 主力籌碼支撐 (AVWAP/POC) & 券商原生雙軌 TSL"]
+        P2["P2 影子交易紙上驗證軌道 (7-14天實盤緩衝畢業門檻)"]
+        P3["P3 雙向推播戰情中心 (Telegram / Slack 行控按鈕)"]
+    end
+
+    subgraph Storage ["💾 記憶與混合資料儲存 (Hybrid Storage)"]
+        REDIS[("Redis 7 (語意快取 & 實時行情)")]
+        PG[("PostgreSQL 16 + pgvector (關聯結構 & 向量檢索)")]
+        SHADOW[("Shadow Ledger (影子紙上帳本)")]
+    end
+
+    UI <-->|REST API / SWR 30s 輪詢| D1
+    D1 <--> O1
+    D1 <--> O2
+    D1 <--> QuantEngines
+    D1 --> E1
+    E1 <--> E2
+    QuantEngines --> P2
+    P2 --> E1
+    E1 --> Broker[("eToro / IBKR 券商下單介面")]
+    D1 <--> Storage
+```
 
 ---
 
 ## 🧭 按角色導引 (Knowledge by Persona)
 
-無論你是決定產品領域的 PM、編寫代碼的開發者、還是規劃系統的架構師，請選擇對應的「降落傘 (Parachute)」進入深度文檔。這份指引將幫助你迅速掌握專案輪廓：
-
-```mermaid
-mindmap
-  root("(Knowledge Portal)))))")
-    ProductManager
-      Master PRD
-      Evolutionary Roadmap
-      Core System Specs
-      Transformation Roadmap
-    Developer
-      Quickstart
-      Environment Setup
-      Service Blueprints
-      BDD Testing Strategy
-    Architect
-      Reflex Arbiter ADR
-      Clean Architecture
-      Mesh Protocols
-      Council Mechanism
-    Maintainer
-      Wiki Standard
-      Self Hosting Guide
-      Zero Leakage Sanitizer
-      Cold Backup
-```
+無論你是決定產品領域的 PM、編寫代碼的開發者、還是規劃系統的架構師，請選擇對應的「降落傘 (Parachute)」進入深度文檔：
 
 ### 👑 產品經理 (Product Manager - Vision)
 *聚焦於商業價值、產品演進軌跡與核心業務邏輯的定義，目標是最大化 Alpha 產出與風險防禦。*
 - **[產品需求規格總綱 (Master PRD)](./00_Product_Strategy/產品需求規格總綱-PRD-Master-System-Specs.md)**: 產品願景、使用者旅程、FR1–FR6、NFR1–NFR4 與 **PRD 至 SDD 架構映射矩陣**，可依此產出完全一致的系統設計。
 - **[條件裁決引擎產品規格 (PRD Reflex Arbiter)](./00_Product_Strategy/條件裁決引擎產品規格-PRD-Reflex-Arbiter.md)**: 聚焦低延遲條件裁決、P0 熔斷避險與 System 2 仲裁降級規格。
 - **[單機轉型路線圖 (Roadmap M1-M8)](./00_Product_Strategy/單機轉型路線圖-Transformation-Roadmap-M1-M8.md)**: 單機可執行的 8 大里程碑落地規劃與交付檢查點。
+- **[自適應戰情室雷達儀表板](./02_Frontend_UX/自適應戰情室雷達儀表板-Adaptive-Radar-Dashboard.md)**: D1 五維健康雷達視覺化、零虛假數據來源保證與 O1/O2/P4 總合風控戰情中心。
+- **[統一投組自適應智慧聚合服務](./03_Backend_Intelligence/統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence.md)**: 投組健康度評估、跨演算法協同中樞與端到端再平衡計畫。
+- **[策略自動演化回測與參數網格退火](./03_Backend_Intelligence/策略自動演化回測與參數網格退火-Strategy-Auto-Evolution.md)**: 樣本內/樣本外 WFO 效率驗證、模擬退火超參數優化與決策推薦卡發布。
 - **[產品演進藍圖](./00_Product_Strategy/Specs/產品演進藍圖-Evolutionary-Roadmap.md)**: 了解專案從 v1 工具型應用，演化至 v4.0 Agent Swarm Economy 的戰略發展史。
 - **[核心系統規格 (v5.4.0)](./00_Product_Strategy/Specs/核心系統規格-Core-System-Specs.md)**: 深入了解「全域優先級判定 (Universal Prioritization)」與「評議會辯論 (Council)」的具體產品機制與自動化交易觸發條件。
 - **[未來演進規格 (v4.0)](./00_Product_Strategy/Specs/未來演進規格-Future-Roadmap-Specs.md)**: 探索下一階段「智慧管家」與「全通路 (Omni-channel)」落地的藍圖。
@@ -81,42 +111,46 @@ mindmap
 *聚焦於快速上手開發、API 整合實踐、以及如何在測試覆蓋率 > 75% 的標準下貢獻代碼。*
 - **[快速啟動與操作指南](./06_SRE_Observability/快速啟動與操作指南-Quickstart-User-Guide.md)**: 如何在 5 分鐘內建置環境並透過 Docker Compose 啟動全端點。
 - **[環境設定與本地開發](./06_SRE_Observability/環境設定與本地開發-Environment-Local-Dev.md)**: 掌握 Python Async I/O 除錯技巧與本地端 VS Code 配置。
+- **[自適應戰情室雷達儀表板](./02_Frontend_UX/自適應戰情室雷達儀表板-Adaptive-Radar-Dashboard.md)**: Next.js 16 (React 19) + Recharts + SWR 30s 輪詢機制、A11y 語意化表格與數據真實度標籤。
+- **[統一投組自適應智慧聚合服務](./03_Backend_Intelligence/統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence.md)**: 一體化協同調度 M1~M6、E1、O1 與 O2，構建五維投組健康雷達評分系統與端到端執行排程。
+- **[貝葉斯隱馬爾可夫體制轉移與在線現在預測](./03_Backend_Intelligence/貝葉斯隱馬爾可夫體制轉移與在線現在預測-Bayesian-HMM-Regime.md)**: 3-State HMM、多變量高斯發射似然、貝葉斯在線濾波 (Forward Step)、香農體制熵與置信度、柔性平滑混合政策 (Soft Mixture Blending)。
+- **[黑天鵝極值理論尾部風險外推](./03_Backend_Intelligence/黑天鵝極值理論尾部風險外推-Extreme-Value-Theory.md)**: 超額峰值法 (POT) 門檻自適應選取、廣義帕雷托分佈 (GPD) 參數擬合 (PWM/MLE)、閉式解 99.9% VaR/ES 尾部外推、肥尾比率與黑天鵝預警評級。
+- **[策略自動演化回測與參數網格退火](./03_Backend_Intelligence/策略自動演化回測與參數網格退火-Strategy-Auto-Evolution.md)**: Walk-Forward 交叉驗證、幾何降溫模擬退火與 SettingsRepository 參數一鍵套用。
+- **[執行層智能訂單路由與流動性感知分批執行](./03_Backend_Intelligence/執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing.md)**: 20 日日均成交量 ($ADV_{20}$) 1.5% 上限與 Rollover 隊列、自適應 TWAP (時間/數量微擾 $\pm 15\%$)、VWAP 日內 U-Curve 流動性加權、35 bps 即時滑價監控與 Circuit Breaker 熔斷保護。
+- **[即時訂單執行監控與成交回報反饋](./03_Backend_Intelligence/即時訂單執行監控與成交回報反饋-Order-Execution-Feedback.md)**: Perold 實施缺口 (IS) 結構化歸因分解、Almgren-Chriss (2000) $\eta$ 在線動態校準、逆向選擇與做市商毒性訂單流預警、跨場所品質評估與 E1 SOR 閉環自適應時間窗口調節。
+- **[動態目標波動率與體制自適應配置](./03_Backend_Intelligence/動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting.md)**: 體制感知動態現金防線（牛市 5%、震盪 20%、熊市危機 50%）、逆波動率風險平價加權 (ERC)、目標年化波動率縮放 (14%) 與單檔 20% 剛性上限。
+- **[動態相關性分群與總體Beta穿透](./03_Backend_Intelligence/動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta.md)**: 60 日滾動相關性矩陣、圖連通分量聚類、複合集群 30% 上限約束、標的市場 Beta 穿透與體制自適應加權 Beta 阻尼縮放架構。
+- **[非線性換庫機會成本與Alpha衰減](./03_Backend_Intelligence/非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay.md)**: 雙向摩擦阻尼倍數 ($2.5 \times$)、動態利差門檻 ($\text{Hurdle} = 1.75\%$)、持倉天數追蹤、贏家複利保護與動能鈍化指數衰減 ($\lambda = 0.035$)。
+- **[自適應投組回測與凱利部位定價](./03_Backend_Intelligence/自適應投組回測與凱利部位定價-Adaptive-Backtesting-Kelly-Sizing.md)**: 動態分數凱利公式 ($0.25 f^*$) 與逐日 Bar-by-Bar 自適應多資產回測。
+- **[極端黑天鵝壓力測試與CVaR尾部防禦](./03_Backend_Intelligence/極端黑天鵝壓力測試與CVaR尾部防禦-Stress-Testing-CVaR-Defense.md)**: 四大歷史黑天鵝情境重演、CVaR 99% Expected Shortfall 與 1000 次 GBM 蒙地卡羅模擬。
+- **[體制感知動態多因子Alpha融合](./03_Backend_Intelligence/體制感知動態多因子Alpha融合-Dynamic-Multi-Factor-Ensemble.md)**: 動能、品質、價值、低波動與主力籌碼五大因子在庫橫截面縮尾與自適應加權。
+- **[主力籌碼支撐與移動停損](./03_Backend_Intelligence/主力籌碼支撐與移動停損-Smart-Money-Cost-Basis-Trailing-Stop.md)**: 錨定 VWAP (AVWAP) 與 Volume Profile POC 主力平均成本支撐，搭配 eToro 原生移動停損 (TSL) 雙層獲利鎖定架構。
+- **[影子交易與紙上驗證軌道](./03_Backend_Intelligence/影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track.md)**: 虛擬滑價撮合、逐日 MTM 盯市、高水位與回撤追蹤、主力成本防線檢驗、7~14 天畢業提拔與實盤資金防護架構。
+- **[即時戰情中心與互動推播](./03_Backend_Intelligence/即時戰情中心與互動推播-Actionable-Alert-Hub.md)**: Telegram / Slack 雙向行動卡片（一鍵平倉、暫停交易、重設熔斷、確認淘汰）、`/support` 與 `/shadow` 即時查詢指令與 Webhook 互動行控架構。
+- **[端到端行為驅動測試規格 (BDD E2E Specs)](./05_Quality_Assurance/端到端行為驅動測試規格-BDD-E2E-Testing-Specs.md)**: 採用 Given-When-Then 行為驅動維度之端到端自動化驗測案例規範與測試套件。
 - **[服務層開發指南](./03_Backend_Intelligence/服務層開發指南-Service-Layer-Blueprints.md)**: 學習系統特有的 Service / Repository 模式，以及如何註冊一個新的 Agent 到 Swarm 體系。
 - **[動態模型分層路由](./03_Backend_Intelligence/動態模型分層路由-Dynamic-Tier-Routing.md)**: 深入了解 Fast/Smart/Advanced 3-Tier 降級引擎與費率控制策略。
 - **[LLM模型分層最佳化規劃](./03_Backend_Intelligence/LLM模型分層最佳化規劃-LLM-Tier-Optimization-Plan.md)**: NVIDIA NIM 免費額度優先與 Ollama 本機降級架構配置。
 - **[測試與外部服務整合](./05_Quality_Assurance/測試與外部服務整合-Testing-External-Services.md)**: 了解如何模擬 (Mock) LLM 回應以撰寫可靠的單元測試，達成 100% 錯誤路徑覆蓋。
-- **[主力籌碼支撐與移動停損](./03_Backend_Intelligence/主力籌碼支撐與移動停損-Smart-Money-Cost-Basis-Trailing-Stop.md)**: 錨定 VWAP (AVWAP) 與 Volume Profile POC 主力平均成本支撐，搭配 eToro 原生移動停損 (TSL) 雙層獲利鎖定架構。
-- **[影子交易與紙上驗證軌道](./03_Backend_Intelligence/影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track.md)**: 虛擬滑價撮合、逐日 MTM 盯市、高水位與回撤追蹤、主力成本防線檢驗、7~14 天畢業提拔與實盤資金防護架構。
-- **[即時戰情中心與互動推播](./03_Backend_Intelligence/即時戰情中心與互動推播-Actionable-Alert-Hub.md)**: Telegram / Slack 雙向行動卡片（一鍵平倉、暫停交易、重設熔斷、確認淘汰）、`/support` 與 `/shadow` 即時查詢指令與 Webhook 互動行控架構。
-- **[動態目標波動率與體制自適應配置](./03_Backend_Intelligence/動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting.md)**: 體制感知動態現金防線（牛市 5%、震盪 20%、熊市危機 50%）、逆波動率風險平價加權 (ERC)、目標年化波動率縮放 (14%) 與單檔 20% 剛性上限。
-- **[動態相關性分群與總體Beta穿透](./03_Backend_Intelligence/動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta.md)**: 60 日滾動相關性矩陣、圖連通分量聚類、複合集群 30% 上限約束、標的市場 Beta 穿透與體制自適應加權 Beta 阻尼縮放架構。
-- **[非線性換庫機會成本與Alpha衰減](./03_Backend_Intelligence/非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay.md)**: 雙向摩擦阻尼倍數 ($2.5 \times$)、動態利差門檻 ($\text{Hurdle} = 1.75\%$)、持倉天數追蹤、贏家複利保護與動能鈍化指數衰減 ($\lambda = 0.035$)。
-- **[執行層智能訂單路由與流動性感知分批執行](./03_Backend_Intelligence/執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing.md)**: 20 日日均成交量 ($ADV_{20}$) 1.5% 上限與 Rollover 隊列、自適應 TWAP (時間/數量微擾 $\pm 15\%$)、VWAP 日內 U-Curve 流動性加權、35 bps 即時滑價監控與 Circuit Breaker 熔斷保護。
-- **[即時訂單執行監控與成交回報反饋](./03_Backend_Intelligence/即時訂單執行監控與成交回報反饋-Order-Execution-Feedback.md)**: Perold 實施缺口 (IS) 結構化歸因分解、Almgren-Chriss (2000) $\eta$ 在線動態校準、逆向選擇與做市商毒性訂單流預警、跨場所品質評估與 E1 SOR 閉環自適應時間窗口調節。
-- **[貝葉斯隱馬爾可夫體制轉移與在線現在預測](./03_Backend_Intelligence/貝葉斯隱馬爾可夫體制轉移與在線現在預測-Bayesian-HMM-Regime.md)**: 3-State HMM、多變量高斯發射似然、貝葉斯在線濾波 (Forward Step)、香農體制熵與置信度、柔性平滑混合政策 (Soft Mixture Blending)。
-- **[統一投組自適應智慧聚合服務](./03_Backend_Intelligence/統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence.md)**: 一體化協同調度 M1~M6、E1、O1 與 O2，構建五維投組健康雷達評分系統與端到端執行排程。
-- **[黑天鵝極值理論尾部風險外推](./03_Backend_Intelligence/黑天鵝極值理論尾部風險外推-Extreme-Value-Theory.md)**: 超額峰值法 (POT) 門檻自適應選取、廣義帕雷托分佈 (GPD) 參數擬合 (PWM/MLE)、閉式解 99.9% VaR/ES 尾部外推、肥尾比率與黑天鵝預警評級。
-- **[端到端行為驅動測試規格 (BDD E2E Specs)](./05_Quality_Assurance/端到端行為驅動測試規格-BDD-E2E-Testing-Specs.md)**: 採用 Given-When-Then 行為驅動維度之端到端自動化驗測案例規範與測試套件。
 
 ### 📐 架構師 (Architect - Blueprints)
 *聚焦於高併發系統設計、微服務邊界劃分、以及為何選擇如此混搭 (PostgreSQL + Redis + pgvector) 的數據庫拓樸。*
+- **[自適應戰情室雷達儀表板](./02_Frontend_UX/自適應戰情室雷達儀表板-Adaptive-Radar-Dashboard.md)**: 前端 SWR 輪詢與後端 `/diagnose` 零配置查詢之高內聚低耦合架構。
+- **[統一投組自適應智慧聚合服務](./03_Backend_Intelligence/統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence.md)**: 跨感知層、風險定價層與執行排程層之頂層自適應協同中樞，提供 RESTful API 診斷與五維健康雷達。
+- **[貝葉斯隱馬爾可夫體制轉移與在線現在預測](./03_Backend_Intelligence/貝葉斯隱馬爾可夫體制轉移與在線現在預測-Bayesian-HMM-Regime.md)**: 消除體制判定邊界抖動 (Whipsaw) 的貝葉斯濾波架構，提供連續機率分佈以支援柔性平滑調倉與巨幅回撤防線。
+- **[黑天鵝極值理論尾部風險外推](./03_Backend_Intelligence/黑天鵝極值理論尾部風險外推-Extreme-Value-Theory.md)**: 基於 Pickands-Balkema-de Haan 定理之非線性尾部外推架構，突破傳統常態分佈與經驗樣本邊界對千分之一極端崩塌之低估盲區。
+- **[策略自動演化回測與參數網格退火](./03_Backend_Intelligence/策略自動演化回測與參數網格退火-Strategy-Auto-Evolution.md)**: 參數搜尋空間封裝、Metropolis 隨機接受準則與過擬合篩選器設計。
+- **[體制感知動態多因子Alpha融合](./03_Backend_Intelligence/體制感知動態多因子Alpha融合-Dynamic-Multi-Factor-Ensemble.md)**: 因子風格暴露動態切換拓樸與多模型柔性權重聚合架構。
+- **[極端黑天鵝壓力測試與CVaR尾部防禦](./03_Backend_Intelligence/極端黑天鵝壓力測試與CVaR尾部防禦-Stress-Testing-CVaR-Defense.md)**: 預防性自動降險機制 (Pre-emptive De-risking) 與現金儲備動態接管架構。
+- **[執行層智能訂單路由與流動性感知分批執行](./03_Backend_Intelligence/執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing.md)**: 投組訊號至券商執行層之流動性感知降滑價架構，包含市場衝擊防護、HFT 反掠奪隨機微擾與非同步訂單簿微結構異常熔斷。
 - **[條件裁決引擎架構 (ADR-008)](./01_System_Architecture/design-proposals/ADR-008-條件裁決引擎架構-Reflex-Arbiter-Architecture.md)**: 條件觸發裁決、快思慢想 (System 1/2) 階層與冪等仲裁器架構決策。
 - **[系統全景圖](./01_System_Architecture/系統全景圖-System-Landscape.md)**: 系統 C4 模型拓樸，展示 Webhook 觸發、Agent 喚醒與券商下單的全局數據流向。
 - **[架構哲學](./01_System_Architecture/架構哲學-Architectural-Philosophies.md)**: 探討 Clean Architecture 與 Domain-Driven Design (DDD) 在本專案中的落地權衡與決策 (ADR)。
 - **[DAG工作流引擎架構](./01_System_Architecture/DAG工作流引擎架構-DAG-Workflow-Engine.md)**: 剖析並行執行層、多層快取設計與 Map-Reduce 拓樸的技術實作。
 - **[通知管線重構](./01_System_Architecture/通知管線重構-Notification-Pipeline-Refactor.md)**: 說明事件分級過濾、噪音抑制與 Telegram / Email 雙通道非同步架構。
-- **[即時戰情中心與互動推播](./03_Backend_Intelligence/即時戰情中心與互動推播-Actionable-Alert-Hub.md)**: 雙向非同步通知事件閉環、Telegram 64-byte payload 精簡設計、Slack HMAC-SHA256 簽名防偽與零延遲 `answerCallbackQuery` 反饋架構。
-- **[動態目標波動率與體制自適應配置](./03_Backend_Intelligence/動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting.md)**: 雙層防禦架構：Top-Down 宏觀體制防線與 Bottom-Up 逆波動平價配置、目標投組年化波動率控制與單檔集中度約束。
-- **[動態相關性分群與總體Beta穿透](./03_Backend_Intelligence/動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta.md)**: 跨板塊共振削峰 (Cluster Cap $\le 30\%$) 與投組總體市場 Beta 自適應阻尼防護機制。
-- **[非線性換庫機會成本與Alpha衰減](./03_Backend_Intelligence/非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay.md)**: 換庫機會成本非線性過濾、邊際微幅利差攔截 (`HOLD_INSUFFICIENT_EDGE`) 與持倉 Alpha 衰減資本自然輪動架構。
-- **[執行層智能訂單路由與流動性感知分批執行](./03_Backend_Intelligence/執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing.md)**: 投組訊號至券商執行層之流動性感知降滑價架構，包含市場衝擊防護、HFT 反掠奪隨機微擾與非同步訂單簿微結構異常熔斷。
-- **[貝葉斯隱馬爾可夫體制轉移與在線現在預測](./03_Backend_Intelligence/貝葉斯隱馬爾可夫體制轉移與在線現在預測-Bayesian-HMM-Regime.md)**: 消除體制判定邊界抖動 (Whipsaw) 的貝葉斯濾波架構，提供連續機率分佈以支援柔性平滑調倉與巨幅回撤防線。
-- **[統一投組自適應智慧聚合服務](./03_Backend_Intelligence/統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence.md)**: 跨感知層、風險定價層與執行排程層之頂層自適應協同中樞，提供 RESTful API 診斷與五維健康雷達。
-- **[黑天鵝極值理論尾部風險外推](./03_Backend_Intelligence/黑天鵝極值理論尾部風險外推-Extreme-Value-Theory.md)**: 基於 Pickands-Balkema-de Haan 定理之非線性尾部外推架構，突破傳統常態分佈與經驗樣本邊界對千分之一極端崩塌之低估盲區。
+- **[量化策略契約與演化生命週期](./03_Backend_Intelligence/量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution.md)**: 通用量化策略契約 (StrategyContract)、市場體制事件感知、認知盲區察覺與 36 年網格回測自學閉環。
 - **[底層通信協議](./00_Product_Strategy/Specs/智能體調度與通訊規範-Agentic-Orchestration-Specs.md)**: 詳解 Model Context Protocol (MCP) 與 Swarm 內部 Tool Calling 的通訊標準。
 - **[哨兵與評議會架構](./00_Product_Strategy/Specs/哨兵與評議會架構-Sentinel-Council-Architecture.md)**: 剖析 Fast/Smart/Advanced 3-Tier 降級引擎與碎形辯論機制的底層實作。
-- **[量化策略契約與演化生命週期](./03_Backend_Intelligence/量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution.md)**: 通用量化策略契約 (StrategyContract)、市場體制事件感知、認知盲區察覺與 36 年網格回測自學閉環。
-- **[影子交易與紙上驗證軌道](./03_Backend_Intelligence/影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track.md)**: 建立實盤前緩衝演練軌道，結合 Celery Beat 盤後自動化 MTM 與生命週期優勝劣汰閉環。
 
 ### 🛡️ 維護者 (Maintainer - Governance)
 *確保所有程式碼提交與知識累積符合最高標準，負責資安基線、依賴項審計與效能監控。*
@@ -132,12 +166,14 @@ mindmap
 
 ---
 
-## 📊 專案指標 (Project Vitals)
+## 📊 專案技術指標 (Project Vitals)
 
-- **架構模式**: Clean Architecture + Domain-Driven Design (DDD)
-- **AI 策略**: 3-Tier Tiered Routing (Advanced / Smart / Fast)
-- **數據策略**: Hybrid Strategy (Redis / Postgres / pgvector)
-- **交付目標**: 100% Dockerized, > 75% Test Coverage
+- **架構核心 (Quant Core)**: D1 統一調度器 + O1 貝氏 HMM + O2 極值理論 EVT + M1~M6 量化風控矩陣 + E1~E2 智能執行閉環 + P1~P4 策略生命週期 + UI1 戰情室
+- **智能體引擎 (AI Engine)**: 7-Agent Swarm (CIO, Sentiment, Fundamental, Valuation, Technical, Risk, Sentinel) + 3-Tier LLM 路由 (Advanced / Smart / Fast)
+- **前端技術棧 (Frontend)**: Next.js 16 (React 19) + TypeScript 5.x + Tailwind CSS + Recharts + SWR 30s 輪詢
+- **後端技術棧 (Backend)**: FastAPI 0.124 + Model Context Protocol (MCP) + Celery Beat + Pydantic V2
+- **資料儲存拓樸 (Data Tier)**: PostgreSQL 16 + pgvector (關聯與向量) + Redis 7 (語意快取與即時狀態) + Shadow Ledger (紙上帳本)
+- **交付與測試品質 (QA Gates)**: 100% Dockerized Turnkey Deployment, 331+ 核心測試通過, Vitest 35 項全綠, Bandit SAST 零漏洞
 
 ---
 *欲瀏覽完整文件清單，請使用左側導引列 (Sidebar)。如有需要查看歷史文檔，請參閱 [封存-Archive](./Archive/Legacy-Root/WIKI_INDEX.md)。*

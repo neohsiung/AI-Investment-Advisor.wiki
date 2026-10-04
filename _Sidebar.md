@@ -1,124 +1,127 @@
 # PAD Wiki
- 
- ## 📋 專案概覽 (Project Overview)
- - [[Home|首頁 (Home)]]
- - [[專案輪廓-Project-Profile|專案輪廓 (Project Profile)]]
- - [[系統全景圖-System-Landscape|系統全景圖 (System Landscape)]]
- 
- ## 🏛️ 產品策略 (Product Strategy)
- - [[產品需求規格總綱-PRD-Master-System-Specs|產品需求規格總綱 (Master PRD)]] 👑 🆕
- - [[條件裁決引擎產品規格-PRD-Reflex-Arbiter|條件裁決引擎產品規格 (PRD Reflex Arbiter)]] 👑 🆕
- - [[單機轉型路線圖-Transformation-Roadmap-M1-M8|單機轉型路線圖 (Roadmap M1-M8)]] 👑 🆕
- - [[最佳化藍圖-Optimization-Roadmap|最佳化藍圖 (Optimization Roadmap)]]
- - [[哨兵與評議會架構-Sentinel-Council-Architecture|哨兵與評議會架構 (Sentinel & Council Architecture)]]
- - [[智能體調度與通訊規範-Agentic-Orchestration-Specs|智能體調度與通訊規範 (Agentic Orchestration Specs)]]
- - [[未來演進規格-Future-Roadmap-Specs|未來演進規格 (Future Roadmap Specs)]]
- - [[架構總綱-Architecture-Blueprint|架構總綱 (Architecture Blueprint)]]
- - [[核心系統規格-Core-System-Specs|核心系統規格 (Core System Specs)]]
- - [[產品演進藍圖-Evolutionary-Roadmap|產品演進藍圖 (Evolutionary Roadmap)]]
- - [[標的池管理架構-Ticker-Universe-Architecture|標的池管理架構 (Ticker Universe Architecture)]]
- 
- ## 🏗️ 系統架構 (System Architecture)
- - [[ADR-008-條件裁決引擎架構-Reflex-Arbiter-Architecture|ADR-008 條件裁決引擎架構 (Reflex Arbiter)]] 🏛️ 🆕
- - [[Agent骨架-Agent-Skeleton|Agent 骨架 (Agent Skeleton)]]
- - [[DAG工作流引擎架構-DAG-Workflow-Engine|DAG 工作流引擎架構 (DAG Workflow Engine)]]
- - [[通知管線重構-Notification-Pipeline-Refactor|通知管線重構 (Notification Pipeline Refactor)]]
- - [[LLM管理服務-LLM-Infrastructure|LLM 管理服務 (LLM Infrastructure)]]
- - [[MCP-Server-SSE基礎設施-MCP-Server-SSE-Infrastructure|MCP Server SSE 基礎設施]]
- - [[ORM模型-ORM-Models|ORM 模型 (ORM Models)]]
- - [[三層認知記憶系統-3-Tier-Cognitive-Memory-System|三層認知記憶系統]]
- - [[五階段非同步管線-5-Stage-Pipeline|五階段非同步管線]]
- - [[交易服務-Trading-Services|交易服務 (Trading Services)]]
- - [[資本上限政策-Capital-Policy|資本上限政策 (Capital Policy)]] 🆕
- - [[Redis連線池-Redis-Connection-Pool|Redis 連線池 (Redis Connection Pool)]] 🆕
- - [[儲存庫層-Repository-Layer|儲存庫層 (Repository Layer)]]
- - [[全局知識圖譜-Knowledge-Graph|全局知識圖譜 (Knowledge Graph)]]
- - [[其他關鍵服務-Other-Key-Services|其他關鍵服務]]
- - [[分析型Agent-Analysis-Agents|分析型 Agent (Analysis Agents)]]
- - [[哨兵與風控服務-Sentinel-Risk-Services|哨兵與風控服務]]
- - [[待釐清事項任務看板-Code-Consolidation-Task-Board|待釐清事項 (20 Tasks)]]
- - [[代碼理解進度表-Code-Understanding-Task-Board|代碼理解進度表]]
- - [[排程與通知系統-Scheduler-Notification|排程與通知系統]]
- - [[數據提供者與攝取器-Data-Providers-Ingestors|數據提供者與攝取器]]
- - [[架構哲學-Architectural-Philosophies|架構哲學]]
- - [[模組地圖-Module-Map|模組地圖 (Module Map)]]
- - [[身份驗證舊版邏輯-Authentication-Legacy-Logic|身份驗證 (Legacy Logic)]]
- 
- ## 🎨 前端 (Frontend & UX)
- - [[自適應戰情室雷達儀表板-Adaptive-Radar-Dashboard|自適應戰情室雷達儀表板 (Adaptive Radar Dashboard)]] 📊 🆕
- - [[前端整合待辦-Frontend-Integration-TODO|前端整合待辦 (TODO)]]
- - [[前端架構與UX層-Frontend-UX-Layer|前端架構與 UX 層]]
- - [[行動端-Vibe-Coding-完整指南-Mobile-Vibe-Coding-Complete-Guide|行動端 Vibe Coding 指南]]
- 
- ## 🧠 後端智能層 (Intelligence Layer)
- - [[量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution|量化策略契約與演化生命週期 (Strategy Lifecycle & Evolution)]] 🏛️ 🆕
- - [[LLM模型分層最佳化規劃-LLM-Tier-Optimization-Plan|LLM 模型分層最佳化規劃 (LLM Tier Plan)]] 🛠️ 🆕
- - [[API端點規範-API-Endpoints-Standard|API 端點規範]]
- - [[Agent技能系統-Agent-Skills-System|Agent 技能系統]]
- - [[動態模型分層路由-Dynamic-Tier-Routing|動態模型分層路由 (Dynamic Tier Routing)]]
- - [[賣出信心評分-Exit-Confidence-Scoring|賣出信心評分 (Exit Confidence Scoring)]] 🆕
- - [[主力籌碼支撐與移動停損-Smart-Money-Cost-Basis-Trailing-Stop|主力籌碼支撐與移動停損 (Smart Money Support & Trailing Stop)]] 🛡️ 🆕
- - [[影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track|影子交易與紙上驗證軌道 (Shadow Ledger Validation Track)]] 🛡️ 🆕
- - [[即時戰情中心與互動推播-Actionable-Alert-Hub|即時戰情中心與互動推播 (Actionable Alert Hub)]] 🚨 🆕
- - [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|動態目標波動率與體制自適應配置 (Dynamic Volatility Targeting)]] 🛡️ 🆕
- - [[動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta|動態相關性分群與總體Beta穿透 (Dynamic Correlation Clustering & Beta)]] 🛡️ 🆕
- - [[非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay|非線性換庫機會成本與Alpha衰減 (Opportunity Cost & Alpha Decay)]] 🛡️ 🆕
- - [[自適應投組回測與凱利部位定價-Adaptive-Backtesting-Kelly-Sizing|自適應投組回測與凱利部位定價 (Adaptive Backtesting & Kelly Sizing)]] 🛡️ 🆕
- - [[極端黑天鵝壓力測試與CVaR尾部防禦-Stress-Testing-CVaR-Defense|極端黑天鵝壓力測試與CVaR尾部防禦 (Stress Testing & CVaR Defense)]] 🛡️ 🆕
- - [[體制感知動態多因子Alpha融合-Dynamic-Multi-Factor-Ensemble|體制感知動態多因子Alpha融合 (Dynamic Multi-Factor Ensemble)]] 🚀 🆕
- - [[執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing|執行層智能訂單路由與流動性感知分批執行 (Smart Order Routing & Slicing)]] ⚡ 🆕
- - [[即時訂單執行監控與成交回報反饋-Order-Execution-Feedback|即時訂單執行監控與成交回報反饋 (Order Execution Feedback & Analytics)]] ⚡ 🆕
- - [[貝葉斯隱馬爾可夫體制轉移與在線現在預測-Bayesian-HMM-Regime|貝葉斯隱馬爾可夫體制轉移與在線現在預測 (Bayesian HMM Regime)]] 🔮 🆕
- - [[統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence|統一投組自適應智慧聚合服務 (Portfolio Adaptive Intelligence)]] 🧠 🆕
- - [[黑天鵝極值理論尾部風險外推-Extreme-Value-Theory|黑天鵝極值理論尾部風險外推 (Extreme Value Theory Tail Risk)]] 🦅 🆕
- - [[策略自動演化回測與參數網格退火-Strategy-Auto-Evolution|策略自動演化回測與參數網格退火 (Strategy Auto-Evolution & Annealing)]] 🧬 🆕
- - [[標的池品質把關與生命週期-Ticker-Universe-Lifecycle|標的池品質把關與生命週期 (Quality Gate & Lifecycle)]] 🛡️ 🆕
- - [[決策卡與核准流程-Decision-Card-Approval|決策卡與核准流程 (Decision Card & Approval)]] 🆕
- - [[Gamma成本優化規劃-Gamma-Cost-Optimization-Plan|Gamma 成本優化規劃]]
- - [[LLM成本追蹤與模型分層-LLM-Cost-Tracking|LLM 成本追蹤]]
- - [[代理人戰略協定-Agent-Swarm-Protocol|代理人戰略協定]]
- - [[任務規劃與執行引擎-Task-Planning-Engine|任務規劃與執行引擎]]
- - [[企業級LLM路由與容錯-Enterprise-LLM-Routing|企業級 LLM 路由與容錯]]
- - [[多提供商LLM架構概覽-Multi-Provider-LLM-Overview|多提供商 LLM 架構概覽]]
- - [[多模型多提供商設計-Multi-Provider-Multi-Model-Design|多模型多提供商設計]]
- - [[意圖分類與NLP引擎-Intent-Classification-NLP-Engine|意圖分類與 NLP 引擎]]
- - [[技能與學習機制設定-Skill-Learning-Setup|技能與學習機制設定]]
- - [[服務層開發指南-Service-Layer-Blueprints|服務層開發指南]]
- - [[碎股交易與再平衡-Fractional-Trading-Rebalance|碎股交易與再平衡]]
- - [[通知系統舊版邏輯-Notification-System-Legacy-Logic|通知系統 (Legacy Logic)]]
- 
- ## 💾 資料儲存 (Data Storage)
- - [[Repository層指南-Repository-Layer-Guide|Repository 層指南]]
- - [[安全存儲與Redis任務隊列-Secure-Storage-Redis-Queue|安全存儲與 Redis 任務隊列]]
- - [[數據攝取架構-Data-Ingestion-Architecture|數據攝取架構]]
- - [[數據源矩陣管理-Data-Source-Matrix|數據源矩陣管理]]
- - [[記憶與儲存系統架構-Memory-Storage-Architecture|記憶與儲存系統架構]]
- - [[資料與領域模型-Data-Domain-Models|資料與領域模型]]
- 
- ## ✅ 品質保證 (Quality Assurance)
- - [[自主代碼合成與安全微沙盒-Autonomous-Code-Synthesis-Sandbox|自主代碼合成與安全微沙盒 (Autonomous Code Sandbox)]] 🛡️ 🆕
- - [[端到端行為驅動測試規格-BDD-E2E-Testing-Specs|端到端行為驅動測試規格 (BDD E2E Specs)]] 🧪 🆕
- - [[零外洩資料脫敏架構-Zero-Leakage-Sanitizer|零外洩資料脫敏架構 (Sanitizer)]] 🛡️ 🆕
- - [[文件規範-Wiki-Standard|文件規範 (Wiki Standard)]]
- - [[靜默失敗防治-Fail-Silent-Prevention|靜默失敗防治 (Fail-Silent Prevention)]] 🆕
- - [[回測驗證關卡-Backtest-Validation-Gate|回測驗證關卡 (Backtest Validation Gate)]] 🆕
- - [[資料庫設計與代碼規範-Database-Git-Standards|資料庫設計與代碼規範]]
- - [[測試與外部服務整合-Testing-External-Services|測試與外部服務整合]]
- - [[設計模式全集-Design-Patterns-Compendium|設計模式全集]]
- - [[安全強化指南-Security-Hardening-Guide|安全強化指南]]
 
- 
- ## 🔧 維運與監控 (SRE & Ops)
- - [[外部服務配額守衛-External-Quota-Governor|外部服務配額守衛 (External Quota Governor)]] 🛡️ 🆕
- - [[單機自架手冊-Self-Hosting-Guide|單機自架手冊 (Self-Hosting Guide)]] 🔧 🆕
- - [[快速啟動與操作指南-Quickstart-User-Guide|快速啟動與操作指南]]
- - [[環境設定與本地開發-Environment-Local-Dev|環境設定與本地開發]]
- - [[系統設定與金鑰管理-System-Configuration|系統設定與金鑰管理]]
- - [[LiteLLM分層路由-LiteLLM-Tier-Routing|LiteLLM 分層路由 (LiteLLM Tier Routing)]] 🆕
- - [[eToro憑證設定-Etoro-Credentials-Setup|eToro 憑證設定 (eToro Credentials Setup)]]
- - [[冷備份與可觀測性-Cold-Backup-Observability|冷備份與可觀測性 (Cold Backup & Observability)]]
- - [[系統可觀測性與通知規範-Observability-Notification-Standards|可觀測性面板操作指南]]
- 
- ## 📂 封存 (Archive)
- - [[WIKI_INDEX|舊版文件索引]]
- - [[Agent-Playbook|Agent Playbook (Legacy)]]
+## 📋 專案概覽 (Project Overview)
+- [[Home|首頁 (Home)]]
+- [[專案輪廓-Project-Profile|專案輪廓 (Project Profile)]]
+- [[系統全景圖-System-Landscape|系統全景圖 (System Landscape)]]
+
+## 🏛️ 產品策略 (Product Strategy)
+- [[產品需求規格總綱-PRD-Master-System-Specs|產品需求規格總綱 (Master PRD)]] 👑 🆕
+- [[條件裁決引擎產品規格-PRD-Reflex-Arbiter|條件裁決引擎產品規格 (PRD Reflex Arbiter)]] 👑 🆕
+- [[單機轉型路線圖-Transformation-Roadmap-M1-M8|單機轉型路線圖 (Roadmap M1-M8)]] 👑 🆕
+- [[最佳化藍圖-Optimization-Roadmap|最佳化藍圖 (Optimization Roadmap)]]
+- [[哨兵與評議會架構-Sentinel-Council-Architecture|哨兵與評議會架構 (Sentinel & Council Architecture)]]
+- [[智能體調度與通訊規範-Agentic-Orchestration-Specs|智能體調度與通訊規範 (Agentic Orchestration Specs)]]
+- [[未來演進規格-Future-Roadmap-Specs|未來演進規格 (Future Roadmap Specs)]]
+- [[架構總綱-Architecture-Blueprint|架構總綱 (Architecture Blueprint)]]
+- [[核心系統規格-Core-System-Specs|核心系統規格 (Core System Specs)]]
+- [[產品演進藍圖-Evolutionary-Roadmap|產品演進藍圖 (Evolutionary Roadmap)]]
+- [[標的池管理架構-Ticker-Universe-Architecture|標的池管理架構 (Ticker Universe Architecture)]]
+
+## 🏗️ 系統架構 (System Architecture)
+- [[ADR-008-條件裁決引擎架構-Reflex-Arbiter-Architecture|ADR-008 條件裁決引擎架構 (Reflex Arbiter)]] 🏛️ 🆕
+- [[Agent骨架-Agent-Skeleton|Agent 骨架 (Agent Skeleton)]]
+- [[DAG工作流引擎架構-DAG-Workflow-Engine|DAG 工作流引擎架構 (DAG Workflow Engine)]]
+- [[通知管線重構-Notification-Pipeline-Refactor|通知管線重構 (Notification Pipeline Refactor)]]
+- [[LLM管理服務-LLM-Infrastructure|LLM 管理服務 (LLM Infrastructure)]]
+- [[MCP-Server-SSE基礎設施-MCP-Server-SSE-Infrastructure|MCP Server SSE 基礎設施]]
+- [[ORM模型-ORM-Models|ORM 模型 (ORM Models)]]
+- [[三層認知記憶系統-3-Tier-Cognitive-Memory-System|三層認知記憶系統]]
+- [[五階段非同步管線-5-Stage-Pipeline|五階段非同步管線]]
+- [[交易服務-Trading-Services|交易服務 (Trading Services)]]
+- [[資本上限政策-Capital-Policy|資本上限政策 (Capital Policy)]] 🆕
+- [[Redis連線池-Redis-Connection-Pool|Redis 連線池 (Redis Connection Pool)]] 🆕
+- [[儲存庫層-Repository-Layer|儲存庫層 (Repository Layer)]]
+- [[全局知識圖譜-Knowledge-Graph|全局知識圖譜 (Knowledge Graph)]]
+- [[其他關鍵服務-Other-Key-Services|其他關鍵服務]]
+- [[分析型Agent-Analysis-Agents|分析型 Agent (Analysis Agents)]]
+- [[哨兵與風控服務-Sentinel-Risk-Services|哨兵與風控服務]]
+- [[待釐清事項任務看板-Code-Consolidation-Task-Board|待釐清事項 (20 Tasks)]]
+- [[代碼理解進度表-Code-Understanding-Task-Board|代碼理解進度表]]
+- [[排程與通知系統-Scheduler-Notification|排程與通知系統]]
+- [[數據提供者與攝取器-Data-Providers-Ingestors|數據提供者與攝取器]]
+- [[架構哲學-Architectural-Philosophies|架構哲學]]
+- [[模組地圖-Module-Map|模組地圖 (Module Map)]]
+- [[身份驗證舊版邏輯-Authentication-Legacy-Logic|身份驗證 (Legacy Logic)]]
+
+## 🎨 前端 (Frontend & UX)
+- [[自適應戰情室雷達儀表板-Adaptive-Radar-Dashboard|自適應戰情室雷達儀表板 (Adaptive Radar Dashboard)]] 📊 🆕
+- [[前端架構與UX層-Frontend-UX-Layer|前端架構與 UX 層]]
+- [[前端整合待辦-Frontend-Integration-TODO|前端整合待辦 (TODO)]]
+- [[行動端-Vibe-Coding-完整指南-Mobile-Vibe-Coding-Complete-Guide|行動端 Vibe Coding 指南]]
+
+## 🧠 後端智能層 (Intelligence Layer)
+
+### 🏛️ 自適應調度與體制外推 (Adaptive Core)
+- [[統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence|D1 統一投組自適應智慧聚合 (Adaptive Orchestrator)]] 🧠 🆕
+- [[貝葉斯隱馬爾可夫體制轉移與在線現在預測-Bayesian-HMM-Regime|O1 貝氏 HMM 體制轉移與在線預測 (Bayesian HMM)]] 🔮 🆕
+- [[黑天鵝極值理論尾部風險外推-Extreme-Value-Theory|O2 極值理論尾部風險外推 (Extreme Value Theory)]] 🦅 🆕
+- [[策略自動演化回測與參數網格退火-Strategy-Auto-Evolution|P4 策略自動演化回測與參數退火 (Strategy Evolution)]] 🧬 🆕
+- [[量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution|量化策略契約與演化生命週期 (Strategy Lifecycle)]] 🏛️ 🆕
+
+### 🛡️ 量化風控與多因子引擎 (Quantitative Engines M1–M6)
+- [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|M1 動態波動平價與體制現金防線 (Volatility Targeting)]] 🛡️ 🆕
+- [[動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta|M2 相關分群聚類與總體 Beta 阻尼 (Correlation & Beta)]] 🛡️ 🆕
+- [[非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay|M3 換庫機會成本與 Alpha 鈍化衰減 (Opportunity Cost)]] 🛡️ 🆕
+- [[自適應投組回測與凱利部位定價-Adaptive-Backtesting-Kelly-Sizing|M4 凱利部位定價與逐日多資產回測 (Kelly Backtest)]] 🛡️ 🆕
+- [[極端黑天鵝壓力測試與CVaR尾部防禦-Stress-Testing-CVaR-Defense|M5 壓力測試情境與 CVaR 尾部防禦 (Stress & CVaR)]] 🛡️ 🆕
+- [[體制感知動態多因子Alpha融合-Dynamic-Multi-Factor-Ensemble|M6 體制感知動態五因子 Alpha 融合 (Multi-Factor)]] 🚀 🆕
+
+### ⚡ 微觀執行與交易保護 (Execution & Trade Protection)
+- [[執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing|E1 智能訂單路由與流動性分批執行 (Smart Order Routing)]] ⚡ 🆕
+- [[即時訂單執行監控與成交回報反饋-Order-Execution-Feedback|E2 即時執行監控與實施缺口反饋 (Execution Feedback)]] ⚡ 🆕
+- [[主力籌碼支撐與移動停損-Smart-Money-Cost-Basis-Trailing-Stop|P1 主力籌碼成本支撐與移動停損 (Smart Money Support)]] 🛡️ 🆕
+- [[影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track|P2 影子交易與紙上驗證軌道 (Shadow Ledger)]] 🛡️ 🆕
+- [[即時戰情中心與互動推播-Actionable-Alert-Hub|P3 即時戰情中心與互動推播 (Actionable Alerts)]] 🚨 🆕
+- [[賣出信心評分-Exit-Confidence-Scoring|賣出信心評分 (Exit Confidence Scoring)]] 🆕
+- [[碎股交易與再平衡-Fractional-Trading-Rebalance|碎股交易與再平衡 (Fractional Trading)]]
+
+### 🤖 智能體協同與 LLM 治理 (Agent Swarm & LLM Governance)
+- [[LLM模型分層最佳化規劃-LLM-Tier-Optimization-Plan|LLM 模型分層最佳化規劃 (LLM Tier Plan)]] 🛠️ 🆕
+- [[動態模型分層路由-Dynamic-Tier-Routing|動態模型分層路由 (Dynamic Tier Routing)]]
+- [[企業級LLM路由與容錯-Enterprise-LLM-Routing|企業級 LLM 路由與容錯 (Enterprise LLM)]]
+- [[LLM成本追蹤與模型分層-LLM-Cost-Tracking|LLM 成本追蹤 (LLM Cost Tracking)]]
+- [[Gamma成本優化規劃-Gamma-Cost-Optimization-Plan|Gamma 成本優化規劃]]
+- [[多提供商LLM架構概覽-Multi-Provider-LLM-Overview|多提供商 LLM 架構概覽]]
+- [[多模型多提供商設計-Multi-Provider-Multi-Model-Design|多模型多提供商設計]]
+- [[代理人戰略協定-Agent-Swarm-Protocol|代理人戰略協定 (Agent Swarm Protocol)]]
+- [[任務規劃與執行引擎-Task-Planning-Engine|任務規劃與執行引擎 (Planning Engine)]]
+- [[意圖分類與NLP引擎-Intent-Classification-NLP-Engine|意圖分類與 NLP 引擎 (NLP Engine)]]
+- [[Agent技能系統-Agent-Skills-System|Agent 技能系統 (Agent Skills)]]
+- [[技能與學習機制設定-Skill-Learning-Setup|技能與學習機制設定 (Learning Setup)]]
+- [[服務層開發指南-Service-Layer-Blueprints|服務層開發指南 (Service Blueprints)]]
+- [[API端點規範-API-Endpoints-Standard|API 端點規範 (API Standards)]]
+- [[標的池品質把關與生命週期-Ticker-Universe-Lifecycle|標的池品質把關與生命週期 (Universe Lifecycle)]] 🛡️ 🆕
+- [[決策卡與核准流程-Decision-Card-Approval|決策卡與核准流程 (Decision Card)]] 🆕
+- [[通知系統舊版邏輯-Notification-System-Legacy-Logic|通知系統 (Legacy Logic)]]
+
+## 💾 資料儲存 (Data Storage)
+- [[Repository層指南-Repository-Layer-Guide|Repository 層指南]]
+- [[安全存儲與Redis任務隊列-Secure-Storage-Redis-Queue|安全存儲與 Redis 任務隊列]]
+- [[數據攝取架構-Data-Ingestion-Architecture|數據攝取架構]]
+- [[數據源矩陣管理-Data-Source-Matrix|數據源矩陣管理]]
+- [[記憶與儲存系統架構-Memory-Storage-Architecture|記憶與儲存系統架構]]
+- [[資料與領域模型-Data-Domain-Models|資料與領域模型]]
+
+## ✅ 品質保證 (Quality Assurance)
+- [[自主代碼合成與安全微沙盒-Autonomous-Code-Synthesis-Sandbox|自主代碼合成與安全微沙盒 (Autonomous Code Sandbox)]] 🛡️ 🆕
+- [[端到端行為驅動測試規格-BDD-E2E-Testing-Specs|端到端行為驅動測試規格 (BDD E2E Specs)]] 🧪 🆕
+- [[零外洩資料脫敏架構-Zero-Leakage-Sanitizer|零外洩資料脫敏架構 (Sanitizer)]] 🛡️ 🆕
+- [[文件規範-Wiki-Standard|文件規範 (Wiki Standard)]]
+- [[靜默失敗防治-Fail-Silent-Prevention|靜默失敗防治 (Fail-Silent Prevention)]] 🆕
+- [[回測驗證關卡-Backtest-Validation-Gate|回測驗證關卡 (Backtest Validation Gate)]] 🆕
+- [[資料庫設計與代碼規範-Database-Git-Standards|資料庫設計與代碼規範]]
+- [[測試與外部服務整合-Testing-External-Services|測試與外部服務整合]]
+- [[設計模式全集-Design-Patterns-Compendium|設計模式全集]]
+- [[安全強化指南-Security-Hardening-Guide|安全強化指南]]
+
+## 🔧 維運與監控 (SRE & Ops)
+- [[外部服務配額守衛-External-Quota-Governor|外部服務配額守衛 (External Quota Governor)]] 🛡️ 🆕
+- [[單機自架手冊-Self-Hosting-Guide|單機自架手冊 (Self-Hosting Guide)]] 🔧 🆕
+- [[快速啟動與操作指南-Quickstart-User-Guide|快速啟動與操作指南]]
+- [[環境設定與本地開發-Environment-Local-Dev|環境設定與本地開發]]
+- [[系統設定與金鑰管理-System-Configuration|系統設定與金鑰管理]]
+- [[LiteLLM分層路由-LiteLLM-Tier-Routing|LiteLLM 分層路由 (LiteLLM Tier Routing)]] 🆕
+- [[eToro憑證設定-Etoro-Credentials-Setup|eToro 憑證設定 (eToro Credentials Setup)]]
+- [[冷備份與可觀測性-Cold-Backup-Observability|冷備份與可觀測性 (Cold Backup & Observability)]]
+- [[系統可觀測性與通知規範-Observability-Notification-Standards|可觀測性面板操作指南]]
