@@ -75,6 +75,7 @@
 - [[主力籌碼支撐與移動停損-Smart-Money-Cost-Basis-Trailing-Stop|P1 主力籌碼成本支撐與移動停損 (Smart Money Support)]] 🛡️ 🆕
 - [[影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track|P2 影子交易與紙上驗證軌道 (Shadow Ledger)]] 🛡️ 🆕
 - [[即時戰情中心與互動推播-Actionable-Alert-Hub|P3 即時戰情中心與互動推播 (Actionable Alerts)]] 🚨 🆕
+- [[影子交易畢業提拔與實盤輪轉閉環-Shadow-Promotion-Loop|P5 影子畢業提拔與實盤輪轉閉環 (Shadow-to-Live Promotion)]] 🔄 🆕
 - [[賣出信心評分-Exit-Confidence-Scoring|賣出信心評分 (Exit Confidence Scoring)]] 🆕
 - [[碎股交易與再平衡-Fractional-Trading-Rebalance|碎股交易與再平衡 (Fractional Trading)]]
 
