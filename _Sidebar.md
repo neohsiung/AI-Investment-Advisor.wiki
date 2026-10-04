@@ -53,6 +53,7 @@
 ## 🧠 後端智能層 (Intelligence Layer)
 
 ### 🏛️ 自適應調度與體制外推 (Adaptive Core)
+- [[在線認知盲區偵測與自動反省校準-Cognitive-Blindspot-Detector|A2 在線認知盲區偵測與自動反省 (Cognitive Blindspot)]] 🧐 🆕
 - [[自適應評議會元學習閉環-Adaptive-Council-Meta-Learning|A1 自適應評議會元學習閉環 (Adaptive Council Meta-Learning)]] ⚖️ 🆕
 - [[統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence|D1 統一投組自適應智慧聚合 (Adaptive Orchestrator)]] 🧠 🆕
 - [[貝葉斯隱馬爾可夫體制轉移與在線現在預測-Bayesian-HMM-Regime|O1 貝氏 HMM 體制轉移與在線預測 (Bayesian HMM)]] 🔮 🆕

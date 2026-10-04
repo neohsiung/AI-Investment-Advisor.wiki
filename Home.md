@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-04 | v9.9 | **Cognitive Blindspot Detector & Self-Reflection Alignment (A2)**: 實裝在線認知盲區偵測與自動反省校準服務 (`CognitiveBlindspotService`)，分析歷史 `decision_outcomes` 連續失誤序列 (streak) 與體制勝率；分類 5 大偏誤模式 (`TREND_OVERCONFIDENCE`, `DOWNTREND_DENIAL`, `ANCHORING_BIAS`, `FALSE_ALARM_PARANOIA`, `REGIME_MISMATCH`)；自動生成結構化反省約束引導 (`corrective_guidance`) 並剛性注入至專家 Agent 辯論 System Prompt 及 CIO 終審交叉審查；建立 Alembic 023 資料庫遷移、ORM 模型與 `/api/v1/council/blindspots` REST 端點。 | Antigravity |
 | 2026-10-04 | v9.8 | **Adaptive Council Meta-Learning Loop (A1)**: 實裝自適應評議會元學習閉環服務 (`AdaptiveCouncilMetaLearningService`)，將 D1 五維健康總分、O1 貝氏 HMM 動態體制與 O2 EVT 極值黑天鵝預警剛性注入評議會前置先驗 (`prior_context`)；實作歷史決策結算表現事後歸因 (`decision_outcomes`) 與 Laplace 平滑滾動勝率追蹤；依市場體制在線校準專家投票權重 (`meta_weights`)，並在黑天鵝警報觸發時賦予 Risk Agent 一票否決權 (`veto_power`)；暴露 `/api/v1/council/meta-learning/*` REST 端點。 | Antigravity |
 | 2026-10-04 | v9.7 | **Adaptive Intelligence War Room & Health Radar (UI1)**: 於 Next.js 16 (React 19) 實裝自適應風控戰情室 (`/adaptive`)，整合 Recharts 五維投組健康雷達視覺化與無障礙語意化表格；落實零虛假數據真實性保證 (Zero Fabricated Data Guarantee)，標註持倉 (Live/Template)、宏觀 (Live/Default) 與尾部風險 (Live/Asset-Weighted/Synthetic) 來源標籤；無縫整合 O1 貝氏動態體制卡、O2 EVT 極值黑天鵝預警卡、P4 演化再平衡與 E1 SOR 拆單排程預覽；實裝 SWR 30 秒即時輪詢與後端 `GET /api/v1/adaptive-intelligence/diagnose` 端點。 | Antigravity |
 | 2026-10-03 | v9.6 | **Strategy Auto-Evolution & Grid Annealing Backtest (P4)**: 實裝策略自動演化回測與參數網格退火服務 (`StrategyAutoEvolutionService`)，支援多維超參數空間定義與擾動變異；實裝幾何降溫模擬退火法 (Simulated Annealing) 與 Metropolis 隨機接受準則，跳脫局部次優陷阱；實裝滾動前向走查交叉驗證 (Walk-Forward Optimization, WFO)，精算樣本內 (IS) 與樣本外 (OOS) 效率比率 ($Eff_{\text{WFO}} \ge 0.55$) 嚴格過濾過擬合與曲線擬合；建立決策推薦卡與統計晉升門檻驗證（要求 OOS Sharpe 提升 $\ge 15\%$ 且 MDD 擴大 $\le 10\%$）；支援一鍵無縫寫入 `SettingsRepository` 持久化儲存。 | Antigravity |
@@ -43,14 +44,16 @@ flowchart TD
         WAR --> PROV
     end
 
-    subgraph Orchestrator ["🧠 自適應調度中樞 (D1 & A1 Meta-Learning)"]
+    subgraph Orchestrator ["🧠 自適應調度中樞 (D1, A1, A2)"]
         D1["D1 統一投組自適應智慧聚合服務 (Health Score 0-100)"]
         HEALTH["健康評級判定 (OPTIMAL / BALANCED / CAUTION / CRITICAL)"]
         A1["A1 自適應評議會元學習閉環 (Laplace Win-Rate & Black Swan Veto)"]
+        A2["A2 在線認知盲區偵測與反省校準 (Streak Bias & Reflection Constraints)"]
         COUNCIL["評議會專家群與 CIO 裁決 (Council Swarm & CIO)"]
         D1 --> HEALTH
         D1 --> A1
         A1 --> COUNCIL
+        A2 --> COUNCIL
     end
 
     subgraph RegimeRisk ["🔮 動態體制與極值防禦 (O1, O2)"]
@@ -108,6 +111,7 @@ flowchart TD
 - **[產品需求規格總綱 (Master PRD)](./00_Product_Strategy/產品需求規格總綱-PRD-Master-System-Specs.md)**: 產品願景、使用者旅程、FR1–FR6、NFR1–NFR4 與 **PRD 至 SDD 架構映射矩陣**，可依此產出完全一致的系統設計。
 - **[條件裁決引擎產品規格 (PRD Reflex Arbiter)](./00_Product_Strategy/條件裁決引擎產品規格-PRD-Reflex-Arbiter.md)**: 聚焦低延遲條件裁決、P0 熔斷避險與 System 2 仲裁降級規格。
 - **[單機轉型路線圖 (Roadmap M1-M8)](./00_Product_Strategy/單機轉型路線圖-Transformation-Roadmap-M1-M8.md)**: 單機可執行的 8 大里程碑落地規劃與交付檢查點。
+- **[在線認知盲區偵測與自動反省校準](./03_Backend_Intelligence/在線認知盲區偵測與自動反省校準-Cognitive-Blindspot-Detector.md)**: 專家連敗序列盲區辨識、5 大偏誤模式分類、自我反省引導剛性約束注入與 CIO 終審交叉審查。
 - **[自適應評議會元學習閉環](./03_Backend_Intelligence/自適應評議會元學習閉環-Adaptive-Council-Meta-Learning.md)**: 專家事後勝率歸因、體制動態投票影響力權重與黑天鵝風控一票否決機制。
 - **[自適應戰情室雷達儀表板](./02_Frontend_UX/自適應戰情室雷達儀表板-Adaptive-Radar-Dashboard.md)**: D1 五維健康雷達視覺化、零虛假數據來源保證與 O1/O2/P4 總合風控戰情中心。
 - **[統一投組自適應智慧聚合服務](./03_Backend_Intelligence/統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence.md)**: 投組健康度評估、跨演算法協同中樞與端到端再平衡計畫。
@@ -120,6 +124,7 @@ flowchart TD
 *聚焦於快速上手開發、API 整合實踐、以及如何在測試覆蓋率 > 75% 的標準下貢獻代碼。*
 - **[快速啟動與操作指南](./06_SRE_Observability/快速啟動與操作指南-Quickstart-User-Guide.md)**: 如何在 5 分鐘內建置環境並透過 Docker Compose 啟動全端點。
 - **[環境設定與本地開發](./06_SRE_Observability/環境設定與本地開發-Environment-Local-Dev.md)**: 掌握 Python Async I/O 除錯技巧與本地端 VS Code 配置。
+- **[在線認知盲區偵測與自動反省校準](./03_Backend_Intelligence/在線認知盲區偵測與自動反省校準-Cognitive-Blindspot-Detector.md)**: 歷史決策失誤序列偵測 (Streak Detection)、5 大認知偏誤分類、結構化反省提示詞生成與 System Prompt/CIO 剛性注入機制。
 - **[自適應評議會元學習閉環](./03_Backend_Intelligence/自適應評議會元學習閉環-Adaptive-Council-Meta-Learning.md)**: Laplace 平滑勝率估計、貝氏體制元權重在線校準、黑天鵝一票否決權與 Council/CIO 前置先驗注入。
 - **[自適應戰情室雷達儀表板](./02_Frontend_UX/自適應戰情室雷達儀表板-Adaptive-Radar-Dashboard.md)**: Next.js 16 (React 19) + Recharts + SWR 30s 輪詢機制、A11y 語意化表格與數據真實度標籤。
 - **[統一投組自適應智慧聚合服務](./03_Backend_Intelligence/統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence.md)**: 一體化協同調度 M1~M6、E1、O1 與 O2，構建五維投組健康雷達評分系統與端到端執行排程。
