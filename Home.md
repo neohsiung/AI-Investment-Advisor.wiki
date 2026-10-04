@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-05 | v9.17 | **Intraday Liquidity Hole & Stop-Hunt Guard (E4)**: 實裝日內量價微結構流動性空洞與假突破獵殺防線服務 (`IntradayLiquidityHuntGuardService`)；即時計算盤口總深度相對滾動基準之深度枯竭比率 ($DDR = 1.0 - \text{Depth}_{\text{curr}}/\text{Depth}_{\text{base}}$) 與點差膨脹倍數 ($SER$)，精準鎖定流動性真空 (`LIQUIDITY_HOLE`)；追蹤關鍵技術點位之假突破穿透度、即時均值回歸吞沒比率與暴量倍數 ($VSR$)，精算綜合獵殺評分 ($SHS \in [0.0, 1.0]$) 以識破誘多/誘空掃蕩 (`HUNT_SWEEP_ALERT`)；建立 NORMAL、LIQUIDITY_HOLE、HUNT_SWEEP_ALERT 與 DEFENSIVE_PAUSE 四級防禦狀態機；閉環聯防 E1 智能訂單路由（強制轉為被動限價 `FORCE_PASSIVE_LIMIT` 或放棄假突破追單 `ABORT_BREAKOUT_CHASE`）與 P6 滑價補償器（動態注入 +15~35 bps 逆向選擇保護緩衝）；登錄 5 大動態配置項並暴露 `/api/v1/execution/guard/*` RESTful API 端點。 | Antigravity |
 | 2026-10-04 | v9.16 | **Council Diversity Entropy & Groupthink Shielder (A4)**: 實裝評議會專家意見歧異度與群體思維盲區熵值警戒服務 (`CouncilDiversityEntropyService`)；基於資訊理論計算專家投票立場 (BUY/HOLD/SELL) 之標準化香農多樣性熵值 ($H_{\text{norm}} = H(P)/\ln(3)$)；建立 DIVERSE、MODERATE_CONSENSUS 與 GROUPTHINK_WARNING 三級共識狀態機；當偵測到極端同質化回音室 ($H_{\text{norm}} < 0.40$ 且多數集中度 $\ge 80\%$) 時，自動合成魔鬼代言人反向審查卡片 (Devil's Advocate Challenges) 剛性注入 CIO 終審 Prompt，並對部位或置信度施加保護性 25% 安全折減 (Conviction Haircut)；登錄 4 大動態配置項並暴露 `/api/v1/council/diversity/evaluate` RESTful API 端點。 | Antigravity |
 | 2026-10-04 | v9.15 | **Order Book Imbalance & VPIN Toxicity Detector (E3)**: 實裝微觀訂單簿深度失衡與毒性流偵測器服務 (`OrderBookToxicityDetectorService`)；突破日曆時間限制，引入成交量時鐘 (Volume Clock) 劃分交易量桶 (Volume Buckets)，以 Tick Rule 分類主動買賣流並精算滑動視窗 VPIN (Volume-Synchronized Probability of Toxicity)；微秒級計算盤口掛單失衡度 ($OBI = (V_{\text{bid}} - V_{\text{ask}}) / (V_{\text{bid}} + V_{\text{ask}})$)；建立 NORMAL、ELEVATED_TOXICITY 與 CRITICAL_TOXICITY 三級前瞻防禦狀態機；閉環前瞻聯動 E1 智能訂單路由（重度毒性提前 3~5 秒前置阻斷 `TOXICITY_HALTED`，中度毒性拉長切片時窗 1.5 倍）與 P6 滑價補償器（動態疊加最高 $+1.0\times$ 額外補償保護）；登錄 7 大配置項並暴露 `/api/v1/execution/orderbook/*` RESTful API 端點。 | Antigravity |
 | 2026-10-04 | v9.14 | **Cross-Asset Volatility Spillover & Contagion Shielder (M7)**: 實裝動態跨資產波動率傳染矩陣與防禦防護服務 (`CrossAssetVolatilitySpilloverService`)；建立 P7 盤中流動性熔斷即時監聽訂閱架構 (Observer Pattern)，支援標的級與全域 (GLOBAL) 傳染防護；結合收益率相關係數矩陣與產業板塊權重合成多維傳染強度 ($S_{ij} = \alpha_{\text{corr}} |\rho_{ij}| + (1-\alpha_{\text{corr}}) \mathbb{I}_{\text{same\_sector}}$)；實裝時間指數半衰期平穩衰減 ($t_{1/2}=30$ 分鐘) 與源標的解除熔斷自動復原；雙向閉環聯動 P6 滑價補償器 (調升受波及標的滑價補償乘數 $M_{\text{slip}}$ 至最高 $2.5\times$) 與 M1/D1 投組自適應智慧聚合調度 (動態擴充最高 $+15\%$ 防禦性現金比率)；登錄 6 大動態設定項並暴露 `/api/v1/execution/circuit-breaker/spillover` RESTful API 端點。 | Antigravity |
@@ -83,10 +84,11 @@ flowchart TD
         P4["P4 模擬退火超參數演化 (Walk-Forward WFO >= 0.55)"]
     end
 
-    subgraph Execution ["⚡ 智能執行與微觀閉環 (E1~E3, P1~P3, P5~P7)"]
+    subgraph Execution ["⚡ 智能執行與微觀閉環 (E1~E4, P1~P3, P5~P7)"]
         E1["E1 智能訂單路由 (ADV20 1.5% + TWAP/VWAP 隨機拆單)"]
         E2["E2 實施缺口歸因分解 & 在線 Almgren-Chriss 校準"]
         E3["E3 訂單簿深度失衡與毒性流偵測 (OBI & VPIN <1μs)"]
+        E4["E4 微結構空洞與獵殺防線 (Liquidity Hole & Hunt Guard)"]
         P1["P1 主力籌碼支撐 (AVWAP/POC) & 券商原生雙軌 TSL"]
         P2["P2 影子交易紙上驗證軌道 (7-14天實盤緩衝畢業門檻)"]
         P3["P3 雙向推播戰情中心 (Telegram / Slack 行控按鈕)"]
@@ -115,6 +117,8 @@ flowchart TD
     E1 <-->|is_halted 查表阻斷| P7
     E3 -->|前瞻毒性阻斷 & 時窗調節| E1
     E3 -->|額外滑價倍數加成| P6
+    E4 -->|流動性真空延遲 & 被動限價| E1
+    E4 -->|假突破逆向滑價緩衝加成| P6
     P7 -.->|熔斷推播戰情卡| P3
     P7 -.->|熔斷事件通知回調| M7
     M7 -->|受波及滑價乘數擴增| P6
@@ -139,6 +143,7 @@ flowchart TD
 - **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: 盤中微秒級點差突增、瞬時跳空閃崩與波動率暴增監控，E1 SOR 拆單排程阻斷與 P3 行動卡片一鍵解除/防守現金。
 - **[動態跨資產波動率傳染矩陣與防禦防護](./03_Backend_Intelligence/動態跨資產波動率傳染矩陣與防禦防護-Cross-Asset-Volatility-Spillover.md)**: 多標的協同防禦、相關性與同產業合成傳染強度、時間指數半衰期平穩衰減、P6 滑價補償乘數提升與 M1/D1 投組防禦現金動態擴充。
 - **[訂單簿深度失衡與毒性流偵測器](./03_Backend_Intelligence/訂單簿深度失衡與毒性流偵測器-Order-Book-Imbalance-VPIN.md)**: 交易量時鐘切分、逐筆成交方向分類、滾動 VPIN 知情交易機率、盤口 OBI 掛單失衡監控與 E1 前瞻阻斷防禦。
+- **[日內量價微結構流動性空洞與假突破獵殺防線](./03_Backend_Intelligence/日內量價微結構流動性空洞與假突破獵殺防線-Intraday-Liquidity-Hunt-Guard.md)**: 盤口深度崩塌真空預警、關鍵價位做市商假突破誘多/誘空獵殺識別、E1 SOR 延遲發單與放棄假突破追單防禦。
 - **[評議會辯論歷史向量檢索與決策歸因知識庫](./03_Backend_Intelligence/評議會辯論歷史向量檢索與決策歸因知識庫-Council-Debate-Memory.md)**: 歷史共識與真實超額歸因在線打通、多因子複合重排模型與提示詞終審經驗教訓注入。
 - **[專家意見歧異度與群體思維盲區熵值警戒](./03_Backend_Intelligence/專家意見歧異度與群體思維盲區熵值警戒-Council-Diversity-Entropy.md)**: 評議會投票分佈香農熵值計算、群體思維盲區狀態機警戒、魔鬼代言人反向質疑剛性注入與置信度/部位安全折減。
 - **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: 實際滑價追蹤、自適應 EWMA 偏離補償乘數、高滑價假 Alpha 防禦與 SOR 自適應細切單。
@@ -161,6 +166,7 @@ flowchart TD
 - **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: `IntradayLiquidityCircuitBreakerService`、微秒級記憶體查表、點差/跳空/波動暴增判定、E1 SOR 阻斷集成、P3 雙向回調與 `/api/v1/execution/circuit-breaker/*` RESTful 端點。
 - **[動態跨資產波動率傳染矩陣與防禦防護](./03_Backend_Intelligence/動態跨資產波動率傳染矩陣與防禦防護-Cross-Asset-Volatility-Spillover.md)**: `CrossAssetVolatilitySpilloverService`、相關性與同產業合成傳染強度、時間指數半衰期平穩衰減、P7 監聽訂閱回調、P6 滑價補償乘數整合、M1/D1 投組防禦現金注入與 `/api/v1/execution/circuit-breaker/spillover` RESTful 端點。
 - **[訂單簿深度失衡與毒性流偵測器](./03_Backend_Intelligence/訂單簿深度失衡與毒性流偵測器-Order-Book-Imbalance-VPIN.md)**: `OrderBookToxicityDetectorService`、VPIN 交易量時鐘切分、Tick Rule 買賣方向分類、OBI 盤口掛單失衡計算、E1 前置阻斷 (`TOXICITY_HALTED`) 與 `/api/v1/execution/orderbook/*` RESTful 端點。
+- **[日內量價微結構流動性空洞與假突破獵殺防線](./03_Backend_Intelligence/日內量價微結構流動性空洞與假突破獵殺防線-Intraday-Liquidity-Hunt-Guard.md)**: `IntradayLiquidityHuntGuardService`、深度枯竭比率 ($DDR$)、均值回歸吞沒比與爆量比率 ($SHS$)、微結構防護狀態機與 `/api/v1/execution/guard/*` RESTful 端點。
 - **[評議會辯論歷史向量檢索與決策歸因知識庫](./03_Backend_Intelligence/評議會辯論歷史向量檢索與決策歸因知識庫-Council-Debate-Memory.md)**: `CouncilDebateMemoryService`、pgvector 餘弦檢索、全文降級備援、多因子重排演算法與 `/api/v1/council/memory/*` RESTful 端點。
 - **[專家意見歧異度與群體思維盲區熵值警戒](./03_Backend_Intelligence/專家意見歧異度與群體思維盲區熵值警戒-Council-Diversity-Entropy.md)**: `CouncilDiversityEntropyService`、離散投票概率標準化熵計算 ($H_{\text{norm}}$)、魔鬼代言人黑天鵝情境合成、CIO 終審 Prompt 剛性約束注入與 `/api/v1/council/diversity/evaluate` RESTful 端點。
 - **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: `AdaptiveExecutionSlippageCompensator`、真實成交偏離比率追蹤、EWMA 滑價補償乘數、逆向選擇懲罰緩衝、SOR 自適應切片與換庫磨擦閉環反饋。
@@ -194,6 +200,7 @@ flowchart TD
 - **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: 微秒級 (<1μs) 記憶體防護查表設計、全域 vs 標的級雙層狀態機、E1 SOR 拆單排程事前阻斷架構與 P3 雙向互動閉環。
 - **[動態跨資產波動率傳染矩陣與防禦防護](./03_Backend_Intelligence/動態跨資產波動率傳染矩陣與防禦防護-Cross-Asset-Volatility-Spillover.md)**: 跨資產流動性衝擊傳播模型、時間指數半衰期遞減與自適應復原機制、微觀執行層 (P6) 與投組總成層 (M1/D1) 雙重閉環防禦拓樸。
 - **[訂單簿深度失衡與毒性流偵測器](./03_Backend_Intelligence/訂單簿深度失衡與毒性流偵測器-Order-Book-Imbalance-VPIN.md)**: 交易量時鐘切分與滑動視窗 VPIN 毒性計算、盤口 OBI 掛單失衡前瞻防禦、微觀執行層事前阻斷 (`TOXICITY_HALTED`) 與閉環滑價補償乘數加成。
+- **[日內量價微結構流動性空洞與假突破獵殺防線](./03_Backend_Intelligence/日內量價微結構流動性空洞與假突破獵殺防線-Intraday-Liquidity-Hunt-Guard.md)**: 微秒級盤口微結構異常防護拓樸、非線性獵殺評分模型、E1/P6/P7 跨層閉環協同與微結構冷卻狀態機。
 - **[評議會辯論歷史向量檢索與決策歸因知識庫](./03_Backend_Intelligence/評議會辯論歷史向量檢索與決策歸因知識庫-Council-Debate-Memory.md)**: 關聯 `council_minutes` 與 `decision_outcomes` 之零遷移架構、多因子重排評分與情節記憶提示詞合成。
 - **[專家意見歧異度與群體思維盲區熵值警戒](./03_Backend_Intelligence/專家意見歧異度與群體思維盲區熵值警戒-Council-Diversity-Entropy.md)**: 在線信息熵評估與認知偏誤防護拓樸、非破壞性提示詞注入 (Non-destructive Prompt Inoculation) 與微秒級 (<0.01ms) 群體思維阻斷架構。
 - **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: 基於真實市場成交反饋之閉環自適應架構，連接 E1 SOR 微觀執行與 M3 機會成本非線性門檻，防範滑價假 Alpha 侵蝕。
@@ -232,12 +239,12 @@ flowchart TD
 
 ## 📊 專案技術指標 (Project Vitals)
 
-- **架構核心 (Quant Core)**: D1 統一調度器 + O1 貝氏 HMM + O2 極值理論 EVT + M1~M7 量化風控矩陣 + E1~E3 智能執行閉環 + P1~P7 策略防禦閉環 + UI1 戰情室
+- **架構核心 (Quant Core)**: D1 統一調度器 + O1 貝氏 HMM + O2 極值理論 EVT + M1~M7 量化風控矩陣 + E1~E4 智能執行閉環 + P1~P7 策略防禦閉環 + UI1 戰情室
 - **智能體引擎 (AI Engine)**: 7-Agent Swarm (CIO, Sentiment, Fundamental, Valuation, Technical, Risk, Sentinel) + 自適應學習與防護 (A1~A4) + 3-Tier LLM 路由 (Advanced / Smart / Fast)
 - **前端技術棧 (Frontend)**: Next.js 16 (React 19) + TypeScript 5.x + Tailwind CSS + Recharts + SWR 30s 輪詢
 - **後端技術棧 (Backend)**: FastAPI 0.124 + Model Context Protocol (MCP) + Celery Beat + Pydantic V2
 - **資料儲存拓樸 (Data Tier)**: PostgreSQL 16 + pgvector (關聯與向量) + Redis 7 (語意快取與即時狀態) + Shadow Ledger (紙上帳本)
-- **交付與測試品質 (QA Gates)**: 100% Dockerized Turnkey Deployment, 402+ 核心測試通過, Vitest 35 項全綠, Bandit SAST 零漏洞
+- **交付與測試品質 (QA Gates)**: 100% Dockerized Turnkey Deployment, 410+ 核心測試通過, Vitest 35 項全綠, Bandit SAST 零漏洞
 
 ---
 *欲瀏覽完整文件清單，請使用左側導引列 (Sidebar)。如有需要查看歷史文檔，請參閱 [封存-Archive](./Archive/Legacy-Root/WIKI_INDEX.md)。*
