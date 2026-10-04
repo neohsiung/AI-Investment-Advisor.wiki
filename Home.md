@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-04 | v9.14 | **Cross-Asset Volatility Spillover & Contagion Shielder (M7)**: 實裝動態跨資產波動率傳染矩陣與防禦防護服務 (`CrossAssetVolatilitySpilloverService`)；建立 P7 盤中流動性熔斷即時監聽訂閱架構 (Observer Pattern)，支援標的級與全域 (GLOBAL) 傳染防護；結合收益率相關係數矩陣與產業板塊權重合成多維傳染強度 ($S_{ij} = \alpha_{\text{corr}} |\rho_{ij}| + (1-\alpha_{\text{corr}}) \mathbb{I}_{\text{same\_sector}}$)；實裝時間指數半衰期平穩衰減 ($t_{1/2}=30$ 分鐘) 與源標的解除熔斷自動復原；雙向閉環聯動 P6 滑價補償器 (調升受波及標的滑價補償乘數 $M_{\text{slip}}$ 至最高 $2.5\times$) 與 M1/D1 投組自適應智慧聚合調度 (動態擴充最高 $+15\%$ 防禦性現金比率)；登錄 6 大動態設定項並暴露 `/api/v1/execution/circuit-breaker/spillover` RESTful API 端點。 | Antigravity |
 | 2026-10-04 | v9.13 | **Intraday Liquidity Shock & Adaptive Circuit Breaker (P7)**: 實裝盤中即時流動性衝擊與突發波動緊急熔斷器 (`IntradayLiquidityCircuitBreakerService`)；建立微秒級 (<1μs) 記憶體查表評估；支援四大微觀衝擊偵測模式（買賣點差擴張 `SPREAD_EXPANSION` $\ge 3.0\times$ 且 $\ge 50$ bps、瞬時跳空閃崩 `PRICE_GAP_SHOCK` $\ge 3.5\%$、盤中波動率劇增 `VOLATILITY_SURGE` $\ge 3.0\sigma$ 與手動緊急熔斷 `MANUAL`）；提供標的級與全域級 (GLOBAL) 雙層阻斷；深度整合 E1 智能訂單路由 (`SmartOrderRoutingService`)，熔斷時直接拒絕拆單排程並標記 `CIRCUIT_BREAKER_HALTED`；深度整合 P3 行動推播戰情中心 (`ActionableAlertHubService`)，觸發時派發雙向行動卡片（Telegram / Slack），支援 `[🟢 一鍵解除熔斷 (Resume)]`、`[🛡️ 強制轉入防守現金 (Cash)]`、`[⏸️ 延長冷卻 30 分鐘 (Extend)]`；暴露 `/api/v1/execution/circuit-breaker/*` 五大 RESTful API 端點。 | Antigravity |
 | 2026-10-04 | v9.12 | **Council Debate Memory & Vector Retrieval (A3)**: 實裝評議會辯論歷史向量檢索與決策歸因知識庫服務 (`CouncilDebateMemoryService`)；將 `council_minutes` 辯論紀要與 `decision_outcomes` 事後真實實現報酬、基準 Alpha 及因果教訓在線打通；實裝多因子複合重排模型 ($\text{Score} = 0.5 \text{Sim} + 0.2 \text{Recency} + 0.3 \text{Attribution}$) 與 30 天半衰期衰減；將經典前例合成結構化 Markdown 注入評議會專家 System Prompt 與 CIO 終審裁決；支援嵌入模型離線時安全降級至全文檢索；暴露 `/api/v1/council/memory/search` 與 `/api/v1/council/memory/{session_id}` RESTful API。 | Antigravity |
 | 2026-10-04 | v9.11 | **Adaptive Execution Slippage Compensator & Feedback Loop (P6)**: 實裝自適應訂單執行滑價補償與成交回報反饋環 (`AdaptiveExecutionSlippageCompensator`)；建立真實成交偏離比率追蹤 ($R_k = S_{\text{realized}} / S_{\text{expected}}$) 與在線 EWMA 滑價補償乘數 ($M_{\text{slip}} \in [0.5, 3.0]$)；當滑價偏高或出現逆向選擇時自動疊加防護緩衝，並閉環反饋至 E1 智能訂單路由（動態細化切片數、擴展時間窗、收緊限價熔斷）；打通 M3 非線性機會成本門檻，將標的真實雙向摩擦 ($F_{\text{roundtrip}}$) 注入換庫評估，徹底阻絕追逐低流動性假 Alpha；無縫整合 P5 影子畢業提拔排程，並暴露 `/api/v1/execution/slippage/*` RESTful API。 | Antigravity |
@@ -67,13 +68,14 @@ flowchart TD
         O2["O2 極值理論黑天鵝外推 (EVT POT + GPD 99.9% VaR/CVaR)"]
     end
 
-    subgraph QuantEngines ["📊 多維量化分析與演化引擎 (M1~M6, P4)"]
+    subgraph QuantEngines ["📊 多維量化分析與演化引擎 (M1~M7, P4)"]
         M1["M1 動態波動率平價 (ERC 14% Cap & 現金防線)"]
         M2["M2 相關性分群聚類 (30% Cluster Cap) & Beta 阻尼"]
         M3["M3 換庫機會成本門檻 (2.5x 摩擦) & Alpha 衰減保護"]
         M4["M4 凱利部位定價 (0.25 f*) & 逐日多資產回測"]
         M5["M5 四大情境壓力測試 & 1000次 GBM 蒙地卡羅"]
         M6["M6 體制感知動態五因子 Alpha 融合"]
+        M7["M7 跨資產波動率傳染矩陣 (Cross-Asset Spillover Shielder)"]
         P4["P4 模擬退火超參數演化 (Walk-Forward WFO >= 0.55)"]
     end
 
@@ -107,6 +109,9 @@ flowchart TD
     P6 <--> M3
     E1 <-->|is_halted 查表阻斷| P7
     P7 -.->|熔斷推播戰情卡| P3
+    P7 -.->|熔斷事件通知回調| M7
+    M7 -->|受波及滑價乘數擴增| P6
+    M7 -->|動態擴增防禦現金比率| D1
     QuantEngines --> P2
     P2 --> P5
     P5 --> P6
@@ -125,6 +130,7 @@ flowchart TD
 *聚焦於商業價值、產品演進軌跡與核心業務邏輯的定義，目標是最大化 Alpha 產出與風險防禦。*
 - **[產品需求規格總綱 (Master PRD)](./00_Product_Strategy/產品需求規格總綱-PRD-Master-System-Specs.md)**: 產品願景、使用者旅程、FR1–FR6、NFR1–NFR4 與 **PRD 至 SDD 架構映射矩陣**，可依此產出完全一致的系統設計。
 - **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: 盤中微秒級點差突增、瞬時跳空閃崩與波動率暴增監控，E1 SOR 拆單排程阻斷與 P3 行動卡片一鍵解除/防守現金。
+- **[動態跨資產波動率傳染矩陣與防禦防護](./03_Backend_Intelligence/動態跨資產波動率傳染矩陣與防禦防護-Cross-Asset-Volatility-Spillover.md)**: 多標的協同防禦、相關性與同產業合成傳染強度、時間指數半衰期平穩衰減、P6 滑價補償乘數提升與 M1/D1 投組防禦現金動態擴充。
 - **[評議會辯論歷史向量檢索與決策歸因知識庫](./03_Backend_Intelligence/評議會辯論歷史向量檢索與決策歸因知識庫-Council-Debate-Memory.md)**: 歷史共識與真實超額歸因在線打通、多因子複合重排模型與提示詞終審經驗教訓注入。
 - **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: 實際滑價追蹤、自適應 EWMA 偏離補償乘數、高滑價假 Alpha 防禦與 SOR 自適應細切單。
 - **[影子交易畢業提拔與實盤輪轉閉環](./03_Backend_Intelligence/影子交易畢業提拔與實盤輪轉閉環-Shadow-Promotion-Loop.md)**: 考核合格標的容量診斷、非線性換庫機會成本門檻、Alpha 鈍化持倉淘汰與 E1 SOR 拆單排程。
@@ -144,6 +150,7 @@ flowchart TD
 - **[快速啟動與操作指南](./06_SRE_Observability/快速啟動與操作指南-Quickstart-User-Guide.md)**: 如何在 5 分鐘內建置環境並透過 Docker Compose 啟動全端點。
 - **[環境設定與本地開發](./06_SRE_Observability/環境設定與本地開發-Environment-Local-Dev.md)**: 掌握 Python Async I/O 除錯技巧與本地端 VS Code 配置。
 - **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: `IntradayLiquidityCircuitBreakerService`、微秒級記憶體查表、點差/跳空/波動暴增判定、E1 SOR 阻斷集成、P3 雙向回調與 `/api/v1/execution/circuit-breaker/*` RESTful 端點。
+- **[動態跨資產波動率傳染矩陣與防禦防護](./03_Backend_Intelligence/動態跨資產波動率傳染矩陣與防禦防護-Cross-Asset-Volatility-Spillover.md)**: `CrossAssetVolatilitySpilloverService`、相關性與同產業合成傳染強度、時間指數半衰期平穩衰減、P7 監聽訂閱回調、P6 滑價補償乘數整合、M1/D1 投組防禦現金注入與 `/api/v1/execution/circuit-breaker/spillover` RESTful 端點。
 - **[評議會辯論歷史向量檢索與決策歸因知識庫](./03_Backend_Intelligence/評議會辯論歷史向量檢索與決策歸因知識庫-Council-Debate-Memory.md)**: `CouncilDebateMemoryService`、pgvector 餘弦檢索、全文降級備援、多因子重排演算法與 `/api/v1/council/memory/*` RESTful 端點。
 - **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: `AdaptiveExecutionSlippageCompensator`、真實成交偏離比率追蹤、EWMA 滑價補償乘數、逆向選擇懲罰緩衝、SOR 自適應切片與換庫磨擦閉環反饋。
 - **[影子交易畢業提拔與實盤輪轉閉環](./03_Backend_Intelligence/影子交易畢業提拔與實盤輪轉閉環-Shadow-Promotion-Loop.md)**: `ShadowPromotionOrchestrator`、`OpportunityCostService` 利差精算、`AlphaDecayService` 鈍化折減、E1 SOR 拆單與 Telegram/Slack 雙向行動卡片按鈕回調機制。
@@ -174,6 +181,7 @@ flowchart TD
 ### 📐 架構師 (Architect - Blueprints)
 *聚焦於高併發系統設計、微服務邊界劃分、以及為何選擇如此混搭 (PostgreSQL + Redis + pgvector) 的數據庫拓樸。*
 - **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: 微秒級 (<1μs) 記憶體防護查表設計、全域 vs 標的級雙層狀態機、E1 SOR 拆單排程事前阻斷架構與 P3 雙向互動閉環。
+- **[動態跨資產波動率傳染矩陣與防禦防護](./03_Backend_Intelligence/動態跨資產波動率傳染矩陣與防禦防護-Cross-Asset-Volatility-Spillover.md)**: 跨資產流動性衝擊傳播模型、時間指數半衰期遞減與自適應復原機制、微觀執行層 (P6) 與投組總成層 (M1/D1) 雙重閉環防禦拓樸。
 - **[評議會辯論歷史向量檢索與決策歸因知識庫](./03_Backend_Intelligence/評議會辯論歷史向量檢索與決策歸因知識庫-Council-Debate-Memory.md)**: 關聯 `council_minutes` 與 `decision_outcomes` 之零遷移架構、多因子重排評分與情節記憶提示詞合成。
 - **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: 基於真實市場成交反饋之閉環自適應架構，連接 E1 SOR 微觀執行與 M3 機會成本非線性門檻，防範滑價假 Alpha 侵蝕。
 - **[影子交易畢業提拔與實盤輪轉閉環](./03_Backend_Intelligence/影子交易畢業提拔與實盤輪轉閉環-Shadow-Promotion-Loop.md)**: 串接外圍影子帳本 (P2) 與實盤資產置換 (M3/E1/P3) 之全自動化閉環架構，實裝鎖定標的置換豁免與摩擦損耗換手抑制。
@@ -211,12 +219,12 @@ flowchart TD
 
 ## 📊 專案技術指標 (Project Vitals)
 
-- **架構核心 (Quant Core)**: D1 統一調度器 + O1 貝氏 HMM + O2 極值理論 EVT + M1~M6 量化風控矩陣 + E1~E2 智能執行閉環 + P1~P4 策略生命週期 + UI1 戰情室
+- **架構核心 (Quant Core)**: D1 統一調度器 + O1 貝氏 HMM + O2 極值理論 EVT + M1~M7 量化風控矩陣 + E1~E2 智能執行閉環 + P1~P7 策略防禦閉環 + UI1 戰情室
 - **智能體引擎 (AI Engine)**: 7-Agent Swarm (CIO, Sentiment, Fundamental, Valuation, Technical, Risk, Sentinel) + 3-Tier LLM 路由 (Advanced / Smart / Fast)
 - **前端技術棧 (Frontend)**: Next.js 16 (React 19) + TypeScript 5.x + Tailwind CSS + Recharts + SWR 30s 輪詢
 - **後端技術棧 (Backend)**: FastAPI 0.124 + Model Context Protocol (MCP) + Celery Beat + Pydantic V2
 - **資料儲存拓樸 (Data Tier)**: PostgreSQL 16 + pgvector (關聯與向量) + Redis 7 (語意快取與即時狀態) + Shadow Ledger (紙上帳本)
-- **交付與測試品質 (QA Gates)**: 100% Dockerized Turnkey Deployment, 331+ 核心測試通過, Vitest 35 項全綠, Bandit SAST 零漏洞
+- **交付與測試品質 (QA Gates)**: 100% Dockerized Turnkey Deployment, 389+ 核心測試通過, Vitest 35 項全綠, Bandit SAST 零漏洞
 
 ---
 *欲瀏覽完整文件清單，請使用左側導引列 (Sidebar)。如有需要查看歷史文檔，請參閱 [封存-Archive](./Archive/Legacy-Root/WIKI_INDEX.md)。*
