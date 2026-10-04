@@ -74,6 +74,7 @@
 ### ⚡ 微觀執行與交易保護 (Execution & Trade Protection)
 - [[執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing|E1 智能訂單路由與流動性分批執行 (Smart Order Routing)]] ⚡ 🆕
 - [[即時訂單執行監控與成交回報反饋-Order-Execution-Feedback|E2 即時執行監控與實施缺口反饋 (Execution Feedback)]] ⚡ 🆕
+- [[訂單簿深度失衡與毒性流偵測器-Order-Book-Imbalance-VPIN|E3 訂單簿深度失衡與毒性流偵測 (Order Book & VPIN)]] ⚡ 🆕
 - [[主力籌碼支撐與移動停損-Smart-Money-Cost-Basis-Trailing-Stop|P1 主力籌碼成本支撐與移動停損 (Smart Money Support)]] 🛡️ 🆕
 - [[影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track|P2 影子交易與紙上驗證軌道 (Shadow Ledger)]] 🛡️ 🆕
 - [[即時戰情中心與互動推播-Actionable-Alert-Hub|P3 即時戰情中心與互動推播 (Actionable Alerts)]] 🚨 🆕
