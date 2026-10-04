@@ -53,6 +53,7 @@
 ## 🧠 後端智能層 (Intelligence Layer)
 
 ### 🏛️ 自適應調度與體制外推 (Adaptive Core)
+- [[自適應評議會元學習閉環-Adaptive-Council-Meta-Learning|A1 自適應評議會元學習閉環 (Adaptive Council Meta-Learning)]] ⚖️ 🆕
 - [[統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence|D1 統一投組自適應智慧聚合 (Adaptive Orchestrator)]] 🧠 🆕
 - [[貝葉斯隱馬爾可夫體制轉移與在線現在預測-Bayesian-HMM-Regime|O1 貝氏 HMM 體制轉移與在線預測 (Bayesian HMM)]] 🔮 🆕
 - [[黑天鵝極值理論尾部風險外推-Extreme-Value-Theory|O2 極值理論尾部風險外推 (Extreme Value Theory)]] 🦅 🆕
