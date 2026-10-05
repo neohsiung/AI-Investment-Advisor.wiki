@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-05 | v9.22 | **Market Intelligence Resilient JSON Parser & Prompt Hardening**: 修復盤前市場情報簡報在遭遇具備思考鏈或前置論述之推理模型時之解析崩潰；於 `IntelligenceService` 實裝多階強固解析管線（移除 `<think>` 思考標籤、倒序提取 Markdown 程式碼區塊、擷取外層大括號、正則容錯修復尾隨逗號與欄位啟發式救援）；加固 System/User Prompt 約束杜絕英文思考草稿輸出；杜絕將 `We need to produce JSON...` 等底層工程錯誤洩漏至推播頻道；單元測試擴展至 8 項全綠，核心回歸達 447 項通過。 | Antigravity |
 | 2026-10-05 | v9.21 | **Cross-Market Contagion & Inter-Asset Transmission (A7)**: 實裝跨市場連鎖傳導與資產外溢分析服務 (`CrossMarketContagionService`)；建模 RATES_YIELD_CURVE（長短端美債利差與折現率）、FX_LIQUIDITY（美元指數 DXY 與離岸流動性）、COMMODITIES_ENERGY（布蘭特原油與通膨成本）及 CREDIT_VOLATILITY（VIX 恐慌與高收益債利差）四大傳導渠道；配置板塊自適應敏感度矩陣（科技、半導體、能源、金融、消費等）；建立 BENIGN、DIVERGENT、ACUTE_SPILLOVER 與 SYSTEMIC_CONTAGION 四級體制狀態機；自動生成 CIO 宏觀對沖避險覆蓋建議與結構化 Markdown 審查卡片；登錄 3 大動態設定項並暴露 `/api/v1/council/contagion/assess` RESTful API 端點。 | Antigravity |
 | 2026-10-05 | v9.20 | **Counterfactual Reasoning & Stress Scenario Generation (A6)**: 實裝評議會專家反事實推理與情境壓力假設生成服務 (`CounterfactualReasoningService`)；在共識置信度 $\ge 0.70$ 時自動觸發，針對共識立場 (BUY/SELL/HOLD) 與產業特質生成 3 大極端反事實情境假設（利率突發暴升 +50 bps、雲端巨頭 Capex 砍單、地緣出口許可撤銷、空頭擁擠軋空等）；涵蓋 MACRO, GEOPOLITICAL, LIQUIDITY, IDIOSYNCRATIC 四大維度；自動編譯結構化 Markdown 反事實疫苗卡片與 3 項剛性防守查核點（結構性停損錨定、單日尾部虧損 $\le 2.5\%$、0.25x 分數凱利安全折減）注入 CIO 終審 Prompt；登錄 3 大動態配置項並暴露 `/api/v1/council/counterfactual/inoculate` RESTful API 端點。 | Antigravity |
 | 2026-10-05 | v9.19 | **Macro Surprise Index & Liquidity Beta Dampener (M8)**: 實裝動態宏觀經濟驚奇指數與流動性傳導乘數服務 (`MacroSurpriseService`)；追蹤 FRED 宏觀數據（CPI, FedFunds, NFP, GDP, 10Y2Y Spread）相對於市場預期之標準化 Z-Score 驚奇差；合成跨指標綜合宏觀驚奇指數 ($MSI \in [-3.5, +3.5]$)；建立 NORMAL、MODERATE_SURPRISE、HAWKISH_TIGHTENING_SHOCK 與 RECESSIONARY_SHOCK 四級狀態機；嚴重衝擊時動態阻尼壓縮目標 Beta 敞口至 0.40x~0.70x，並閉環向 D1 投組自適應智慧中樞注入 $+10\% \sim +15\%$ 防禦性現金擴增；登錄 4 大動態配置項並暴露 `/api/v1/adaptive-intelligence/macro/surprise` RESTful API 端點。 | Antigravity |
@@ -266,7 +267,7 @@ flowchart TD
 - **前端技術棧 (Frontend)**: Next.js 16 (React 19) + TypeScript 5.x + Tailwind CSS + Recharts + SWR 30s 輪詢
 - **後端技術棧 (Backend)**: FastAPI 0.124 + Model Context Protocol (MCP) + Celery Beat + Pydantic V2
 - **資料儲存拓樸 (Data Tier)**: PostgreSQL 16 + pgvector (關聯與向量) + Redis 7 (語意快取與即時狀態) + Shadow Ledger (紙上帳本)
-- **交付與測試品質 (QA Gates)**: 100% Dockerized Turnkey Deployment, 439+ 核心測試通過, Vitest 35 項全綠, Bandit SAST 零漏洞
+- **交付與測試品質 (QA Gates)**: 100% Dockerized Turnkey Deployment, 447+ 核心測試通過, Vitest 35 項全綠, Bandit SAST 零漏洞
 
 ---
 *欲瀏覽完整文件清單，請使用左側導引列 (Sidebar)。如有需要查看歷史文檔，請參閱 [封存-Archive](./Archive/Legacy-Root/WIKI_INDEX.md)。*
