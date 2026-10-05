@@ -64,14 +64,15 @@
 - [[策略自動演化回測與參數網格退火-Strategy-Auto-Evolution|P4 策略自動演化回測與參數退火 (Strategy Evolution)]] 🧬 🆕
 - [[量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution|量化策略契約與演化生命週期 (Strategy Lifecycle)]] 🏛️ 🆕
 
-### 🛡️ 量化風控與多因子引擎 (Quantitative Engines M1–M7)
-- [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|M1 動態波動平價與體制現金防線 (Volatility Targeting)]] 🛡️ 🆕
-- [[動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta|M2 相關分群聚類與總體 Beta 阻尼 (Correlation & Beta)]] 🛡️ 🆕
-- [[非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay|M3 換庫機會成本與 Alpha 鈍化衰減 (Opportunity Cost)]] 🛡️ 🆕
-- [[自適應投組回測與凱利部位定價-Adaptive-Backtesting-Kelly-Sizing|M4 凱利部位定價與逐日多資產回測 (Kelly Backtest)]] 🛡️ 🆕
-- [[極端黑天鵝壓力測試與CVaR尾部防禦-Stress-Testing-CVaR-Defense|M5 壓力測試情境與 CVaR 尾部防禦 (Stress & CVaR)]] 🛡️ 🆕
-- [[體制感知動態多因子Alpha融合-Dynamic-Multi-Factor-Ensemble|M6 體制感知動態五因子 Alpha 融合 (Multi-Factor)]] 🚀 🆕
+### 🛡️ 量化風控與多因子引擎 (Quantitative Engines M1–M8)
+- [[動態宏觀經濟驚奇指數與流動性傳導乘數-Macro-Surprise-Index|M8 動態宏觀驚奇指數與流動性傳導 (Macro Surprise Index)]] 📊 🆕
 - [[動態跨資產波動率傳染矩陣與防禦防護-Cross-Asset-Volatility-Spillover|M7 動態跨資產波動率傳染矩陣 (Cross-Asset Spillover Shielder)]] 🛡️ 🆕
+- [[體制感知動態多因子Alpha融合-Dynamic-Multi-Factor-Ensemble|M6 體制感知動態五因子 Alpha 融合 (Multi-Factor)]] 🚀 🆕
+- [[極端黑天鵝壓力測試與CVaR尾部防禦-Stress-Testing-CVaR-Defense|M5 壓力測試情境與 CVaR 尾部防禦 (Stress & CVaR)]] 🛡️ 🆕
+- [[自適應投組回測與凱利部位定價-Adaptive-Backtesting-Kelly-Sizing|M4 凱利部位定價與逐日多資產回測 (Kelly Backtest)]] 🛡️ 🆕
+- [[非線性換庫機會成本與Alpha衰減-Dynamic-Opportunity-Cost-Alpha-Decay|M3 換庫機會成本與 Alpha 鈍化衰減 (Opportunity Cost)]] 🛡️ 🆕
+- [[動態相關性分群與總體Beta穿透-Dynamic-Correlation-Clustering-Beta|M2 相關分群聚類與總體 Beta 阻尼 (Correlation & Beta)]] 🛡️ 🆕
+- [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|M1 動態波動平價與體制現金防線 (Volatility Targeting)]] 🛡️ 🆕
 
 ### ⚡ 微觀執行與交易保護 (Execution & Trade Protection)
 - [[執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing|E1 智能訂單路由與流動性分批執行 (Smart Order Routing)]] ⚡ 🆕
