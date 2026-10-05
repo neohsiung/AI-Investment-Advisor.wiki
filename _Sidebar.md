@@ -53,6 +53,7 @@
 ## 🧠 後端智能層 (Intelligence Layer)
 
 ### 🏛️ 自適應調度與體制外推 (Adaptive Core)
+- [[專家反事實推理與情境壓力假設生成-Counterfactual-Reasoning|A6 專家反事實推理與情境壓力生成 (Counterfactual Reasoning)]] 🔮 🆕
 - [[跨專家交互辯論輪次動態終止與邊際資訊增益-Dynamic-Debate-Termination|A5 評議會辯論動態終止與邊際增益 (Dynamic Debate Termination)]] ⏱️ 🆕
 - [[專家意見歧異度與群體思維盲區熵值警戒-Council-Diversity-Entropy|A4 評議會多樣性熵值與群體思維守衛 (Council Diversity)]] ⚖️ 🆕
 - [[評議會辯論歷史向量檢索與決策歸因知識庫-Council-Debate-Memory|A3 評議會辯論記憶與決策歸因 (Council Debate Memory)]] 🏛️ 🆕

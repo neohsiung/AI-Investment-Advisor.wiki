@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-05 | v9.20 | **Counterfactual Reasoning & Stress Scenario Generation (A6)**: 實裝評議會專家反事實推理與情境壓力假設生成服務 (`CounterfactualReasoningService`)；在共識置信度 $\ge 0.70$ 時自動觸發，針對共識立場 (BUY/SELL/HOLD) 與產業特質生成 3 大極端反事實情境假設（利率突發暴升 +50 bps、雲端巨頭 Capex 砍單、地緣出口許可撤銷、空頭擁擠軋空等）；涵蓋 MACRO, GEOPOLITICAL, LIQUIDITY, IDIOSYNCRATIC 四大維度；自動編譯結構化 Markdown 反事實疫苗卡片與 3 項剛性防守查核點（結構性停損錨定、單日尾部虧損 $\le 2.5\%$、0.25x 分數凱利安全折減）注入 CIO 終審 Prompt；登錄 3 大動態配置項並暴露 `/api/v1/council/counterfactual/inoculate` RESTful API 端點。 | Antigravity |
 | 2026-10-05 | v9.19 | **Macro Surprise Index & Liquidity Beta Dampener (M8)**: 實裝動態宏觀經濟驚奇指數與流動性傳導乘數服務 (`MacroSurpriseService`)；追蹤 FRED 宏觀數據（CPI, FedFunds, NFP, GDP, 10Y2Y Spread）相對於市場預期之標準化 Z-Score 驚奇差；合成跨指標綜合宏觀驚奇指數 ($MSI \in [-3.5, +3.5]$)；建立 NORMAL、MODERATE_SURPRISE、HAWKISH_TIGHTENING_SHOCK 與 RECESSIONARY_SHOCK 四級狀態機；嚴重衝擊時動態阻尼壓縮目標 Beta 敞口至 0.40x~0.70x，並閉環向 D1 投組自適應智慧中樞注入 $+10\% \sim +15\%$ 防禦性現金擴增；登錄 4 大動態配置項並暴露 `/api/v1/adaptive-intelligence/macro/surprise` RESTful API 端點。 | Antigravity |
 | 2026-10-05 | v9.18 | **Dynamic Debate Termination & Marginal Information Gain (A5)**: 實裝評議會多輪辯論動態收斂提早終止服務 (`DynamicDebateTerminationService`)；計算前後輪次論點雙語（中英文詞元/字元 N-gram）語意 Sørensen–Dice 相似度 $\bar{S}_{\text{semantic}}$ 與專家立場轉變度 $\Delta \text{Stance}$；精算邊際資訊增益 $\Delta I = 0.60 \times (1 - \bar{S}_{\text{semantic}}) + 0.40 \times \min(1.0, 2.0 \times \Delta \text{Stance})$；實裝四級決策狀態機（`CONTINUE_DEBATE`、`CONVERGED_TERMINATION`、`DEADLOCK_TERMINATION`、`MAX_ROUNDS_REACHED`）；精算節省之 Token（每專家-輪 750 tokens）與延遲（每輪 4.5s）；登錄 5 大動態設定項並暴露 `/api/v1/council/debate/terminate-check` RESTful API 端點。 | Antigravity |
 | 2026-10-05 | v9.17 | **Intraday Liquidity Hole & Stop-Hunt Guard (E4)**: 實裝日內量價微結構流動性空洞與假突破獵殺防線服務 (`IntradayLiquidityHuntGuardService`)；即時計算盤口總深度相對滾動基準之深度枯竭比率 ($DDR = 1.0 - \text{Depth}_{\text{curr}}/\text{Depth}_{\text{base}}$) 與點差膨脹倍數 ($SER$)，精準鎖定流動性真空 (`LIQUIDITY_HOLE`)；追蹤關鍵技術點位之假突破穿透度、即時均值回歸吞沒比率與暴量倍數 ($VSR$)，精算綜合獵殺評分 ($SHS \in [0.0, 1.0]$) 以識破誘多/誘空掃蕩 (`HUNT_SWEEP_ALERT`)；建立 NORMAL、LIQUIDITY_HOLE、HUNT_SWEEP_ALERT 與 DEFENSIVE_PAUSE 四級防禦狀態機；閉環聯防 E1 智能訂單路由（強制轉為被動限價 `FORCE_PASSIVE_LIMIT` 或放棄假突破追單 `ABORT_BREAKOUT_CHASE`）與 P6 滑價補償器（動態注入 +15~35 bps 逆向選擇保護緩衝）；登錄 5 大動態配置項並暴露 `/api/v1/execution/guard/*` RESTful API 端點。 | Antigravity |
@@ -54,7 +55,7 @@ flowchart TD
         WAR --> PROV
     end
 
-    subgraph Orchestrator ["🧠 自適應調度中樞 (D1, A1~A5)"]
+    subgraph Orchestrator ["🧠 自適應調度中樞 (D1, A1~A6)"]
         D1["D1 統一投組自適應智慧聚合服務 (Health Score 0-100)"]
         HEALTH["健康評級判定 (OPTIMAL / BALANCED / CAUTION / CRITICAL)"]
         A1["A1 自適應評議會元學習閉環 (Laplace Win-Rate & Black Swan Veto)"]
@@ -62,6 +63,7 @@ flowchart TD
         A3["A3 評議會辯論記憶與決策歸因 (Vector Retrieval & Alpha Lessons)"]
         A4["A4 評議會多樣性熵值與群體思維守衛 (Shannon Entropy & Devil's Advocate)"]
         A5["A5 辯論動態終止與邊際增益 (Marginal Info Gain & 4-Stage State Machine)"]
+        A6["A6 專家反事實推理與情境壓力生成 (Counterfactual Inoculation & Checkpoints)"]
         COUNCIL["評議會專家群與 CIO 裁決 (Council Swarm & CIO)"]
         D1 --> HEALTH
         D1 --> A1
@@ -70,6 +72,7 @@ flowchart TD
         A3 --> COUNCIL
         COUNCIL <-->|熵值檢驗 & 魔鬼代言人| A4
         COUNCIL <-->|邊際增益 & 提早終止/升級| A5
+        COUNCIL <-->|反事實假說 & 終審檢驗| A6
     end
 
     subgraph RegimeRisk ["🔮 動態體制與極值防禦 (O1, O2)"]
@@ -143,6 +146,7 @@ flowchart TD
 無論你是決定產品領域的 PM、編寫代碼的開發者、還是規劃系統的架構師，請選擇對應的「降落傘 (Parachute)」進入深度文檔：
 
 ### 👑 產品經理 (Product Manager - Vision)
+- **[專家反事實推理與情境壓力假設生成](./03_Backend_Intelligence/專家反事實推理與情境壓力假設生成-Counterfactual-Reasoning.md)**: 評議會共識脆弱點逆向壓力測試、四大維度反事實情境假說合成與 CIO 終審剛性防禦檢查清單。
 - **[動態宏觀經濟驚奇指數與流動性傳導乘數](./03_Backend_Intelligence/動態宏觀經濟驚奇指數與流動性傳導乘數-Macro-Surprise-Index.md)**: 宏觀數據發布相對於市場預期之標準化驚奇差 (Z-Score)、鷹派緊縮與衰退收縮狀態機、流動性 Beta 阻尼乘數與 D1 現金緩衝動態擴充。
 - **[跨專家交互辯論輪次動態終止與邊際資訊增益](./03_Backend_Intelligence/跨專家交互辯論輪次動態終止與邊際資訊增益-Dynamic-Debate-Termination.md)**: 雙語 Dice 論點語意相似度衡量、邊際資訊增益 $\Delta I$ 精算、四級決策狀態機（收斂提前結束/僵局升級 CIO）與 Token/延遲成本即時節省。
 - **[產品需求規格總綱 (Master PRD)](./00_Product_Strategy/產品需求規格總綱-PRD-Master-System-Specs.md)**: 產品願景、使用者旅程、FR1–FR6、NFR1–NFR4 與 **PRD 至 SDD 架構映射矩陣**，可依此產出完全一致的系統設計。
@@ -169,6 +173,7 @@ flowchart TD
 *聚焦於快速上手開發、API 整合實踐、以及如何在測試覆蓋率 > 75% 的標準下貢獻代碼。*
 - **[快速啟動與操作指南](./06_SRE_Observability/快速啟動與操作指南-Quickstart-User-Guide.md)**: 如何在 5 分鐘內建置環境並透過 Docker Compose 啟動全端點。
 - **[環境設定與本地開發](./06_SRE_Observability/環境設定與本地開發-Environment-Local-Dev.md)**: 掌握 Python Async I/O 除錯技巧與本地端 VS Code 配置。
+- **[專家反事實推理與情境壓力假設生成](./03_Backend_Intelligence/專家反事實推理與情境壓力假設生成-Counterfactual-Reasoning.md)**: `CounterfactualReasoningService`、共識脆弱度反向假說生成、CIO Prompt 剛性注入與 `/api/v1/council/counterfactual/inoculate` RESTful 端點。
 - **[動態宏觀經濟驚奇指數與流動性傳導乘數](./03_Backend_Intelligence/動態宏觀經濟驚奇指數與流動性傳導乘數-Macro-Surprise-Index.md)**: `MacroSurpriseService`、FRED 標準化 Z-score 指標計算、四級宏觀衝擊狀態機、Beta 阻尼乘數與 `/api/v1/adaptive-intelligence/macro/surprise` RESTful 端點。
 - **[跨專家交互辯論輪次動態終止與邊際資訊增益](./03_Backend_Intelligence/跨專家交互辯論輪次動態終止與邊際資訊增益-Dynamic-Debate-Termination.md)**: `DynamicDebateTerminationService`、中英雙語 Dice 詞元比對、邊際資訊增益 $\Delta I$ 計算、四級決策狀態機與 `/api/v1/council/debate/terminate-check` RESTful 端點。
 - **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: `IntradayLiquidityCircuitBreakerService`、微秒級記憶體查表、點差/跳空/波動暴增判定、E1 SOR 阻斷集成、P3 雙向回調與 `/api/v1/execution/circuit-breaker/*` RESTful 端點。
@@ -205,6 +210,7 @@ flowchart TD
 
 ### 📐 架構師 (Architect - Blueprints)
 *聚焦於高併發系統設計、微服務邊界劃分、以及為何選擇如此混搭 (PostgreSQL + Redis + pgvector) 的數據庫拓樸。*
+- **[專家反事實推理與情境壓力假設生成](./03_Backend_Intelligence/專家反事實推理與情境壓力假設生成-Counterfactual-Reasoning.md)**: 認知壓力檢驗架構、多維反事實假說編譯引擎與 CIO 決策前反向疫苗剛性注入拓樸。
 - **[動態宏觀經濟驚奇指數與流動性傳導乘數](./03_Backend_Intelligence/動態宏觀經濟驚奇指數與流動性傳導乘數-Macro-Surprise-Index.md)**: 宏觀數據發布落差 (FRED) 與標準化 Z-Score 統計模型、Beta 阻尼自適應傳導閉環與防禦現金動態接管拓樸。
 - **[跨專家交互辯論輪次動態終止與邊際資訊增益](./03_Backend_Intelligence/跨專家交互辯論輪次動態終止與邊際資訊增益-Dynamic-Debate-Termination.md)**: 基於自然語言詞元 Sørensen–Dice 係數與資訊理論之多智能體在線對話收斂控制架構，防範無效循環並自動仲裁死鎖。
 - **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: 微秒級 (<1μs) 記憶體防護查表設計、全域 vs 標的級雙層狀態機、E1 SOR 拆單排程事前阻斷架構與 P3 雙向互動閉環。
@@ -250,11 +256,11 @@ flowchart TD
 ## 📊 專案技術指標 (Project Vitals)
 
 - **架構核心 (Quant Core)**: D1 統一調度器 + O1 貝氏 HMM + O2 極值理論 EVT + M1~M8 量化風控矩陣 + E1~E4 智能執行閉環 + P1~P7 策略防禦閉環 + UI1 戰情室
-- **智能體引擎 (AI Engine)**: 7-Agent Swarm (CIO, Sentiment, Fundamental, Valuation, Technical, Risk, Sentinel) + 自適應學習與防護 (A1~A5) + 3-Tier LLM 路由 (Advanced / Smart / Fast)
+- **智能體引擎 (AI Engine)**: 7-Agent Swarm (CIO, Sentiment, Fundamental, Valuation, Technical, Risk, Sentinel) + 自適應學習與防護 (A1~A6) + 3-Tier LLM 路由 (Advanced / Smart / Fast)
 - **前端技術棧 (Frontend)**: Next.js 16 (React 19) + TypeScript 5.x + Tailwind CSS + Recharts + SWR 30s 輪詢
 - **後端技術棧 (Backend)**: FastAPI 0.124 + Model Context Protocol (MCP) + Celery Beat + Pydantic V2
 - **資料儲存拓樸 (Data Tier)**: PostgreSQL 16 + pgvector (關聯與向量) + Redis 7 (語意快取與即時狀態) + Shadow Ledger (紙上帳本)
-- **交付與測試品質 (QA Gates)**: 100% Dockerized Turnkey Deployment, 425+ 核心測試通過, Vitest 35 項全綠, Bandit SAST 零漏洞
+- **交付與測試品質 (QA Gates)**: 100% Dockerized Turnkey Deployment, 432+ 核心測試通過, Vitest 35 項全綠, Bandit SAST 零漏洞
 
 ---
 *欲瀏覽完整文件清單，請使用左側導引列 (Sidebar)。如有需要查看歷史文檔，請參閱 [封存-Archive](./Archive/Legacy-Root/WIKI_INDEX.md)。*
