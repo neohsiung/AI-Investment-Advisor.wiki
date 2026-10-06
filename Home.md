@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-06 | v9.23 | **Dynamic Order Lifecycle Guard & Ghost Order Reconciliation Engine (E5)**: 實裝動態訂單生命週期守衛與非同步對賬引擎 (`OrderReconciliationService`, `OrderInflightLockService`)；徹底終結 eToro 頻繁 `unknown` 幽靈訂單警告，實裝指數退避重試與持倉交叉核驗 (`broker.get_positions()`) 推斷撮合成交或標記 `unresolved` 自動結案；實裝雙層標的在途鎖 (Redis + 本地記憶體互斥降級) 阻斷跨行程重複送單；實裝日內過度交易節流閥 (24h Flip-Flop Cooldown) 與最低調倉權重門檻 (`min_rebalance_hurdle_pct = 3%`)，杜絕頻繁微調倉，將月週轉率從 700% 降回健康之 30%~50%；修復持倉平倉對賬價格回退機制與自癒歷史 8 筆 0 元平倉資料，恢復正確買入成本與損益計算；464 核心測試全綠通過。 | Antigravity |
 | 2026-10-05 | v9.22 | **Market Intelligence Resilient JSON Parser & Prompt Hardening**: 修復盤前市場情報簡報在遭遇具備思考鏈或前置論述之推理模型時之解析崩潰；於 `IntelligenceService` 實裝多階強固解析管線（移除 `<think>` 思考標籤、倒序提取 Markdown 程式碼區塊、擷取外層大括號、正則容錯修復尾隨逗號與欄位啟發式救援）；加固 System/User Prompt 約束杜絕英文思考草稿輸出；杜絕將 `We need to produce JSON...` 等底層工程錯誤洩漏至推播頻道；單元測試擴展至 8 項全綠，核心回歸達 447 項通過。 | Antigravity |
 | 2026-10-05 | v9.21 | **Cross-Market Contagion & Inter-Asset Transmission (A7)**: 實裝跨市場連鎖傳導與資產外溢分析服務 (`CrossMarketContagionService`)；建模 RATES_YIELD_CURVE（長短端美債利差與折現率）、FX_LIQUIDITY（美元指數 DXY 與離岸流動性）、COMMODITIES_ENERGY（布蘭特原油與通膨成本）及 CREDIT_VOLATILITY（VIX 恐慌與高收益債利差）四大傳導渠道；配置板塊自適應敏感度矩陣（科技、半導體、能源、金融、消費等）；建立 BENIGN、DIVERGENT、ACUTE_SPILLOVER 與 SYSTEMIC_CONTAGION 四級體制狀態機；自動生成 CIO 宏觀對沖避險覆蓋建議與結構化 Markdown 審查卡片；登錄 3 大動態設定項並暴露 `/api/v1/council/contagion/assess` RESTful API 端點。 | Antigravity |
 | 2026-10-05 | v9.20 | **Counterfactual Reasoning & Stress Scenario Generation (A6)**: 實裝評議會專家反事實推理與情境壓力假設生成服務 (`CounterfactualReasoningService`)；在共識置信度 $\ge 0.70$ 時自動觸發，針對共識立場 (BUY/SELL/HOLD) 與產業特質生成 3 大極端反事實情境假設（利率突發暴升 +50 bps、雲端巨頭 Capex 砍單、地緣出口許可撤銷、空頭擁擠軋空等）；涵蓋 MACRO, GEOPOLITICAL, LIQUIDITY, IDIOSYNCRATIC 四大維度；自動編譯結構化 Markdown 反事實疫苗卡片與 3 項剛性防守查核點（結構性停損錨定、單日尾部虧損 $\le 2.5\%$、0.25x 分數凱利安全折減）注入 CIO 終審 Prompt；登錄 3 大動態配置項並暴露 `/api/v1/council/counterfactual/inoculate` RESTful API 端點。 | Antigravity |
@@ -96,11 +97,12 @@ flowchart TD
         P4["P4 模擬退火超參數演化 (Walk-Forward WFO >= 0.55)"]
     end
 
-    subgraph Execution ["⚡ 智能執行與微觀閉環 (E1~E4, P1~P3, P5~P7)"]
+    subgraph Execution ["⚡ 智能執行與微觀閉環 (E1~E5, P1~P3, P5~P7)"]
         E1["E1 智能訂單路由 (ADV20 1.5% + TWAP/VWAP 隨機拆單)"]
         E2["E2 實施缺口歸因分解 & 在線 Almgren-Chriss 校準"]
         E3["E3 訂單簿深度失衡與毒性流偵測 (OBI & VPIN <1μs)"]
         E4["E4 微結構空洞與獵殺防線 (Liquidity Hole & Hunt Guard)"]
+        E5["E5 訂單生命週期守衛與非同步對賬 (In-Flight Lock & Churn Throttler)"]
         P1["P1 主力籌碼支撐 (AVWAP/POC) & 券商原生雙軌 TSL"]
         P2["P2 影子交易紙上驗證軌道 (7-14天實盤緩衝畢業門檻)"]
         P3["P3 雙向推播戰情中心 (Telegram / Slack 行控按鈕)"]
@@ -110,7 +112,7 @@ flowchart TD
     end
 
     subgraph Storage ["💾 記憶與混合資料儲存 (Hybrid Storage)"]
-        REDIS[("Redis 7 (語意快取 & 實時行情)")]
+        REDIS[("Redis 7 (語意快取 & 實時行情 & 在途鎖)")]
         PG[("PostgreSQL 16 + pgvector (關聯結構 & 向量檢索)")]
         SHADOW[("Shadow Ledger (影子紙上帳本)")]
     end
@@ -131,6 +133,9 @@ flowchart TD
     E3 -->|額外滑價倍數加成| P6
     E4 -->|流動性真空延遲 & 被動限價| E1
     E4 -->|假突破逆向滑價緩衝加成| P6
+    E1 --> E5
+    E5 --> Broker[("eToro / IBKR 券商下單介面")]
+    E5 <--> Storage
     P7 -.->|熔斷推播戰情卡| P3
     P7 -.->|熔斷事件通知回調| M7
     M7 -->|受波及滑價乘數擴增| P6
@@ -139,7 +144,6 @@ flowchart TD
     P2 --> P5
     P5 --> P6
     P5 --> E1
-    E1 --> Broker[("eToro / IBKR 券商下單介面")]
     D1 <--> Storage
 ```
 
@@ -154,6 +158,7 @@ flowchart TD
 - **[專家反事實推理與情境壓力假設生成](./03_Backend_Intelligence/專家反事實推理與情境壓力假設生成-Counterfactual-Reasoning.md)**: 評議會共識脆弱點逆向壓力測試、四大維度反事實情境假說合成與 CIO 終審剛性防禦檢查清單。
 - **[動態宏觀經濟驚奇指數與流動性傳導乘數](./03_Backend_Intelligence/動態宏觀經濟驚奇指數與流動性傳導乘數-Macro-Surprise-Index.md)**: 宏觀數據發布相對於市場預期之標準化驚奇差 (Z-Score)、鷹派緊縮與衰退收縮狀態機、流動性 Beta 阻尼乘數與 D1 現金緩衝動態擴充。
 - **[跨專家交互辯論輪次動態終止與邊際資訊增益](./03_Backend_Intelligence/跨專家交互辯論輪次動態終止與邊際資訊增益-Dynamic-Debate-Termination.md)**: 雙語 Dice 論點語意相似度衡量、邊際資訊增益 $\Delta I$ 精算、四級決策狀態機（收斂提前結束/僵局升級 CIO）與 Token/延遲成本即時節省。
+- **[動態訂單生命週期守衛與非同步對賬引擎](./03_Backend_Intelligence/動態訂單生命週期守衛與非同步對賬引擎-Order-Lifecycle-Reconciliation.md)**: 徹底根除 eToro/券商端幽靈訂單 (Ghost Orders)、標的級在途鎖 (In-Flight Lock)、日內過度交易節流閥 (24h Churn Throttler)、最低調倉門檻 (3% Hurdle) 與零價格成交歷史自癒修正。
 - **[產品需求規格總綱 (Master PRD)](./00_Product_Strategy/產品需求規格總綱-PRD-Master-System-Specs.md)**: 產品願景、使用者旅程、FR1–FR6、NFR1–NFR4 與 **PRD 至 SDD 架構映射矩陣**，可依此產出完全一致的系統設計。
 - **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: 盤中微秒級點差突增、瞬時跳空閃崩與波動率暴增監控，E1 SOR 拆單排程阻斷與 P3 行動卡片一鍵解除/防守現金。
 - **[動態跨資產波動率傳染矩陣與防禦防護](./03_Backend_Intelligence/動態跨資產波動率傳染矩陣與防禦防護-Cross-Asset-Volatility-Spillover.md)**: 多標的協同防禦、相關性與同產業合成傳染強度、時間指數半衰期平穩衰減、P6 滑價補償乘數提升與 M1/D1 投組防禦現金動態擴充。
@@ -182,6 +187,7 @@ flowchart TD
 - **[專家反事實推理與情境壓力假設生成](./03_Backend_Intelligence/專家反事實推理與情境壓力假設生成-Counterfactual-Reasoning.md)**: `CounterfactualReasoningService`、共識脆弱度反向假說生成、CIO Prompt 剛性注入與 `/api/v1/council/counterfactual/inoculate` RESTful 端點。
 - **[動態宏觀經濟驚奇指數與流動性傳導乘數](./03_Backend_Intelligence/動態宏觀經濟驚奇指數與流動性傳導乘數-Macro-Surprise-Index.md)**: `MacroSurpriseService`、FRED 標準化 Z-score 指標計算、四級宏觀衝擊狀態機、Beta 阻尼乘數與 `/api/v1/adaptive-intelligence/macro/surprise` RESTful 端點。
 - **[跨專家交互辯論輪次動態終止與邊際資訊增益](./03_Backend_Intelligence/跨專家交互辯論輪次動態終止與邊際資訊增益-Dynamic-Debate-Termination.md)**: `DynamicDebateTerminationService`、中英雙語 Dice 詞元比對、邊際資訊增益 $\Delta I$ 計算、四級決策狀態機與 `/api/v1/council/debate/terminate-check` RESTful 端點。
+- **[動態訂單生命週期守衛與非同步對賬引擎](./03_Backend_Intelligence/動態訂單生命週期守衛與非同步對賬引擎-Order-Lifecycle-Reconciliation.md)**: `OrderInFlightLockService`、`OrderReconciliationService`、Redis+本地記憶體雙層標的鎖、24h 翻轉防抖、最低換手門檻 (3%) 與歷史 0 元平倉修復演算法。
 - **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: `IntradayLiquidityCircuitBreakerService`、微秒級記憶體查表、點差/跳空/波動暴增判定、E1 SOR 阻斷集成、P3 雙向回調與 `/api/v1/execution/circuit-breaker/*` RESTful 端點。
 - **[動態跨資產波動率傳染矩陣與防禦防護](./03_Backend_Intelligence/動態跨資產波動率傳染矩陣與防禦防護-Cross-Asset-Volatility-Spillover.md)**: `CrossAssetVolatilitySpilloverService`、相關性與同產業合成傳染強度、時間指數半衰期平穩衰減、P7 監聽訂閱回調、P6 滑價補償乘數整合、M1/D1 投組防禦現金注入與 `/api/v1/execution/circuit-breaker/spillover` RESTful 端點。
 - **[訂單簿深度失衡與毒性流偵測器](./03_Backend_Intelligence/訂單簿深度失衡與毒性流偵測器-Order-Book-Imbalance-VPIN.md)**: `OrderBookToxicityDetectorService`、VPIN 交易量時鐘切分、Tick Rule 買賣方向分類、OBI 盤口掛單失衡計算、E1 前置阻斷 (`TOXICITY_HALTED`) 與 `/api/v1/execution/orderbook/*` RESTful 端點。
@@ -220,6 +226,7 @@ flowchart TD
 - **[專家反事實推理與情境壓力假設生成](./03_Backend_Intelligence/專家反事實推理與情境壓力假設生成-Counterfactual-Reasoning.md)**: 認知壓力檢驗架構、多維反事實假說編譯引擎與 CIO 決策前反向疫苗剛性注入拓樸。
 - **[動態宏觀經濟驚奇指數與流動性傳導乘數](./03_Backend_Intelligence/動態宏觀經濟驚奇指數與流動性傳導乘數-Macro-Surprise-Index.md)**: 宏觀數據發布落差 (FRED) 與標準化 Z-Score 統計模型、Beta 阻尼自適應傳導閉環與防禦現金動態接管拓樸。
 - **[跨專家交互辯論輪次動態終止與邊際資訊增益](./03_Backend_Intelligence/跨專家交互辯論輪次動態終止與邊際資訊增益-Dynamic-Debate-Termination.md)**: 基於自然語言詞元 Sørensen–Dice 係數與資訊理論之多智能體在線對話收斂控制架構，防範無效循環並自動仲裁死鎖。
+- **[動態訂單生命週期守衛與非同步對賬引擎](./03_Backend_Intelligence/動態訂單生命週期守衛與非同步對賬引擎-Order-Lifecycle-Reconciliation.md)**: 雙層分布式在途鎖 (Redis + 本地降級)、未知掛單推斷狀態機、交叉核驗超時降級釋放、與防止持倉雙向高頻摩擦的防抖架構。
 - **[盤中流動性衝擊與自適應緊急熔斷器](./03_Backend_Intelligence/盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker.md)**: 微秒級 (<1μs) 記憶體防護查表設計、全域 vs 標的級雙層狀態機、E1 SOR 拆單排程事前阻斷架構與 P3 雙向互動閉環。
 - **[動態跨資產波動率傳染矩陣與防禦防護](./03_Backend_Intelligence/動態跨資產波動率傳染矩陣與防禦防護-Cross-Asset-Volatility-Spillover.md)**: 跨資產流動性衝擊傳播模型、時間指數半衰期遞減與自適應復原機制、微觀執行層 (P6) 與投組總成層 (M1/D1) 雙重閉環防禦拓樸。
 - **[訂單簿深度失衡與毒性流偵測器](./03_Backend_Intelligence/訂單簿深度失衡與毒性流偵測器-Order-Book-Imbalance-VPIN.md)**: 交易量時鐘切分與滑動視窗 VPIN 毒性計算、盤口 OBI 掛單失衡前瞻防禦、微觀執行層事前阻斷 (`TOXICITY_HALTED`) 與閉環滑價補償乘數加成。

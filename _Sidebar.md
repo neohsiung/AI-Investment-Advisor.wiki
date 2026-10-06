@@ -81,6 +81,7 @@
 - [[即時訂單執行監控與成交回報反饋-Order-Execution-Feedback|E2 即時執行監控與實施缺口反饋 (Execution Feedback)]] ⚡ 🆕
 - [[訂單簿深度失衡與毒性流偵測器-Order-Book-Imbalance-VPIN|E3 訂單簿深度失衡與毒性流偵測 (Order Book & VPIN)]] ⚡ 🆕
 - [[日內量價微結構流動性空洞與假突破獵殺防線-Intraday-Liquidity-Hunt-Guard|E4 微結構流動性空洞與假突破獵殺防線 (Liquidity Hole & Hunt Guard)]] ⚡ 🆕
+- [[動態訂單生命週期守衛與非同步對賬引擎-Order-Lifecycle-Reconciliation|E5 動態訂單生命週期守衛與非同步對賬引擎 (Order Lifecycle & Reconciliation)]] 🛡️ 🆕
 - [[主力籌碼支撐與移動停損-Smart-Money-Cost-Basis-Trailing-Stop|P1 主力籌碼成本支撐與移動停損 (Smart Money Support)]] 🛡️ 🆕
 - [[影子交易與紙上驗證軌道-Shadow-Ledger-Validation-Track|P2 影子交易與紙上驗證軌道 (Shadow Ledger)]] 🛡️ 🆕
 - [[即時戰情中心與互動推播-Actionable-Alert-Hub|P3 即時戰情中心與互動推播 (Actionable Alerts)]] 🚨 🆕
