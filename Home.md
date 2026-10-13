@@ -280,6 +280,7 @@ flowchart TD
 
 ### 🛡️ 維護者 (Maintainer - Governance)
 *確保所有程式碼提交與知識累積符合最高標準，負責資安基線、依賴項審計與效能監控。*
+- **[Agent 開發與防錯指南](./05_Quality_Assurance/Agent開發與防錯指南-Agent-Development-Safeguards.md)**: 建立單一風控真理閘門、防禦性元組解包、跨渠道通知標準化、0-LLM 推理成本門檻與 Wiki 雙向同步五大剛性規範。
 - **[外部服務配額守衛](./06_SRE_Observability/外部服務配額守衛-External-Quota-Governor.md)**: 外部相依服務（Polygon, FRED, Tavily, eToro, LiteLLM）60% 利用率剛性上限與 40% 安全彈性空間治理。
 - **[單機自架手冊 (Self-Hosting Guide)](./06_SRE_Observability/單機自架手冊-Self-Hosting-Guide.md)**: 純單機 Docker Compose 離線架設、資源門檻與一鍵部署操作指引。
 - **[零外洩資料脫敏架構 (Zero-Leakage Sanitizer)](./05_Quality_Assurance/零外洩資料脫敏架構-Zero-Leakage-Sanitizer.md)**: 零日誌外洩、金融機敏資訊雜湊與雙向密鑰置換防護。
