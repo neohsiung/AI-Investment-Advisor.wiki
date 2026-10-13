@@ -169,6 +169,10 @@ flowchart TD
 無論你是決定產品領域的 PM、編寫代碼的開發者、還是規劃系統的架構師，請選擇對應的「降落傘 (Parachute)」進入深度文檔：
 
 ### 👑 產品經理 (Product Manager - Vision)
+- **[硬性代幣預算熔斷與零-LLM全閉環守衛](./03_Backend_Intelligence/硬性代幣預算熔斷與零-LLM全閉環守衛-Hard-Token-Budget-Guard.md)**: 建立每日 $0.10 / 每月 $2.50 硬性代幣預算熔斷器，Sentinel 每 10 分鐘巡航與例行調倉 100% 數理化，保衛年化淨超額打贏大盤 10%。
+- **[盤中動態追單與尾盤動能吸籌接管](./03_Backend_Intelligence/盤中動態追單與尾盤動能吸籌接管-Order-Stalking-and-MOC.md)**: 14:00 EST 盤中多頭標的動態追單貼近均價，15:50 EST 尾盤 MOC 強制接管吸籌，徹底消滅超額現金拖累損耗。
+- **[實時淨Alpha歸因與現金拖累量化引擎](./03_Backend_Intelligence/實時淨Alpha歸因與現金拖累量化引擎-Net-Alpha-Attribution.md)**: 扣除模型花費與 SaaS 訂閱精算淨 Alpha，量化閒置現金機會成本與五級健康度。
+- **[階梯掛單盤中撮合成交與持倉接管閉環](./03_Backend_Intelligence/階梯掛單盤中撮合成交與持倉接管閉環-Staggered-Fill-Lifecycle.md)**: 平日盤中每 15 分鐘定時撮合對帳，成交後自動掛載 ATR 停損點並移交 Sentinel 守護。
 - **[統一中央風控閘門與自適應熔斷架構](./01_System_Architecture/統一中央風控閘門與自適應熔斷架構-Unified-Risk-Gateway.md)**: 收斂分散式防護檢查，建立事前風控單一來源 (Single Source of Truth)，涵蓋開盤跳空價差、跳躍擴散、財報黑名單日曆與全域回撤連續虧損熔斷 (Circuit Breaker)。
 - **[訊息與通知排版規範](./01_System_Architecture/訊息與通知排版規範-Notification-Formatting-Guide.md)**: 統一 Telegram HTML 與 Email 雙渠道排版格式相容性 (`nl2br`)，確立雙向行動卡片按鈕與快捷指令規範。
 - **[宏觀突發事件因果圖譜避險](./03_Backend_Intelligence/宏觀突發事件因果圖譜避險-Macro-Event-Causal-Graph.md)**: 突發地緣政治、非農數據與意外加息等宏觀劇震事件快速因果推演，阻斷高脆弱度標的開倉。

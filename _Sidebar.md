@@ -81,6 +81,7 @@
 - [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|M1 動態波動平價與體制現金防線 (Volatility Targeting)]] 🛡️ 🆕
 
 ### ⚡ 微觀執行與交易保護 (Execution & Trade Protection)
+- [[盤中動態追單與尾盤動能吸籌接管-Order-Stalking-and-MOC|盤中動態追單與尾盤動能吸籌接管 (Order Stalking & MOC)]] 🏹 🆕
 - [[實時淨Alpha歸因與現金拖累量化引擎-Net-Alpha-Attribution|實時淨 Alpha 歸因與現金拖累量化引擎 (Net Alpha Attribution)]] 📊 🆕
 - [[階梯掛單盤中撮合成交與持倉接管閉環-Staggered-Fill-Lifecycle|階梯掛單盤中撮合成交與持倉接管閉環 (Staggered Fill Lifecycle)]] 🎯 🆕
 - [[主力支撐階梯限價吸籌引擎-Staggered-Limit-Buying|主力支撐階梯限價吸籌引擎 (Staggered Limit Buying)]] 🎯 🆕
@@ -100,6 +101,7 @@
 - [[碎股交易與再平衡-Fractional-Trading-Rebalance|碎股交易與再平衡 (Fractional Trading)]]
 
 ### 🤖 智能體協同與 LLM 治理 (Agent Swarm & LLM Governance)
+- [[硬性代幣預算熔斷與零-LLM全閉環守衛-Hard-Token-Budget-Guard|硬性代幣預算熔斷與零-LLM全閉環守衛 (Hard Token Budget Guard)]] 💰 🆕
 - [[推理成本收益門檻閘門-Inference-Hurdle-Gate|推理成本收益門檻閘門 (Inference Hurdle Gate)]] 💰 🆕
 - [[LLM模型分層最佳化規劃-LLM-Tier-Optimization-Plan|LLM 模型分層最佳化規劃 (LLM Tier Plan)]] 🛠️ 🆕
 - [[動態模型分層路由-Dynamic-Tier-Routing|動態模型分層路由 (Dynamic Tier Routing)]]
