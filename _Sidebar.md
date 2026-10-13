@@ -19,8 +19,11 @@
 - [[標的池管理架構-Ticker-Universe-Architecture|標的池管理架構 (Ticker Universe Architecture)]]
 
 ## 🏗️ 系統架構 (System Architecture)
+- [[統一中央風控閘門與自適應熔斷架構-Unified-Risk-Gateway|統一中央風控閘門與自適應熔斷架構 (Unified Risk Gateway)]] 🛡️ 🆕
+- [[訊息與通知排版規範-Notification-Formatting-Guide|訊息與通知排版規範 (Notification Formatting Guide)]] 🔔 🆕
 - [[ADR-008-條件裁決引擎架構-Reflex-Arbiter-Architecture|ADR-008 條件裁決引擎架構 (Reflex Arbiter)]] 🏛️ 🆕
 - [[Agent骨架-Agent-Skeleton|Agent 骨架 (Agent Skeleton)]]
+
 - [[DAG工作流引擎架構-DAG-Workflow-Engine|DAG 工作流引擎架構 (DAG Workflow Engine)]]
 - [[通知管線重構-Notification-Pipeline-Refactor|通知管線重構 (Notification Pipeline Refactor)]]
 - [[LLM管理服務-LLM-Infrastructure|LLM 管理服務 (LLM Infrastructure)]]
@@ -66,7 +69,8 @@
 - [[策略自動演化回測與參數網格退火-Strategy-Auto-Evolution|P4 策略自動演化回測與參數退火 (Strategy Evolution)]] 🧬 🆕
 - [[量化策略契約與演化生命週期-Strategy-Lifecycle-Evolution|量化策略契約與演化生命週期 (Strategy Lifecycle)]] 🏛️ 🆕
 
-### 🛡️ 量化風控與多因子引擎 (Quantitative Engines M1–M8)
+### 🛡️ 量化風控與多因子引擎 (Quantitative Engines M1–M9)
+- [[宏觀突發事件因果圖譜避險-Macro-Event-Causal-Graph|M9 宏觀突發事件因果圖譜避險 (Macro Event Causal Graph)]] 🌐 🆕
 - [[動態宏觀經濟驚奇指數與流動性傳導乘數-Macro-Surprise-Index|M8 動態宏觀驚奇指數與流動性傳導 (Macro Surprise Index)]] 📊 🆕
 - [[動態跨資產波動率傳染矩陣與防禦防護-Cross-Asset-Volatility-Spillover|M7 動態跨資產波動率傳染矩陣 (Cross-Asset Spillover Shielder)]] 🛡️ 🆕
 - [[體制感知動態多因子Alpha融合-Dynamic-Multi-Factor-Ensemble|M6 體制感知動態五因子 Alpha 融合 (Multi-Factor)]] 🚀 🆕
@@ -92,10 +96,12 @@
 - [[碎股交易與再平衡-Fractional-Trading-Rebalance|碎股交易與再平衡 (Fractional Trading)]]
 
 ### 🤖 智能體協同與 LLM 治理 (Agent Swarm & LLM Governance)
+- [[推理成本收益門檻閘門-Inference-Hurdle-Gate|推理成本收益門檻閘門 (Inference Hurdle Gate)]] 💰 🆕
 - [[LLM模型分層最佳化規劃-LLM-Tier-Optimization-Plan|LLM 模型分層最佳化規劃 (LLM Tier Plan)]] 🛠️ 🆕
 - [[動態模型分層路由-Dynamic-Tier-Routing|動態模型分層路由 (Dynamic Tier Routing)]]
 - [[企業級LLM路由與容錯-Enterprise-LLM-Routing|企業級 LLM 路由與容錯 (Enterprise LLM)]]
 - [[LLM成本追蹤與模型分層-LLM-Cost-Tracking|LLM 成本追蹤 (LLM Cost Tracking)]]
+
 - [[Gamma成本優化規劃-Gamma-Cost-Optimization-Plan|Gamma 成本優化規劃]]
 - [[多提供商LLM架構概覽-Multi-Provider-LLM-Overview|多提供商 LLM 架構概覽]]
 - [[多模型多提供商設計-Multi-Provider-Multi-Model-Design|多模型多提供商設計]]

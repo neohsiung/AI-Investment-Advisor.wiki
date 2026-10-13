@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-13 | v9.24 | **Unified Risk Gateway & Inference Cost-Benefit Hurdle Architecture (Phase 37-39)**: 建立統一中央風控閘門 (`UnifiedRiskGatewayService`)，徹底收斂 `BatchCashDeploymentService` 與 `AutomatedTradingService` 的分散式重複風控檢查，建立事前風控單一來源 (Single Source of Truth)；深度集成開盤價差過濾 (修復 tuple 解包 Bug)、Merton 跳躍擴散、財報黑名單日曆、微觀流動性黑洞與全域回撤連續虧損熔斷 (Circuit Breaker)；嚴格遵循 BUY 買單 Fail-Closed 與 SELL 出場 Fail-Open；打通推理成本收益門檻閘門 (`InferenceHurdleGateService`)，對小額訂單實施 0-LLM 快速通行，杜絕高額 Token 吞噬 Alpha；建立宏觀突發事件因果圖譜 (`MacroEventCausalGraphService`)；統一 Email 與 Telegram 排版規範 (修復 Email 換行折疊 `nl2br` 與雙向 Actionable Alert 按鈕)；615+ 回歸測試全綠通過。 | Antigravity |
 | 2026-10-06 | v9.23 | **Dynamic Order Lifecycle Guard & Ghost Order Reconciliation Engine (E5)**: 實裝動態訂單生命週期守衛與非同步對賬引擎 (`OrderReconciliationService`, `OrderInflightLockService`)；徹底終結 eToro 頻繁 `unknown` 幽靈訂單警告，實裝指數退避重試與持倉交叉核驗 (`broker.get_positions()`) 推斷撮合成交或標記 `unresolved` 自動結案；實裝雙層標的在途鎖 (Redis + 本地記憶體互斥降級) 阻斷跨行程重複送單；實裝日內過度交易節流閥 (24h Flip-Flop Cooldown) 與最低調倉權重門檻 (`min_rebalance_hurdle_pct = 3%`)，杜絕頻繁微調倉，將月週轉率從 700% 降回健康之 30%~50%；修復持倉平倉對賬價格回退機制與自癒歷史 8 筆 0 元平倉資料，恢復正確買入成本與損益計算；464 核心測試全綠通過。 | Antigravity |
 | 2026-10-05 | v9.22 | **Market Intelligence Resilient JSON Parser & Prompt Hardening**: 修復盤前市場情報簡報在遭遇具備思考鏈或前置論述之推理模型時之解析崩潰；於 `IntelligenceService` 實裝多階強固解析管線（移除 `<think>` 思考標籤、倒序提取 Markdown 程式碼區塊、擷取外層大括號、正則容錯修復尾隨逗號與欄位啟發式救援）；加固 System/User Prompt 約束杜絕英文思考草稿輸出；杜絕將 `We need to produce JSON...` 等底層工程錯誤洩漏至推播頻道；單元測試擴展至 8 項全綠，核心回歸達 447 項通過。 | Antigravity |
 | 2026-10-05 | v9.21 | **Cross-Market Contagion & Inter-Asset Transmission (A7)**: 實裝跨市場連鎖傳導與資產外溢分析服務 (`CrossMarketContagionService`)；建模 RATES_YIELD_CURVE（長短端美債利差與折現率）、FX_LIQUIDITY（美元指數 DXY 與離岸流動性）、COMMODITIES_ENERGY（布蘭特原油與通膨成本）及 CREDIT_VOLATILITY（VIX 恐慌與高收益債利差）四大傳導渠道；配置板塊自適應敏感度矩陣（科技、半導體、能源、金融、消費等）；建立 BENIGN、DIVERGENT、ACUTE_SPILLOVER 與 SYSTEMIC_CONTAGION 四級體制狀態機；自動生成 CIO 宏觀對沖避險覆蓋建議與結構化 Markdown 審查卡片；登錄 3 大動態設定項並暴露 `/api/v1/council/contagion/assess` RESTful API 端點。 | Antigravity |
@@ -51,24 +52,24 @@ Welcome to the **AI Investment Advisor** knowledge portal—a production-ready a
 ```mermaid
 flowchart TD
     subgraph UI ["🎨 前端戰情室層 (Next.js 16 + React 19)"]
-        WAR["UI1 自適應風控戰情室 (/adaptive)"]
-        RADAR["五維健康雷達視覺化 (Recharts RadarChart + A11y Table)"]
-        PROV["真實度儀表 (Zero Fabricated Data Badges: Holdings/Macro/Tail)"]
+        WAR["UI1 自適應風控戰情室 (/adaptive)]"]
+        RADAR["五維健康雷達視覺化 (Recharts RadarChart + A11y Table)]"]
+        PROV["真實度儀表 (Zero Fabricated Data Badges: Holdings/Macro/Tail)]"]
         WAR --> RADAR
         WAR --> PROV
     end
 
     subgraph Orchestrator ["🧠 自適應調度中樞 (D1, A1~A7)"]
-        D1["D1 統一投組自適應智慧聚合服務 (Health Score 0-100)"]
-        HEALTH["健康評級判定 (OPTIMAL / BALANCED / CAUTION / CRITICAL)"]
-        A1["A1 自適應評議會元學習閉環 (Laplace Win-Rate & Black Swan Veto)"]
-        A2["A2 在線認知盲區偵測與反省校準 (Streak Bias & Reflection Constraints)"]
-        A3["A3 評議會辯論記憶與決策歸因 (Vector Retrieval & Alpha Lessons)"]
-        A4["A4 評議會多樣性熵值與群體思維守衛 (Shannon Entropy & Devil's Advocate)"]
-        A5["A5 辯論動態終止與邊際增益 (Marginal Info Gain & 4-Stage State Machine)"]
-        A6["A6 專家反事實推理與情境壓力生成 (Counterfactual Inoculation & Checkpoints)"]
-        A7["A7 跨市場連鎖傳導與資產外溢 (Cross-Market Contagion & Overlays)"]
-        COUNCIL["評議會專家群與 CIO 裁決 (Council Swarm & CIO)"]
+        D1["D1 統一投組自適應智慧聚合服務 (Health Score 0-100)]"]
+        HEALTH["健康評級判定 (OPTIMAL / BALANCED / CAUTION / CRITICAL)]"]
+        A1["A1 自適應評議會元學習閉環 (Laplace Win-Rate & Black Swan Veto)]"]
+        A2["A2 在線認知盲區偵測與反省校準 (Streak Bias & Reflection Constraints)]"]
+        A3["A3 評議會辯論記憶與決策歸因 (Vector Retrieval & Alpha Lessons)]"]
+        A4["A4 評議會多樣性熵值與群體思維守衛 (Shannon Entropy & Devil's Advocate)]"]
+        A5["A5 辯論動態終止與邊際增益 (Marginal Info Gain & 4-Stage State Machine)]"]
+        A6["A6 專家反事實推理與情境壓力生成 (Counterfactual Inoculation & Checkpoints)]"]
+        A7["A7 跨市場連鎖傳導與資產外溢 (Cross-Market Contagion & Overlays)]"]
+        COUNCIL["評議會專家群與 CIO 裁決 (Council Swarm & CIO)]"]
         D1 --> HEALTH
         D1 --> A1
         A1 --> COUNCIL
@@ -81,34 +82,42 @@ flowchart TD
     end
 
     subgraph RegimeRisk ["🔮 動態體制與極值防禦 (O1, O2)"]
-        O1["O1 貝氏 HMM 動態體制轉移 (Continuous Nowcasting & Soft Blending)"]
-        O2["O2 極值理論黑天鵝外推 (EVT POT + GPD 99.9% VaR/CVaR)"]
+        O1["O1 貝氏 HMM 動態體制轉移 (Continuous Nowcasting & Soft Blending)]"]
+        O2["O2 極值理論黑天鵝外推 (EVT POT + GPD 99.9% VaR/CVaR)]"]
     end
 
-    subgraph QuantEngines ["📊 多維量化分析與演化引擎 (M1~M8, P4)"]
-        M1["M1 動態波動率平價 (ERC 14% Cap & 現金防線)"]
-        M2["M2 相關性分群聚類 (30% Cluster Cap) & Beta 阻尼"]
-        M3["M3 換庫機會成本門檻 (2.5x 摩擦) & Alpha 衰減保護"]
-        M4["M4 凱利部位定價 (0.25 f*) & 逐日多資產回測"]
-        M5["M5 四大情境壓力測試 & 1000次 GBM 蒙地卡羅"]
-        M6["M6 體制感知動態五因子 Alpha 融合"]
-        M7["M7 跨資產波動率傳染矩陣 (Cross-Asset Spillover Shielder)"]
-        M8["M8 宏觀驚奇指數與流動性傳導 (Macro Surprise & Beta Dampener)"]
-        P4["P4 模擬退火超參數演化 (Walk-Forward WFO >= 0.55)"]
+    subgraph QuantEngines ["📊 多維量化分析與演化引擎 (M1~M9, P4)"]
+        M1["M1 動態波動率平價 (ERC 14% Cap & 現金防線)]"]
+        M2["M2 相關性分群聚類 (30% Cluster Cap) & Beta 阻尼]"]
+        M3["M3 換庫機會成本門檻 (2.5x 摩擦) & Alpha 衰減保護]"]
+        M4["M4 凱利部位定價 (0.25 f*) & 逐日多資產回測]"]
+        M5["M5 四大情境壓力測試 & 1000次 GBM 蒙地卡羅]"]
+        M6["M6 體制感知動態五因子 Alpha 融合]"]
+        M7["M7 跨資產波動率傳染矩陣 (Cross-Asset Spillover Shielder)]"]
+        M8["M8 宏觀驚奇指數與流動性傳導 (Macro Surprise & Beta Dampener)]"]
+        M9["M9 宏觀突發事件因果圖譜避險 (Macro Event Causal Graph)]"]
+        P4["P4 模擬退火超參數演化 (Walk-Forward WFO >= 0.55)]"]
+    end
+
+    subgraph CentralRisk ["🛡️ 統一中央風控與成本收益閘門"]
+        HURDLE["推理成本收益門檻閘門 (InferenceHurdleGate: 0-LLM Fast-Path)]"]
+        GATEWAY["統一中央風控閘門 (UnifiedRiskGatewayService: Single Source of Truth)]"]
+        CIRCUIT["全域回撤連續虧損熔斷 (Circuit Breaker)]"]
+        GATEWAY --> CIRCUIT
     end
 
     subgraph Execution ["⚡ 智能執行與微觀閉環 (E1~E5, P1~P3, P5~P7)"]
-        E1["E1 智能訂單路由 (ADV20 1.5% + TWAP/VWAP 隨機拆單)"]
-        E2["E2 實施缺口歸因分解 & 在線 Almgren-Chriss 校準"]
-        E3["E3 訂單簿深度失衡與毒性流偵測 (OBI & VPIN <1μs)"]
-        E4["E4 微結構空洞與獵殺防線 (Liquidity Hole & Hunt Guard)"]
-        E5["E5 訂單生命週期守衛與非同步對賬 (In-Flight Lock & Churn Throttler)"]
-        P1["P1 主力籌碼支撐 (AVWAP/POC) & 券商原生雙軌 TSL"]
-        P2["P2 影子交易紙上驗證軌道 (7-14天實盤緩衝畢業門檻)"]
-        P3["P3 雙向推播戰情中心 (Telegram / Slack 行控按鈕)"]
-        P5["P5 影子畢業提拔與實盤輪轉閉環 (Shadow-to-Live Promotion)"]
-        P6["P6 自適應滑價補償器 (EWMA Multiplier & 閉環微調)"]
-        P7["P7 盤中流動性衝擊與自適應熔斷器 (Intraday Circuit Breaker <1μs)"]
+        E1["E1 智能訂單路由 (ADV20 1.5% + TWAP/VWAP 隨機拆單)]"]
+        E2["E2 實施缺口歸因分解 & 在線 Almgren-Chriss 校準]"]
+        E3["E3 訂單簿深度失衡與毒性流偵測 (OBI & VPIN <1μs)]"]
+        E4["E4 微結構空洞與獵殺防線 (Liquidity Hole & Hunt Guard)]"]
+        E5["E5 訂單生命週期守衛與非同步對賬 (In-Flight Lock & Churn Throttler)]"]
+        P1["P1 主力籌碼支撐 (AVWAP/POC) & 券商原生雙軌 TSL]"]
+        P2["P2 影子交易紙上驗證軌道 (7-14天實盤緩衝畢業門檻)]"]
+        P3["P3 雙向推播戰情中心 (Telegram / Slack 行控按鈕)]"]
+        P5["P5 影子畢業提拔與實盤輪轉閉環 (Shadow-to-Live Promotion)]"]
+        P6["P6 自適應滑價補償器 (EWMA Multiplier & 閉環微調)]"]
+        P7["P7 盤中流動性衝擊與自適應熔斷器 (Intraday Circuit Breaker <1μs)]"]
     end
 
     subgraph Storage ["💾 記憶與混合資料儲存 (Hybrid Storage)"]
@@ -123,8 +132,12 @@ flowchart TD
     O1 --> A1
     O2 --> A1
     D1 <--> QuantEngines
-    COUNCIL --> E1
-    D1 --> E1
+    D1 --> HURDLE
+    HURDLE -->|高 Alpha 大額標的 喚醒評議會| COUNCIL
+    HURDLE -->|小額低 Alpha 標的 0-LLM| GATEWAY
+    COUNCIL --> GATEWAY
+    GATEWAY -->|風控核可| E1
+    GATEWAY -.->|違規阻斷/熔斷推播| P3
     E1 <--> E2
     E1 <--> P6
     P6 <--> M3
@@ -154,6 +167,10 @@ flowchart TD
 無論你是決定產品領域的 PM、編寫代碼的開發者、還是規劃系統的架構師，請選擇對應的「降落傘 (Parachute)」進入深度文檔：
 
 ### 👑 產品經理 (Product Manager - Vision)
+- **[統一中央風控閘門與自適應熔斷架構](./01_System_Architecture/統一中央風控閘門與自適應熔斷架構-Unified-Risk-Gateway.md)**: 收斂分散式防護檢查，建立事前風控單一來源 (Single Source of Truth)，涵蓋開盤跳空價差、跳躍擴散、財報黑名單日曆與全域回撤連續虧損熔斷 (Circuit Breaker)。
+- **[訊息與通知排版規範](./01_System_Architecture/訊息與通知排版規範-Notification-Formatting-Guide.md)**: 統一 Telegram HTML 與 Email 雙渠道排版格式相容性 (`nl2br`)，確立雙向行動卡片按鈕與快捷指令規範。
+- **[宏觀突發事件因果圖譜避險](./03_Backend_Intelligence/宏觀突發事件因果圖譜避險-Macro-Event-Causal-Graph.md)**: 突發地緣政治、非農數據與意外加息等宏觀劇震事件快速因果推演，阻斷高脆弱度標的開倉。
+- **[推理成本收益門檻閘門](./03_Backend_Intelligence/推理成本收益門檻閘門-Inference-Hurdle-Gate.md)**: 0-LLM 數理引擎快速通行，小額訂單阻斷昂貴模型調用，確保年化扣除模型成本打贏大盤 10%。
 - **[跨市場連鎖傳導與資產外溢分析](./03_Backend_Intelligence/跨市場連鎖傳導與資產外溢分析-Cross-Market-Contagion.md)**: 股債匯與大宗原物料四維傳導渠道建模、板塊自適應衝擊評估、市場外溢體制判定與 CIO 動態避險覆蓋方案。
 - **[專家反事實推理與情境壓力假設生成](./03_Backend_Intelligence/專家反事實推理與情境壓力假設生成-Counterfactual-Reasoning.md)**: 評議會共識脆弱點逆向壓力測試、四大維度反事實情境假說合成與 CIO 終審剛性防禦檢查清單。
 - **[動態宏觀經濟驚奇指數與流動性傳導乘數](./03_Backend_Intelligence/動態宏觀經濟驚奇指數與流動性傳導乘數-Macro-Surprise-Index.md)**: 宏觀數據發布相對於市場預期之標準化驚奇差 (Z-Score)、鷹派緊縮與衰退收縮狀態機、流動性 Beta 阻尼乘數與 D1 現金緩衝動態擴充。
@@ -181,6 +198,10 @@ flowchart TD
 
 ### 🛠️ 開發者 (Developer - Execution)
 *聚焦於快速上手開發、API 整合實踐、以及如何在測試覆蓋率 > 75% 的標準下貢獻代碼。*
+- **[統一中央風控閘門與自適應熔斷架構](./01_System_Architecture/統一中央風控閘門與自適應熔斷架構-Unified-Risk-Gateway.md)**: `UnifiedRiskGatewayService`、`evaluate_trade_risk` 統一入口、BUY 買單 Fail-Closed 與 SELL 出場 Fail-Open、修復開盤價差元組 Truthiness Bug。
+- **[訊息與通知排版規範](./01_System_Architecture/訊息與通知排版規範-Notification-Formatting-Guide.md)**: `EmailNotifier` 之 `nl2br` 擴充套件修復、`ActionableAlertService` 排版模板與快捷指令格式。
+- **[宏觀突發事件因果圖譜避險](./03_Backend_Intelligence/宏觀突發事件因果圖譜避險-Macro-Event-Causal-Graph.md)**: `MacroEventCausalGraphService`、因果衝擊強度計算與標的脆弱度過濾矩陣。
+- **[推理成本收益門檻閘門](./03_Backend_Intelligence/推理成本收益門檻閘門-Inference-Hurdle-Gate.md)**: `InferenceHurdleGateService`、預期超額收益門檻精算、0-LLM 快速通行與 Token 節省計量。
 - **[快速啟動與操作指南](./06_SRE_Observability/快速啟動與操作指南-Quickstart-User-Guide.md)**: 如何在 5 分鐘內建置環境並透過 Docker Compose 啟動全端點。
 - **[環境設定與本地開發](./06_SRE_Observability/環境設定與本地開發-Environment-Local-Dev.md)**: 掌握 Python Async I/O 除錯技巧與本地端 VS Code 配置。
 - **[跨市場連鎖傳導與資產外溢分析](./03_Backend_Intelligence/跨市場連鎖傳導與資產外溢分析-Cross-Market-Contagion.md)**: `CrossMarketContagionService`、四維資產傳導敏感度計算、Markdown 外溢卡片生成與 `/api/v1/council/contagion/assess` RESTful 端點。
@@ -222,6 +243,10 @@ flowchart TD
 
 ### 📐 架構師 (Architect - Blueprints)
 *聚焦於高併發系統設計、微服務邊界劃分、以及為何選擇如此混搭 (PostgreSQL + Redis + pgvector) 的數據庫拓樸。*
+- **[統一中央風控閘門與自適應熔斷架構](./01_System_Architecture/統一中央風控閘門與自適應熔斷架構-Unified-Risk-Gateway.md)**: 事前風控單一來源拓樸、消除分散式微服務重工檢查、防禦狀態機與券商防護接口解耦。
+- **[訊息與通知排版規範](./01_System_Architecture/訊息與通知排版規範-Notification-Formatting-Guide.md)**: 跨通訊協議（Telegram Webhook vs SMTP HTML）之樣式標準化與冪等互動行控架構。
+- **[宏觀突發事件因果圖譜避險](./03_Backend_Intelligence/宏觀突發事件因果圖譜避險-Macro-Event-Causal-Graph.md)**: 宏觀知識圖譜有向無環因果推演、跨資產脆弱性外溢拓樸與事前阻斷機制。
+- **[推理成本收益門檻閘門](./03_Backend_Intelligence/推理成本收益門檻閘門-Inference-Hurdle-Gate.md)**: 成本收益門檻 (Inference ROI Hurdle) 架構、System 1/2 階層分流與資本保護拓樸。
 - **[跨市場連鎖傳導與資產外溢分析](./03_Backend_Intelligence/跨市場連鎖傳導與資產外溢分析-Cross-Market-Contagion.md)**: 跨資產流動性傳導渠道模型、板塊敏感度矩陣、外溢體制分類與 CIO 動態避險覆蓋架構。
 - **[專家反事實推理與情境壓力假設生成](./03_Backend_Intelligence/專家反事實推理與情境壓力假設生成-Counterfactual-Reasoning.md)**: 認知壓力檢驗架構、多維反事實假說編譯引擎與 CIO 決策前反向疫苗剛性注入拓樸。
 - **[動態宏觀經濟驚奇指數與流動性傳導乘數](./03_Backend_Intelligence/動態宏觀經濟驚奇指數與流動性傳導乘數-Macro-Surprise-Index.md)**: 宏觀數據發布落差 (FRED) 與標準化 Z-Score 統計模型、Beta 阻尼自適應傳導閉環與防禦現金動態接管拓樸。
@@ -269,12 +294,12 @@ flowchart TD
 
 ## 📊 專案技術指標 (Project Vitals)
 
-- **架構核心 (Quant Core)**: D1 統一調度器 + O1 貝氏 HMM + O2 極值理論 EVT + M1~M8 量化風控矩陣 + E1~E4 智能執行閉環 + P1~P7 策略防禦閉環 + UI1 戰情室
+- **架構核心 (Quant Core)**: D1 統一調度器 + O1 貝氏 HMM + O2 極值理論 EVT + M1~M9 量化風控矩陣 + E1~E5 智能執行閉環 + P1~P7 策略防禦閉環 + 統一風控閘門 + UI1 戰情室
 - **智能體引擎 (AI Engine)**: 7-Agent Swarm (CIO, Sentiment, Fundamental, Valuation, Technical, Risk, Sentinel) + 自適應學習與防護 (A1~A7) + 3-Tier LLM 路由 (Advanced / Smart / Fast)
 - **前端技術棧 (Frontend)**: Next.js 16 (React 19) + TypeScript 5.x + Tailwind CSS + Recharts + SWR 30s 輪詢
 - **後端技術棧 (Backend)**: FastAPI 0.124 + Model Context Protocol (MCP) + Celery Beat + Pydantic V2
 - **資料儲存拓樸 (Data Tier)**: PostgreSQL 16 + pgvector (關聯與向量) + Redis 7 (語意快取與即時狀態) + Shadow Ledger (紙上帳本)
-- **交付與測試品質 (QA Gates)**: 100% Dockerized Turnkey Deployment, 447+ 核心測試通過, Vitest 35 項全綠, Bandit SAST 零漏洞
+- **交付與測試品質 (QA Gates)**: 100% Dockerized Turnkey Deployment, 615+ 核心測試通過, Vitest 35 項全綠, Bandit SAST 零漏洞
 
 ---
 *欲瀏覽完整文件清單，請使用左側導引列 (Sidebar)。如有需要查看歷史文檔，請參閱 [封存-Archive](./Archive/Legacy-Root/WIKI_INDEX.md)。*
