@@ -81,6 +81,8 @@
 - [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|M1 動態波動平價與體制現金防線 (Volatility Targeting)]] 🛡️ 🆕
 
 ### ⚡ 微觀執行與交易保護 (Execution & Trade Protection)
+- [[主力支撐階梯限價吸籌引擎-Staggered-Limit-Buying|主力支撐階梯限價吸籌引擎 (Staggered Limit Buying)]] 🎯 🆕
+- [[標的池動能剪枝與換血機制-Universe-Momentum-Pruning|標的池自適應動能剪枝與換血機制 (Universe Momentum Pruning)]] 🧹 🆕
 - [[執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing|E1 智能訂單路由與流動性分批執行 (Smart Order Routing)]] ⚡ 🆕
 - [[即時訂單執行監控與成交回報反饋-Order-Execution-Feedback|E2 即時執行監控與實施缺口反饋 (Execution Feedback)]] ⚡ 🆕
 - [[訂單簿深度失衡與毒性流偵測器-Order-Book-Imbalance-VPIN|E3 訂單簿深度失衡與毒性流偵測 (Order Book & VPIN)]] ⚡ 🆕
