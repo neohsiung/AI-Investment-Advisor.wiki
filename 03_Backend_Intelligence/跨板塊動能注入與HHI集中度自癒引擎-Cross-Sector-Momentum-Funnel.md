@@ -57,6 +57,16 @@ $$\text{HHI} = \sum_{i=1}^{M} w_i^2, \quad w_i = \frac{\text{MarketValue}_i}{\su
 2. 系統進行最多 5 次快速迭代，依序向次選優質龍頭（如 Visa `V`、ConocoPhillips `COP`、Ecolab `ECL`）輪替。
 3. 確保注入的標的 100% 具備清白風控條件，消滅因避開而導致建倉額度落空的缺陷。
 
+### 3.3 盤中追單改價與尾盤 MOC 動能接管之跨板塊優先權 (Stalking & MOC Cross-Sector Prioritization)
+為確保跨板塊自癒標的（如 `V`）在下發 3-Tier 階梯單後，不會因日間未踩到極深折價點位而流單，系統於盤中與尾盤提供高優先級吸籌保障：
+1. **14:00 EST 盤中追單改價 (`stalk_and_reprice_pending_orders`)**：
+   - 優先挑選 `is_cross_sector_injected=True` 的掛單進行評估。
+   - 放寬強勢判定門檻至 `current_price >= open_price * 0.990`（常規標的為 0.995），並將折價幅度適應性收緊 45%（`new_disc = max(0.004, old_disc * 0.55)`），主動向上貼近日內均價與 VWAP，大幅提升撮合率。
+2. **15:50 EST 尾盤動能接管 (`convert_unfilled_dip_orders_to_moc`)**：
+   - 若尾盤仍有未成交階梯單，優先級排序器 (`_moc_priority_key`) 將 `is_cross_sector_injected=True` 標的排在最前順位進行 MOC 接管。
+   - 於收盤前強制撮合成交並自動交接持倉風控 (`_onboard_filled_position`)，掛載動態 ATR 保護停損點。
+   - 確保在收盤結算前將閒置現金轉換為非科技板塊龍頭部位，迅速降低 HHI 並消滅隔夜現金拖累。
+
 ---
 
 ## 4. 0-LLM 快速診斷指令 (`/sector`)
