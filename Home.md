@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-13 | v9.28 | **Cross-Sector Momentum Funnel & Workflow Consolidation (Phase 50-52)**: 實裝跨板塊動能注入與 HHI 集中度自癒引擎 (`SectorDriftGuardService.analyze_portfolio_holdings` / `discover_cross_sector_injection_contender`)，在科技股佔比過度擁擠時自動保留 35% 配額注入非科技龍頭，並支援財報避開自動輪替；全面整合工作流節點，收斂開盤建倉為階梯限價優先之單一委託管道，消除 09:35 與 09:36 雙重下單重工衝突；註冊 0-LLM 指令 `/sector`；全套測試全綠。 | Antigravity |
 | 2026-10-13 | v9.26 | **Net Alpha & Cash Drag Attribution & Staggered Fill Lifecycle (Phase 44-45)**: 實裝實時淨 Alpha 歸因與現金拖累量化服務 (`NetAlphaAttributionService`)，精算扣除模型調用與 SaaS 訂閱成本後之真實淨 Alpha，量化現金機會成本 (Cash Drag) 與下行防守保護價值 (Cash Put Value)，建立五級現金健康度動態評級；盤中定時 (每 15 分鐘) 執行階梯限價掛單撮合對帳 (`reconcile_staggered_order_fills`)，成交後自動向 `ExitCompositorService` 與 `SentinelService` 交接動態 ATR 保護停損點並發送雙渠道成交捷報；註冊 0-LLM 指令 `/alpha` 與 `/dipbuy reconcile`；全套測試全綠通過。 | Antigravity |
 | 2026-10-13 | v9.25 | **Smart Staggered Limit Buying & Adaptive Universe Momentum Pruning (Phase 41-42)**: 實裝主力支撐階梯限價吸籌引擎 (`StaggeredDipBuyingService`)，以 AVWAP, Volume Profile POC, VAL 精算 3-Tier 限價單被動吸籌，盤中甩轎深度折價進場；美股收盤前 15:55 EST 自動安全撤單釋放現金，杜絕留單過夜與盤後跳空風險；建立標的池動能剪枝與換血機制 (`UniverseLifecycleService.prune_universe_momentum`)，淘汰候選池中進駐超過 14 天且相對於 SPY 動能衰竭 (< -2.5%) 之死資本標的，清理過期影子持倉，並嚴格實施單一產業候選上限控管 (Top 3)；註冊 0-LLM `/dipbuy` 與 `/universe prune` 快速指令；通過單元與回歸測試全綠。 | Antigravity |
 | 2026-10-13 | v9.24 | **Unified Risk Gateway & Inference Cost-Benefit Hurdle Architecture (Phase 37-39)**: 建立統一中央風控閘門 (`UnifiedRiskGatewayService`)，徹底收斂 `BatchCashDeploymentService` 與 `AutomatedTradingService` 的分散式重複風控檢查，建立事前風控單一來源 (Single Source of Truth)；深度集成開盤價差過濾 (修復 tuple 解包 Bug)、Merton 跳躍擴散、財報黑名單日曆、微觀流動性黑洞與全域回撤連續虧損熔斷 (Circuit Breaker)；嚴格遵循 BUY 買單 Fail-Closed 與 SELL 出場 Fail-Open；打通推理成本收益門檻閘門 (`InferenceHurdleGateService`)，對小額訂單實施 0-LLM 快速通行，杜絕高額 Token 吞噬 Alpha；建立宏觀突發事件因果圖譜 (`MacroEventCausalGraphService`)；統一 Email 與 Telegram 排版規範 (修復 Email 換行折疊 `nl2br` 與雙向 Actionable Alert 按鈕)；615+ 回歸測試全綠通過。 | Antigravity |
@@ -204,6 +205,8 @@ flowchart TD
 
 ### 🛠️ 開發者 (Developer - Execution)
 *聚焦於快速上手開發、API 整合實踐、以及如何在測試覆蓋率 > 75% 的標準下貢獻代碼。*
+- **[跨板塊動能注入與HHI集中度自癒引擎](./03_Backend_Intelligence/跨板塊動能注入與HHI集中度自癒引擎-Cross-Sector-Momentum-Funnel.md)**: `SectorDriftGuardService` 實盤持倉板塊與 HHI 精算、欠配非科技龍頭探測、財報避開自動輪替與 35% 配額注入。
+- **[工作流節點功能整合與重工消除架構](./01_System_Architecture/工作流節點功能整合與重工消除架構-Workflow-Consolidation.md)**: 消除開盤建倉重複下單衝突、單一委託管道收斂至階梯限價優先、防禦性解包與 0 調度漂移標準。
 - **[統一中央風控閘門與自適應熔斷架構](./01_System_Architecture/統一中央風控閘門與自適應熔斷架構-Unified-Risk-Gateway.md)**: `UnifiedRiskGatewayService`、`evaluate_trade_risk` 統一入口、BUY 買單 Fail-Closed 與 SELL 出場 Fail-Open、修復開盤價差元組 Truthiness Bug。
 - **[訊息與通知排版規範](./01_System_Architecture/訊息與通知排版規範-Notification-Formatting-Guide.md)**: `EmailNotifier` 之 `nl2br` 擴充套件修復、`ActionableAlertService` 排版模板與快捷指令格式。
 - **[宏觀突發事件因果圖譜避險](./03_Backend_Intelligence/宏觀突發事件因果圖譜避險-Macro-Event-Causal-Graph.md)**: `MacroEventCausalGraphService`、因果衝擊強度計算與標的脆弱度過濾矩陣。

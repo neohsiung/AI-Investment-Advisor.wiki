@@ -81,6 +81,8 @@
 - [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|M1 動態波動平價與體制現金防線 (Volatility Targeting)]] 🛡️ 🆕
 
 ### ⚡ 微觀執行與交易保護 (Execution & Trade Protection)
+- [[跨板塊動能注入與HHI集中度自癒引擎-Cross-Sector-Momentum-Funnel|跨板塊動能注入與 HHI 集中度自癒引擎 (Cross-Sector Momentum Funnel)]] 🌐 🆕
+- [[工作流節點功能整合與重工消除架構-Workflow-Consolidation|工作流節點功能整合與重工消除架構 (Workflow Consolidation)]] 🔄 🆕
 - [[盤中動態追單與尾盤動能吸籌接管-Order-Stalking-and-MOC|盤中動態追單與尾盤動能吸籌接管 (Order Stalking & MOC)]] 🏹 🆕
 - [[實時淨Alpha歸因與現金拖累量化引擎-Net-Alpha-Attribution|實時淨 Alpha 歸因與現金拖累量化引擎 (Net Alpha Attribution)]] 📊 🆕
 - [[階梯掛單盤中撮合成交與持倉接管閉環-Staggered-Fill-Lifecycle|階梯掛單盤中撮合成交與持倉接管閉環 (Staggered Fill Lifecycle)]] 🎯 🆕
