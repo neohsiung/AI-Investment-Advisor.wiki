@@ -81,6 +81,8 @@
 - [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|M1 動態波動平價與體制現金防線 (Volatility Targeting)]] 🛡️ 🆕
 
 ### ⚡ 微觀執行與交易保護 (Execution & Trade Protection)
+- [[實時淨Alpha歸因與現金拖累量化引擎-Net-Alpha-Attribution|實時淨 Alpha 歸因與現金拖累量化引擎 (Net Alpha Attribution)]] 📊 🆕
+- [[階梯掛單盤中撮合成交與持倉接管閉環-Staggered-Fill-Lifecycle|階梯掛單盤中撮合成交與持倉接管閉環 (Staggered Fill Lifecycle)]] 🎯 🆕
 - [[主力支撐階梯限價吸籌引擎-Staggered-Limit-Buying|主力支撐階梯限價吸籌引擎 (Staggered Limit Buying)]] 🎯 🆕
 - [[標的池動能剪枝與換血機制-Universe-Momentum-Pruning|標的池自適應動能剪枝與換血機制 (Universe Momentum Pruning)]] 🧹 🆕
 - [[執行層智能訂單路由與流動性感知分批執行-Smart-Order-Routing|E1 智能訂單路由與流動性分批執行 (Smart Order Routing)]] ⚡ 🆕
