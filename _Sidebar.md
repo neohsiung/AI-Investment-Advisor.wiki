@@ -81,6 +81,7 @@
 - [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|M1 動態波動平價與體制現金防線 (Volatility Targeting)]] 🛡️ 🆕
 
 ### ⚡ 微觀執行與交易保護 (Execution & Trade Protection)
+- [[動態隱含波動率曲面偏度與微觀訂單流真空防禦-Dynamic-IV-Skew-and-Order-Flow-Defense|動態隱含波動率曲面偏度與微觀訂單流真空防禦 (Dynamic IV Skew & Order Flow Defense)]] 🌊 🆕
 - [[跨市場暗池大宗換手與利差回流夏普邊界二次規劃-Dark-Pool-Pricing-and-Convex-Sharpe|跨市場暗池大宗換手與利差回流夏普邊界二次規劃 (Dark Pool Pricing & Convex Sharpe)]] 🌌 🆕
 - [[跨板塊注入標的動態出清與微觀獵殺防衛-Cross-Sector-Harvest-and-Anti-Hunt|跨板塊注入標的動態出清與微觀獵殺防衛 (Cross-Sector Harvest & Anti-Hunt)]] 🌾 🆕
 - [[跨板塊標的即時波動率相關性動態阻尼-Cross-Sector-Beta-Damping|跨板塊標的即時波動率相關性動態阻尼 (Cross-Sector Beta Damping)]] 🛡️ 🆕
