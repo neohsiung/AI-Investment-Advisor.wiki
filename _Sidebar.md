@@ -81,6 +81,7 @@
 - [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|M1 動態波動平價與體制現金防線 (Volatility Targeting)]] 🛡️ 🆕
 
 ### ⚡ 微觀執行與交易保護 (Execution & Trade Protection)
+- [[跨板塊注入標的動態出清與微觀獵殺防衛-Cross-Sector-Harvest-and-Anti-Hunt|跨板塊注入標的動態出清與微觀獵殺防衛 (Cross-Sector Harvest & Anti-Hunt)]] 🌾 🆕
 - [[跨板塊標的即時波動率相關性動態阻尼-Cross-Sector-Beta-Damping|跨板塊標的即時波動率相關性動態阻尼 (Cross-Sector Beta Damping)]] 🛡️ 🆕
 - [[開盤建倉前動態利差競標與自適應摩擦抵消-Alpha-Spread-Bidding|開盤建倉前動態利差競標與自適應摩擦抵消 (Alpha Spread Bidding)]] 🎯 🆕
 - [[跨板塊動能注入與HHI集中度自癒引擎-Cross-Sector-Momentum-Funnel|跨板塊動能注入與 HHI 集中度自癒引擎 (Cross-Sector Momentum Funnel)]] 🌐 🆕

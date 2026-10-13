@@ -205,6 +205,7 @@ flowchart TD
 
 ### 🛠️ 開發者 (Developer - Execution)
 *聚焦於快速上手開發、API 整合實踐、以及如何在測試覆蓋率 > 75% 的標準下貢獻代碼。*
+- **[跨板塊注入標的動態出清與微觀獵殺防衛](./03_Backend_Intelligence/跨板塊注入標的動態出清與微觀獵殺防衛-Cross-Sector-Harvest-and-Anti-Hunt.md)**: 集中度自癒動態收割 (`CrossSectorHarvestRebalanceService`，HHI <= 0.18 且獲利 >= 10% 啟動 50% 減碼鎖利與現金回流) 與訂單簿微觀反欺詐嗅探器 (`MicrostructureSpoofingDetectorService`，CFR >= 3.0 或 DPH < 2.0s 自適應向下平移階梯限價 40 bps 鎖定清洗低點)。
 - **[跨板塊標的即時波動率相關性動態阻尼](./03_Backend_Intelligence/跨板塊標的即時波動率相關性動態阻尼-Cross-Sector-Beta-Damping.md)**: `IntradayCrossSectorBetaDampingService`、盤中度量與 SPY 滾動 Beta 及 Pearson 相關性，4 級體制狀態機 (DEFENSIVE_DECOUPLED 1.15x / CONTAGION 0.60x~0.85x / MARKET_STRESS 0.50x)，聯動 14:00 盤中追單改價與 15:50 尾盤 MOC 接管縮額防護。
 - **[開盤建倉前動態利差競標與自適應摩擦抵消](./03_Backend_Intelligence/開盤建倉前動態利差競標與自適應摩擦抵消-Alpha-Spread-Bidding.md)**: `AlphaSpreadBiddingService`、09:30 EST 開盤前即時度量候選標的預期毛超額與交易摩擦 (Half-Spread + Toxicity)，5 級階梯自適應調節跨板塊配額 (20% ~ 45%)。
 - **[跨板塊動能注入與HHI集中度自癒引擎](./03_Backend_Intelligence/跨板塊動能注入與HHI集中度自癒引擎-Cross-Sector-Momentum-Funnel.md)**: `SectorDriftGuardService` 實盤持倉板塊與 HHI 精算、欠配非科技龍頭探測、財報避開自動輪替與 35% 配額注入。
