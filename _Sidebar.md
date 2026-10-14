@@ -81,6 +81,7 @@
 - [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|M1 動態波動平價與體制現金防線 (Volatility Targeting)]] 🛡️ 🆕
 
 ### ⚡ 微觀執行與交易保護 (Execution & Trade Protection)
+- [[因子正交殘差收益歸因與多因子風險衰減監控-Factor-Orthogonal-Residual-Attribution-and-Decay-Monitoring|因子正交殘差收益歸因與多因子風險衰減監控 (Factor Orthogonal Attribution & Decay Monitoring)]] 📊 🆕
 - [[跨市場即時外匯對沖與多幣種保證金流動性緩衝-Cross-Currency-FX-Dynamic-Hedging-and-Liquidity-Buffer|跨市場即時外匯對沖與多幣種保證金流動性緩衝 (Cross-Currency FX Hedging & Liquidity Buffer)]] 💱 🆕
 - [[核心衛星動態漂移自癒做市商點差反饋與階梯吸籌摩擦綁定-Dynamic-Tranche-Healing-and-Microstructure-Feed|核心衛星動態漂移自癒做市商點差反饋與階梯吸籌摩擦綁定 (Dynamic Tranche Healing & Microstructure Feed)]] ⚖️ 🆕
 - [[遲滯回差帶過濾做市商摩擦感知與核心衛星倉位分級隔離-Trend-Hysteresis-and-Friction-Tranche|遲滯回差帶過濾做市商摩擦感知與核心衛星倉位分級隔離 (Trend Hysteresis & Friction Tranche)]] 🛡️ 🆕
