@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-14 | v9.34 | **Trend Hysteresis Lockout, Friction-Aware Tranche Sizing & Modern Sentinel Cards (Phase 63)**: 實裝施密特觸發器遲滯回差帶與大趨勢單向持股鎖定引擎 (`TrendHysteresisLockoutService`)，以雙門檻 (Buy >= 8.0 & +1.5%, Sell <= 5.0 & -1.5%) 與緩衝帶狀態保持 (Hysteresis Memory) 徹底杜絕 MA20 臨界點附近的反覆翻轉磨損 (Flip-Flop Churn)，並在 SMA50 > SMA200 且現價 > SMA50 之宏觀長多通道中全面阻斷常規調倉賣出；實裝做市商摩擦感知與核心/衛星倉位分級隔離引擎 (`FrictionAwareTrancheSizingService`)，精算 Spread/Slippage/Fee 摩擦，要求 Net Alpha >= 0.8% 換手門檻，切分 70% 核心底倉享受長期複利與 30% 衛星波段動態調節；全面升級 Sentinel 現代響應式 HTML 卡片郵件排版 (卡片流、Dark Mode、處置 vs 指南明確分離) 與 5 分鐘滑動時間窗防抖聚合 (Debounce)；無縫收斂至單一真理風控閘門 `UnifiedRiskGatewayService` (Step 10 + Step 11)；註冊 0-LLM `/trend` 與 `/tranche` 快速指令；726 項回歸測試全綠。 | Antigravity |
 | 2026-10-14 | v9.33 | **Option Gamma Exposure (GEX) & Kalman Filter Pairs Cointegration (Phase 62)**: 實裝做市商淨伽馬暴露與波動率釘盤預測引擎 (`OptionGammaExposureGEXService`)，精算 Black-Scholes-Merton 伽馬、Dollar GEX、二分網格零翻轉點 S* 與 OpEx Pin Strike 結算釘盤引力，判定 4 級 GEX 體制；實裝卡爾曼濾波動態協整與統計套利配對引擎 (`KalmanPairsCointegrationService`)，2D 線上遞迴狀態空間估計動態對沖比率 β_t 與截距 α_t，結合 Ornstein-Uhlenbeck AR(1) 半衰期 t_1/2 與動態滾動 Z-Score 執行市場中性對沖，並於協整破裂時 (|Z| >= 3.0σ) 觸發單一真理閘門緊急停損；修復 24h 翻轉防抖與 Sentinel 郵件排版；登錄 8 大配置項；註冊 0-LLM `/gex` 與 `/pair` 指令；726 項全套回歸測試全綠。 | Antigravity |
 | 2026-10-14 | v9.32 | **Dynamic IV Surface Skew & Microstructure OFI Vacuum Defense (Phase 61)**: 實裝動態隱含波動率曲面偏度與極端尾部避險引擎 (`DynamicIVSurfaceSkewHedgingService`)，度量 25-Delta Put vs Call Skew、期限結構 Term Structure 斜率與綜合尾部風險指數，於黑天鵝恐慌倒掛體制下縮減買單預算至 40% 並向下防禦平移階梯掛單 20~80 bps；實裝 Cont et al. (2014) 微觀訂單流失衡率與做市商流動性真空防禦引擎 (`MicrostructureOrderFlowImbalanceService`)，即時計算 OFI 與做市商撤單價差衝擊 (Spread Shock >= 2.5x)，真空期間主動冷凍買單 120 秒防禦非理性滑點；登錄 8 大配置項；註冊 0-LLM `/ivskew` 與 `/ofi` 指令；707 項全套回歸測試全綠。 | Antigravity |
 | 2026-10-13 | v9.28 | **Cross-Sector Momentum Funnel & Workflow Consolidation (Phase 50-52)**: 實裝跨板塊動能注入與 HHI 集中度自癒引擎 (`SectorDriftGuardService.analyze_portfolio_holdings` / `discover_cross_sector_injection_contender`)，在科技股佔比過度擁擠時自動保留 35% 配額注入非科技龍頭，並支援財報避開自動輪替；全面整合工作流節點，收斂開盤建倉為階梯限價優先之單一委託管道，消除 09:35 與 09:36 雙重下單重工衝突；註冊 0-LLM 指令 `/sector`；全套測試全綠。 | Antigravity |
@@ -261,6 +262,7 @@ flowchart TD
 
 ### 📐 架構師 (Architect - Blueprints)
 *聚焦於高併發系統設計、微服務邊界劃分、以及為何選擇如此混搭 (PostgreSQL + Redis + pgvector) 的數據庫拓樸。*
+- **[遲滯回差帶過濾做市商摩擦感知與核心衛星倉位分級隔離](./03_Backend_Intelligence/遲滯回差帶過濾做市商摩擦感知與核心衛星倉位分級隔離-Trend-Hysteresis-and-Friction-Tranche.md)**: 施密特觸發器雙門檻遲滯帶、大趨勢 Long-Only 鎖定、做市商摩擦成本 Net Alpha 換手門檻 (80 bps) 與 70/30 核心/衛星倉位分級隔離架構。
 - **[統一中央風控閘門與自適應熔斷架構](./01_System_Architecture/統一中央風控閘門與自適應熔斷架構-Unified-Risk-Gateway.md)**: 事前風控單一來源拓樸、消除分散式微服務重工檢查、防禦狀態機與券商防護接口解耦。
 - **[訊息與通知排版規範](./01_System_Architecture/訊息與通知排版規範-Notification-Formatting-Guide.md)**: 跨通訊協議（Telegram Webhook vs SMTP HTML）之樣式標準化與冪等互動行控架構。
 - **[宏觀突發事件因果圖譜避險](./03_Backend_Intelligence/宏觀突發事件因果圖譜避險-Macro-Event-Causal-Graph.md)**: 宏觀知識圖譜有向無環因果推演、跨資產脆弱性外溢拓樸與事前阻斷機制。
