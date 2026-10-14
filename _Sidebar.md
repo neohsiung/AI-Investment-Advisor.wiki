@@ -81,6 +81,8 @@
 - [[動態目標波動率與體制自適應配置-Dynamic-Volatility-Targeting|M1 動態波動平價與體制現金防線 (Volatility Targeting)]] 🛡️ 🆕
 
 ### ⚡ 微觀執行與交易保護 (Execution & Trade Protection)
+- [[核心衛星動態漂移自癒做市商點差反饋與階梯吸籌摩擦綁定-Dynamic-Tranche-Healing-and-Microstructure-Feed|核心衛星動態漂移自癒做市商點差反饋與階梯吸籌摩擦綁定 (Dynamic Tranche Healing & Microstructure Feed)]] ⚖️ 🆕
+- [[遲滯回差帶過濾做市商摩擦感知與核心衛星倉位分級隔離-Trend-Hysteresis-and-Friction-Tranche|遲滯回差帶過濾做市商摩擦感知與核心衛星倉位分級隔離 (Trend Hysteresis & Friction Tranche)]] 🛡️ 🆕
 - [[做市商淨伽馬暴露與卡爾曼濾波動態協整統計套利-Option-GEX-and-Kalman-Pairs|做市商淨伽馬暴露與卡爾曼濾波動態協整統計套利 (Option GEX & Kalman Pairs)]] 📐 🆕
 - [[動態隱含波動率曲面偏度與微觀訂單流真空防禦-Dynamic-IV-Skew-and-Order-Flow-Defense|動態隱含波動率曲面偏度與微觀訂單流真空防禦 (Dynamic IV Skew & Order Flow Defense)]] 🌊 🆕
 - [[跨市場暗池大宗換手與利差回流夏普邊界二次規劃-Dark-Pool-Pricing-and-Convex-Sharpe|跨市場暗池大宗換手與利差回流夏普邊界二次規劃 (Dark Pool Pricing & Convex Sharpe)]] 🌌 🆕

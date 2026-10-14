@@ -262,6 +262,7 @@ flowchart TD
 
 ### 📐 架構師 (Architect - Blueprints)
 *聚焦於高併發系統設計、微服務邊界劃分、以及為何選擇如此混搭 (PostgreSQL + Redis + pgvector) 的數據庫拓樸。*
+- **[核心衛星動態漂移自癒做市商點差反饋與階梯吸籌摩擦綁定](./03_Backend_Intelligence/核心衛星動態漂移自癒做市商點差反饋與階梯吸籌摩擦綁定-Dynamic-Tranche-Healing-and-Microstructure-Feed.md)**: 70% 核心底倉 $\pm 5\%$ 柔性容差自癒帶、實時做市商盤口點差反饋注入、階梯吸籌衛星預算剛性綁定與 0-LLM `/tranche heal` 試算架構。
 - **[遲滯回差帶過濾做市商摩擦感知與核心衛星倉位分級隔離](./03_Backend_Intelligence/遲滯回差帶過濾做市商摩擦感知與核心衛星倉位分級隔離-Trend-Hysteresis-and-Friction-Tranche.md)**: 施密特觸發器雙門檻遲滯帶、大趨勢 Long-Only 鎖定、做市商摩擦成本 Net Alpha 換手門檻 (80 bps) 與 70/30 核心/衛星倉位分級隔離架構。
 - **[統一中央風控閘門與自適應熔斷架構](./01_System_Architecture/統一中央風控閘門與自適應熔斷架構-Unified-Risk-Gateway.md)**: 事前風控單一來源拓樸、消除分散式微服務重工檢查、防禦狀態機與券商防護接口解耦。
 - **[訊息與通知排版規範](./01_System_Architecture/訊息與通知排版規範-Notification-Formatting-Guide.md)**: 跨通訊協議（Telegram Webhook vs SMTP HTML）之樣式標準化與冪等互動行控架構。
