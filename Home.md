@@ -262,6 +262,7 @@ flowchart TD
 
 ### 📐 架構師 (Architect - Blueprints)
 *聚焦於高併發系統設計、微服務邊界劃分、以及為何選擇如此混搭 (PostgreSQL + Redis + pgvector) 的數據庫拓樸。*
+- **[跨市場多因子極端情境壓力測試與流動性擠壓模擬](./03_Backend_Intelligence/跨市場多因子極端情境壓力測試與流動性擠壓模擬-Multi-Factor-Extreme-Stress-Testing.md)**: 四大極端宏觀情境衝擊矩陣、相關性收縮、做市商抽單非線性流動性滑點、壓力風險值 (Stressed VaR 99%/CVaR) 與 0-LLM /stresstest 指令直通。
 - **[戰術因子衰減自適應調倉引擎](./03_Backend_Intelligence/戰術因子衰減自適應調倉引擎-Tactical-Decay-Driven-Rebalancer.md)**: 因子半衰期衰減傾斜乘數融合、凸二次規劃最優夏普比率求解、部位漂移容差帶過濾、25% 換手率上限保護與 0-LLM /rebalance 指令直通。
 - **[因子正交殘差收益歸因與多因子風險衰減監控](./03_Backend_Intelligence/因子正交殘差收益歸因與多因子風險衰減監控-Factor-Orthogonal-Residual-Attribution-and-Decay-Monitoring.md)**: 施密特循序正交收益歸因分解 (大盤 Beta、風格因子、微觀利差、外匯匯差與特異 Alpha)、一階自相關半衰期精算、三級因子健康體制與 0-LLM /attribution 與 /decay 指令直通。
 - **[跨市場即時外匯對沖與多幣種保證金流動性緩衝](./03_Backend_Intelligence/跨市場即時外匯對沖與多幣種保證金流動性緩衝-Cross-Currency-FX-Dynamic-Hedging-and-Liquidity-Buffer.md)**: 三段式外匯體制判定 (多頭/震盪/破位)、99% 10日 FX VaR 多幣種保證金流動性緩衝精算、中央風控第 12 防線與 0-LLM /fx 指令直通。
