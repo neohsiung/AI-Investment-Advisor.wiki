@@ -33,6 +33,7 @@
 - [[五階段非同步管線-5-Stage-Pipeline|五階段非同步管線]]
 - [[交易服務-Trading-Services|交易服務 (Trading Services)]]
 - [[資本上限政策-Capital-Policy|資本上限政策 (Capital Policy)]] 🆕
+- [[提案驗證器與單一下單者-Proposal-Validator|提案驗證器與單一下單者 (Proposal Validator)]] 🆕（設計中）
 - [[Redis連線池-Redis-Connection-Pool|Redis 連線池 (Redis Connection Pool)]] 🆕
 - [[儲存庫層-Repository-Layer|儲存庫層 (Repository Layer)]]
 - [[全局知識圖譜-Knowledge-Graph|全局知識圖譜 (Knowledge Graph)]]
@@ -64,6 +65,7 @@
 - [[在線認知盲區偵測與自動反省校準-Cognitive-Blindspot-Detector|A2 在線認知盲區偵測與自動反省 (Cognitive Blindspot)]] 🧐 🆕
 - [[自適應評議會元學習閉環-Adaptive-Council-Meta-Learning|A1 自適應評議會元學習閉環 (Adaptive Council Meta-Learning)]] ⚖️ 🆕
 - [[統一投組自適應智慧聚合服務-Portfolio-Adaptive-Intelligence|D1 統一投組自適應智慧聚合 (Adaptive Orchestrator)]] 🧠 🆕
+- [[自適應閘門與證據迴圈-Adaptive-Gate-Policy|自適應閘門與證據迴圈 (Adaptive Gate Policy)]] 🧠 🆕（設計中）
 - [[貝葉斯隱馬爾可夫體制轉移與在線現在預測-Bayesian-HMM-Regime|O1 貝氏 HMM 體制轉移與在線預測 (Bayesian HMM)]] 🔮 🆕
 - [[黑天鵝極值理論尾部風險外推-Extreme-Value-Theory|O2 極值理論尾部風險外推 (Extreme Value Theory)]] 🦅 🆕
 - [[策略自動演化回測與參數網格退火-Strategy-Auto-Evolution|P4 策略自動演化回測與參數退火 (Strategy Evolution)]] 🧬 🆕
@@ -143,6 +145,7 @@
 - [[數據源矩陣管理-Data-Source-Matrix|數據源矩陣管理]]
 - [[記憶與儲存系統架構-Memory-Storage-Architecture|記憶與儲存系統架構]]
 - [[資料與領域模型-Data-Domain-Models|資料與領域模型]]
+- [[現金錨點與帳本對帳-Cash-Anchor-Reconciliation|現金錨點與帳本對帳 (Cash Anchor)]] 🆕
 
 ## ✅ 品質保證 (Quality Assurance)
 - [[Agent開發與防錯指南-Agent-Development-Safeguards|Agent 開發與防錯指南 (Agent Safeguards)]] 🛡️ 🆕
@@ -151,6 +154,8 @@
 - [[零外洩資料脫敏架構-Zero-Leakage-Sanitizer|零外洩資料脫敏架構 (Sanitizer)]] 🛡️ 🆕
 - [[文件規範-Wiki-Standard|文件規範 (Wiki Standard)]]
 - [[靜默失敗防治-Fail-Silent-Prevention|靜默失敗防治 (Fail-Silent Prevention)]] 🆕
+- [[使命與不變量-Mission-and-Invariants|使命與不變量 (Mission & Invariants)]] 🛡️ 🆕
+- [[治理與成本總結-Governance-And-Cost-Summary|治理與成本總結 (Governance & Cost Summary)]] 🆕
 - [[回測驗證關卡-Backtest-Validation-Gate|回測驗證關卡 (Backtest Validation Gate)]] 🆕
 - [[資料庫設計與代碼規範-Database-Git-Standards|資料庫設計與代碼規範]]
 - [[測試與外部服務整合-Testing-External-Services|測試與外部服務整合]]
@@ -160,6 +165,7 @@
 ## 🔧 維運與監控 (SRE & Ops)
 - [[外部服務配額守衛-External-Quota-Governor|外部服務配額守衛 (External Quota Governor)]] 🛡️ 🆕
 - [[單機自架手冊-Self-Hosting-Guide|單機自架手冊 (Self-Hosting Guide)]] 🔧 🆕
+- [[部署與CI本機關卡-Deploy-And-CI-Gates|部署與 CI 本機關卡 (Deploy & CI Gates)]] 🔧 🆕
 - [[快速啟動與操作指南-Quickstart-User-Guide|快速啟動與操作指南]]
 - [[環境設定與本地開發-Environment-Local-Dev|環境設定與本地開發]]
 - [[系統設定與金鑰管理-System-Configuration|系統設定與金鑰管理]]
