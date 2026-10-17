@@ -156,6 +156,7 @@
 - [[靜默失敗防治-Fail-Silent-Prevention|靜默失敗防治 (Fail-Silent Prevention)]] 🆕
 - [[使命與不變量-Mission-and-Invariants|使命與不變量 (Mission & Invariants)]] 🛡️ 🆕
 - [[治理與成本總結-Governance-And-Cost-Summary|治理與成本總結 (Governance & Cost Summary)]] 🆕
+- [[設定家族與盤點-Settings-Families-And-Inventory|設定家族與盤點 (Settings Families)]] 🆕
 - [[回測驗證關卡-Backtest-Validation-Gate|回測驗證關卡 (Backtest Validation Gate)]] 🆕
 - [[資料庫設計與代碼規範-Database-Git-Standards|資料庫設計與代碼規範]]
 - [[測試與外部服務整合-Testing-External-Services|測試與外部服務整合]]

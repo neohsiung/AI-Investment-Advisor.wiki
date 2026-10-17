@@ -9,7 +9,7 @@ updated: 2026-10-17
 
 # 提案驗證器與單一下單者 (Proposal Validator & Single Executor)
 
-> **狀態：設計中，尚未上線。** 本頁描述 WP3–WP7 的目標設計（規格：專案內 `docs/plans/p3b_p3c_spec.md`，該目錄不進 git）。已上線的部分只有 WP1／WP2（舊演化任務閘門、不變量擴大）。
+> **狀態（2026-10-17）：** WP1／WP2／WP3／WP5b 已上線；WP4（驗證器）與 WP5（影子模式）已合併但**尚未部署**；WP6（強制模式）尚未開始。規格在專案內 `docs/plans/p3b_p3c_spec.md`（該目錄不進 git）。設計中的圖與失效模式表仍是目標狀態。
 
 ### 版本紀錄 (Version History)
 
