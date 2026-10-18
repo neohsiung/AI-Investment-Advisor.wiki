@@ -115,6 +115,7 @@
 - [[盤中流動性衝擊與自適應緊急熔斷器-Intraday-Liquidity-Circuit-Breaker|P7 盤中流動性衝擊與緊急熔斷器 (Intraday Circuit Breaker)]] 🚨 🆕
 - [[賣出信心評分-Exit-Confidence-Scoring|賣出信心評分 (Exit Confidence Scoring)]] 🆕
 - [[誠實策略實驗室-Honest-Strategy-Lab|誠實策略實驗室 (Honest Strategy Lab, M-A1)]] 🆕
+- [[參數登錄檔-Parameter-Registry|參數登錄檔 (Parameter Registry, G0)]] 🆕
 - [[碎股交易與再平衡-Fractional-Trading-Rebalance|碎股交易與再平衡 (Fractional Trading)]]
 
 ### 🤖 智能體協同與 LLM 治理 (Agent Swarm & LLM Governance)
