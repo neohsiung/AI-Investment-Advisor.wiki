@@ -155,6 +155,7 @@
 - [[零外洩資料脫敏架構-Zero-Leakage-Sanitizer|零外洩資料脫敏架構 (Sanitizer)]] 🛡️ 🆕
 - [[文件規範-Wiki-Standard|文件規範 (Wiki Standard)]]
 - [[靜默失敗防治-Fail-Silent-Prevention|靜默失敗防治 (Fail-Silent Prevention)]] 🆕
+- [[分層棘輪-Layering-Ratchet|分層棘輪 (Layering Ratchet)]] 🆕
 - [[使命與不變量-Mission-and-Invariants|使命與不變量 (Mission & Invariants)]] 🛡️ 🆕
 - [[治理與成本總結-Governance-And-Cost-Summary|治理與成本總結 (Governance & Cost Summary)]] 🆕
 - [[設定家族與盤點-Settings-Families-And-Inventory|設定家族與盤點 (Settings Families)]] 🆕
