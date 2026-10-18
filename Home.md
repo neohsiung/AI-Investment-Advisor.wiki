@@ -196,6 +196,7 @@ flowchart TD
 - **[專家意見歧異度與群體思維盲區熵值警戒](./03_Backend_Intelligence/專家意見歧異度與群體思維盲區熵值警戒-Council-Diversity-Entropy.md)**: 評議會投票分佈香農熵值計算、群體思維盲區狀態機警戒、魔鬼代言人反向質疑剛性注入與置信度/部位安全折減。
 - **[自適應訂單執行滑價補償與成交回報反饋環](./03_Backend_Intelligence/自適應訂單執行滑價補償與成交回報反饋環-Adaptive-Execution-Slippage-Compensator.md)**: 實際滑價追蹤、自適應 EWMA 偏離補償乘數、高滑價假 Alpha 防禦與 SOR 自適應細切單。
 - **[影子交易畢業提拔與實盤輪轉閉環](./03_Backend_Intelligence/影子交易畢業提拔與實盤輪轉閉環-Shadow-Promotion-Loop.md)**: 考核合格標的容量診斷、非線性換庫機會成本門檻、Alpha 鈍化持倉淘汰與 E1 SOR 拆單排程。
+- **[誠實策略實驗室](./03_Backend_Intelligence/誠實策略實驗室-Honest-Strategy-Lab.md)**: 成本與 ETF 宇宙移入 `config/evaluation.yaml`，變體須在 1x 與 2x 成本下 DSR 與 t 值皆通過才可晉升，每個（變體, 成本水準）計入 N。
 - **[條件裁決引擎產品規格 (PRD Reflex Arbiter)](./00_Product_Strategy/條件裁決引擎產品規格-PRD-Reflex-Arbiter.md)**: 聚焦低延遲條件裁決、P0 熔斷避險與 System 2 仲裁降級規格。
 - **[單機轉型路線圖 (Roadmap M1-M8)](./00_Product_Strategy/單機轉型路線圖-Transformation-Roadmap-M1-M8.md)**: 單機可執行的 8 大里程碑落地規劃與交付檢查點。
 - **[在線認知盲區偵測與自動反省校準](./03_Backend_Intelligence/在線認知盲區偵測與自動反省校準-Cognitive-Blindspot-Detector.md)**: 專家連敗序列盲區辨識、5 大偏誤模式分類、自我反省引導剛性約束注入與 CIO 終審交叉審查。
