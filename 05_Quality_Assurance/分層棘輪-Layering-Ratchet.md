@@ -5,6 +5,7 @@
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
 | 2026-10-18 | v1.0.0 | 初版（里程碑 M-B0）。以 AST 量測錯向依賴、超大檔、函式內延遲 import 三項，只准縮小不准變大。 | Claude Sonnet 5.5 |
+| 2026-10-19 | v1.1.0 | 「基準檔比現況寬鬆」移出 pytest，改為 `--check-tight`（`ci_local.sh` 印警告）；基準檔改為一鍵一行、不存總數。 | Claude Sonnet 5.5 |
 
 ---
 
@@ -12,6 +13,10 @@
 > (1) imports that point the wrong way across layers, (2) files over 1500 lines, (3) function-level lazy imports,
 > and compares them with `tests/invariants/layering_baseline.json`. Any rise or new offender fails; `--update` can
 > only shrink the baseline. No production code was moved or edited.
+>
+> v1.1.0: a baseline that is merely looser than reality no longer fails pytest (it caused false reds when
+> PRs merged out of order); `--check-tight` reports it, and the JSON is one key per line with no stored total
+> so concurrent PRs merge cleanly. Regressions still block.
 
 ## 這一版換掉的想法
 
@@ -43,7 +48,7 @@ flowchart TD
 | 錯向依賴（每檔、每條邊） | 出現基準檔沒有的邊 | `.venv/bin/python -m pytest tests/invariants/test_layering.py -q` |
 | 超過 1500 行的檔 | 新檔出現，或既有檔變長 | 同上 |
 | 函式內延遲 import 總數 | 總數上升 | 同上 |
-| 基準檔比現況寬鬆 | 有條目已改善卻沒收緊 | 同上（`test_baseline_is_tight`） |
+| 基準檔比現況寬鬆 | **不阻擋**。只由 `--check-tight` 回報（exit 1）；`scripts/ci_local.sh` 印警告 | `.venv/bin/python -m tests.invariants.test_layering --check-tight` |
 | 新頂層套件沒歸層 | 檔案不在 `LAYER_PREFIXES` 內 | 同上 |
 
 ## 日常操作
@@ -54,9 +59,19 @@ flowchart TD
 .venv/bin/python -m tests.invariants.test_layering --update
 ```
 
+功能 PR 不必跑 `--update`：基準檔只會比現況寬鬆，不會讓阻擋測試失敗，也就不會與其他 PR 在 JSON 上衝突；清理類 PR 或排程步驟再收緊即可。檢查是否寬鬆：
+
+```bash
+.venv/bin/python -m tests.invariants.test_layering --check-tight
+```
+
+基準檔格式：每個檔案一行、按路徑排序，延遲 import 以逐檔 `lazy_imports` 記錄、不存總數（總數是加總），所以兩個 PR 動不同檔案就不會衝突。
+
 **不要手改 JSON 讓測試過。** 要加入新套件，先在 `LAYER_PREFIXES` 歸層。
 
 ## 失效模式
+
+- 取捨：基準檔可暫時寬鬆，期間少量「抵銷式」增加（先被他 PR 清掉的額度）不會被擋；由 `--check-tight` 與定期 `--update` 收回，不改變阻擋規則本身。
 
 - 靜態 AST 看不到 `importlib.import_module("...")` 這類動態匯入，那不在量測範圍。
 - 路徑對照表歸錯層會讓某些邊被誤判；改對照表會改變基準，需在 PR 說明並重跑 `--update`（若數字上升它會拒絕，此時先修表再修碼）。
