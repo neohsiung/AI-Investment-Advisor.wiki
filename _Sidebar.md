@@ -157,6 +157,7 @@
 - [[文件規範-Wiki-Standard|文件規範 (Wiki Standard)]]
 - [[靜默失敗防治-Fail-Silent-Prevention|靜默失敗防治 (Fail-Silent Prevention)]] 🆕
 - [[分層棘輪-Layering-Ratchet|分層棘輪 (Layering Ratchet)]] 🆕
+- [[死碼清除-Dead-Code-Removal|死碼清除 (Dead Code Removal, M-B1~B3)]] 🆕
 - [[序列證據統計與放寬條件-Sequential-Evidence-Tests|序列證據統計與放寬條件 (Sequential Evidence Tests, G4)]] 🆕
 - [[使命與不變量-Mission-and-Invariants|使命與不變量 (Mission & Invariants)]] 🛡️ 🆕
 - [[治理與成本總結-Governance-And-Cost-Summary|治理與成本總結 (Governance & Cost Summary)]] 🆕
