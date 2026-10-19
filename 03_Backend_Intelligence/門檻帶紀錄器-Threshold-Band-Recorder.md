@@ -82,3 +82,29 @@ WHERE data_marker IS NOT NULL GROUP BY 1, 2;
 
 - [參數登錄檔](./參數登錄檔-Parameter-Registry.md)（G0；`counterfactual_source: threshold_band_recorder` 指向這裡）
 - [自適應閘門與證據迴圈](./自適應閘門與證據迴圈-Adaptive-Gate-Policy.md)
+
+## 換庫配對紀錄（G1b）
+
+`rotation_min_score_delta` 與 `rotation_min_holding_days` 要看的是「買進候選減去賣出持倉」的淨報酬（扣來回摩擦），單腿紀錄不夠。所以每次走到換庫判斷的決策寫**一筆配對**：`rotation_pair_observations`，連結賣出腿與買進腿，另為兩腿各寫 5d/63d 反事實 outcome（`agent_name=source='rotation_pair'`，`proposal_id`＝配對 id）。
+
+```mermaid
+flowchart LR
+  SN["sentinel _check_capital_rotation_opportunities"] -->|"evaluate_swap 之後<br/>核准／分數差不足被拒"| RP
+  SN -->|"持有天數 < rotation_min_holding_days"| RP
+  RP["rotation_pair_recorder"] --> T[("rotation_pair_observations")]
+  RP --> D[("decision_outcomes ×4<br/>賣/買 × 5d/63d")]
+  ST[("settings: rotation_roundtrip_friction_pct")] --> RP
+```
+
+讀圖重點：被持有期擋下的持倉也會記（`decision=blocked_min_holding`），否則 `rotation_min_holding_days` 放寬的證據永遠是空的。摩擦假設每筆都從設定讀，不寫死。
+
+| 情境 | 結果 | 驗證指令 |
+| :--- | :--- | :--- |
+| 核准的換庫 | 一筆配對＋四筆 outcome，欄位含分數差、持有天數、兩個門檻、摩擦 | `.venv/bin/python -m pytest tests/unit/services/test_rotation_pair_recorder.py::test_rotation_pair_record_links_both_legs -q` |
+| 分數差不足被拒 | 同樣記錄，`decision=swap_rejected_delta` | `…::test_rotation_near_threshold_rejection_also_recorded` |
+| 持有太短被擋 | `decision=blocked_min_holding` | `…::test_young_holdings_blocked_by_min_holding_are_recorded` |
+| 任一腿缺價格 | 配對照寫，`data_marker=_insufficient_data:price:sell\|buy`，不寫 outcome，WARNING 計數 | `…::test_pair_missing_price_marked` |
+| 缺分數／持有天數／摩擦設定 | 欄位為 NULL，`data_marker=_insufficient_data:score\|age\|friction` | `…::test_missing_inputs_are_marked_never_defaulted` |
+| 記錄不影響換庫 | 觸發結果與未記錄時相同 | `…::test_sentinel_records_rejected_and_approved_pairs_without_changing_triggers` |
+
+年齡未知的持倉（失效關閉、本來就不賣）不記。回滾：`alembic downgrade 027_trade_proposals` 之後再移除 `030`；已寫的 outcome 用 `DELETE … WHERE agent_name='rotation_pair'`。
