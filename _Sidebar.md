@@ -116,7 +116,11 @@
 - [[賣出信心評分-Exit-Confidence-Scoring|賣出信心評分 (Exit Confidence Scoring)]] 🆕
 - [[誠實策略實驗室-Honest-Strategy-Lab|誠實策略實驗室 (Honest Strategy Lab, M-A1)]] 🆕
 - [[參數登錄檔-Parameter-Registry|參數登錄檔 (Parameter Registry, G0)]] 🆕
+<<<<<<< HEAD
 - [[參數儲存與讀取點-Parameter-Store|參數儲存與讀取點 (Parameter Store, G2)]] 🆕
+=======
+- [[門檻帶紀錄器-Threshold-Band-Recorder|門檻帶紀錄器 (Threshold Band Recorder, G1)]] 🆕
+>>>>>>> origin/docs/g1-threshold-band-recorder
 - [[碎股交易與再平衡-Fractional-Trading-Rebalance|碎股交易與再平衡 (Fractional Trading)]]
 
 ### 🤖 智能體協同與 LLM 治理 (Agent Swarm & LLM Governance)
