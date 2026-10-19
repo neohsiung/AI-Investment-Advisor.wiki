@@ -1,8 +1,9 @@
 ---
 title: 章程端到端測試 harness (Charter E2E Harness)
-pillar: 05_Quality_Assurance
-milestone: E0
-status: active
+description: 章程里程碑在一次性 Postgres 上做端到端測試的底座：每測試 TRUNCATE、凍結時鐘、經真實記錄器造資料，並以 AST 強制測試時鐘契約；只動測試，不改正式行為
+tags: [testing, e2e, charter, clock, postgres]
+version: 1.0.0
+created: 2026-10-19
 updated: 2026-10-19
 ---
 
@@ -10,9 +11,9 @@ updated: 2026-10-19
 
 ### 版本紀錄 (Version History)
 
-| Date | Version | Description | Author |
+| Date | Version | 這一版換掉了哪個想法 | Author |
 | :--- | :--- | :--- | :--- |
-| 2026-10-19 | v1.0.0 | 初版（里程碑 E0）。一次性 Postgres 上的章程 E2E 測試底座、測試時鐘契約、`ci_local.sh` 第 2 步。 | Claude Sonnet 5.5 |
+| 2026-10-19 | v1.0.0 | 初版。以前章程程式只有 sqlite 單元測試，抓不到 psycopg2 型別與 `NOW()` 差異；這一版新增一次性 Postgres 的端到端底座、AST 時鐘契約與 `ci_local.sh` 第 2 步。 | Claude Sonnet 5.5 |
 
 ---
 

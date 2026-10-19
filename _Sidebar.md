@@ -164,6 +164,8 @@
 - [[死碼清除-Dead-Code-Removal|死碼清除 (Dead Code Removal, M-B1~B3)]] 🆕
 - [[序列證據統計與放寬條件-Sequential-Evidence-Tests|序列證據統計與放寬條件 (Sequential Evidence Tests, G4)]] 🆕
 - [[邊際區間證據-Marginal-Band-Evidence|邊際區間證據 (Marginal-Band Evidence, G5)]] 🆕
+- [[無證據不放寬-No-Evidence-Free-Loosening|無證據不放寬 (No Evidence-Free Loosening, M-A0)]] 🆕
+- [[章程端到端測試harness-Charter-E2E-Harness|章程端到端測試 harness (Charter E2E Harness, E0)]] 🆕
 - [[使命與不變量-Mission-and-Invariants|使命與不變量 (Mission & Invariants)]] 🛡️ 🆕
 - [[治理與成本總結-Governance-And-Cost-Summary|治理與成本總結 (Governance & Cost Summary)]] 🆕
 - [[設定家族與盤點-Settings-Families-And-Inventory|設定家族與盤點 (Settings Families)]] 🆕

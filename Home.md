@@ -202,6 +202,8 @@ flowchart TD
 - **[門檻帶紀錄器](./03_Backend_Intelligence/門檻帶紀錄器-Threshold-Band-Recorder.md)**: 自治章程 G1：對每個靠近門檻的訊號（通過或被拒）記下分數與當時門檻，供日後量測邊際帶淨 alpha；只記錄、不改決策。
 - **[序列證據統計與放寬條件](./05_Quality_Assurance/序列證據統計與放寬條件-Sequential-Evidence-Tests.md)**: 變更引擎用的純函式統計庫：信賴序列、CUSUM、窗口檢查；零效應下放寬率 12/1000，尚無交易路徑呼叫。
 - **[邊際區間證據](./03_Backend_Intelligence/邊際區間證據-Marginal-Band-Evidence.md)**: G5 唯讀評估器，把記錄器資料整理成扣成本、帶方向的淨報酬序列（1 倍與 2 倍成本），供變更引擎使用；目前正式環境證據尚未結算，n=0。
+- **[無證據不放寬](./05_Quality_Assurance/無證據不放寬-No-Evidence-Free-Loosening.md)**: M-A0 移除三條無證據放寬路徑（規則 14 天自動晉升、標的池影子自動晉升、元學習寫死名冊），沒有證據就退役、不晉升、不注入。
+- **[章程端到端測試 harness](./05_Quality_Assurance/章程端到端測試harness-Charter-E2E-Harness.md)**: 章程里程碑在一次性 Postgres 上的端到端測試底座與測試時鐘契約。
 - **[自治章程 ADR-003](./05_Quality_Assurance/自治章程-ADR-003-Autonomy-Charter.md)**: 操作者簽一次：登錄檔內門檻由引擎依五條件檢定自動調整，憲法與 D 類不可自動放寬，停機走獨立 `charter_state`；合併即簽署，G11 前不生效。
 - **[條件裁決引擎產品規格 (PRD Reflex Arbiter)](./00_Product_Strategy/條件裁決引擎產品規格-PRD-Reflex-Arbiter.md)**: 聚焦低延遲條件裁決、P0 熔斷避險與 System 2 仲裁降級規格。
 - **[單機轉型路線圖 (Roadmap M1-M8)](./00_Product_Strategy/單機轉型路線圖-Transformation-Roadmap-M1-M8.md)**: 單機可執行的 8 大里程碑落地規劃與交付檢查點。
