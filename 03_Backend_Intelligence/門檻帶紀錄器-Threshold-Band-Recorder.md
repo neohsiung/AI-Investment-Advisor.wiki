@@ -75,7 +75,7 @@ WHERE data_marker IS NOT NULL GROUP BY 1, 2;
 
 - **紀錄器寫入失敗：** 呼叫端 WARNING `threshold_band: recording … failed`，決策不受影響；缺的是證據，不是行為。
 - **帶寬不夠：** `BAND_HALFWIDTH` 必須蓋住登錄檔裡使用這個紀錄器的門檻的 bounds；放寬 bounds 前先檢查。
-- **回滾：** `alembic downgrade 027_trade_proposals` 會 `DROP TABLE threshold_band_observations`；已寫入的 `decision_outcomes` 反事實列可用 `DELETE … WHERE agent_name='threshold_band'` 移除。
+- **回滾：** `alembic downgrade 029_parameter_proposals` 會 `DROP TABLE threshold_band_observations`；已寫入的 `decision_outcomes` 反事實列可用 `DELETE … WHERE agent_name='threshold_band'` 移除。
 - **範圍：** G1 只接了批次建倉與事件路徑；輪動門檻（`rotation_min_score_delta`、`rotation_min_holding_days`）與 `auto_trade_threshold_sell` 的登錄項尚待後續接線／登記。
 
 ## 相關頁面
@@ -107,4 +107,4 @@ flowchart LR
 | 缺分數／持有天數／摩擦設定 | 欄位為 NULL，`data_marker=_insufficient_data:score\|age\|friction` | `…::test_missing_inputs_are_marked_never_defaulted` |
 | 記錄不影響換庫 | 觸發結果與未記錄時相同 | `…::test_sentinel_records_rejected_and_approved_pairs_without_changing_triggers` |
 
-年齡未知的持倉（失效關閉、本來就不賣）不記。回滾：`alembic downgrade 028_parameter_store`（`030` 的 down_revision 是兩個 028 head，需用 `downgrade -1` 退一步再視情況處理）；已寫的 outcome 用 `DELETE … WHERE agent_name='rotation_pair'`。
+年齡未知的持倉（失效關閉、本來就不賣）不記。回滾：`alembic downgrade 030_threshold_band_observations`（G1b 的遷移編號為 031）；已寫的 outcome 用 `DELETE … WHERE agent_name='rotation_pair'`。
