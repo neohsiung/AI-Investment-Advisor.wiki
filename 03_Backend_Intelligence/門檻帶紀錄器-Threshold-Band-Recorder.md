@@ -107,4 +107,4 @@ flowchart LR
 | 缺分數／持有天數／摩擦設定 | 欄位為 NULL，`data_marker=_insufficient_data:score\|age\|friction` | `…::test_missing_inputs_are_marked_never_defaulted` |
 | 記錄不影響換庫 | 觸發結果與未記錄時相同 | `…::test_sentinel_records_rejected_and_approved_pairs_without_changing_triggers` |
 
-年齡未知的持倉（失效關閉、本來就不賣）不記。回滾：`alembic downgrade 027_trade_proposals` 之後再移除 `030`；已寫的 outcome 用 `DELETE … WHERE agent_name='rotation_pair'`。
+年齡未知的持倉（失效關閉、本來就不賣）不記。回滾：`alembic downgrade 028_parameter_store`（`030` 的 down_revision 是兩個 028 head，需用 `downgrade -1` 退一步再視情況處理）；已寫的 outcome 用 `DELETE … WHERE agent_name='rotation_pair'`。
