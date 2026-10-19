@@ -163,6 +163,7 @@
 - [[自治章程-ADR-003-Autonomy-Charter|自治章程 ADR-003 (Autonomy Charter)]] 🆕
 - [[死碼清除-Dead-Code-Removal|死碼清除 (Dead Code Removal, M-B1~B3)]] 🆕
 - [[序列證據統計與放寬條件-Sequential-Evidence-Tests|序列證據統計與放寬條件 (Sequential Evidence Tests, G4)]] 🆕
+- [[邊際區間證據-Marginal-Band-Evidence|邊際區間證據 (Marginal-Band Evidence, G5)]] 🆕
 - [[使命與不變量-Mission-and-Invariants|使命與不變量 (Mission & Invariants)]] 🛡️ 🆕
 - [[治理與成本總結-Governance-And-Cost-Summary|治理與成本總結 (Governance & Cost Summary)]] 🆕
 - [[設定家族與盤點-Settings-Families-And-Inventory|設定家族與盤點 (Settings Families)]] 🆕

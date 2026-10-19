@@ -1,10 +1,19 @@
+---
+title: 邊際區間證據 (Marginal-Band Evidence)
+description: G5 邊際區間評估器：唯讀，把 G1/G1b 觀察與已結算反事實列整理成扣成本、帶方向的淨報酬序列，供變更引擎與週報使用；不寫任何表、不需遷移
+tags: [evidence, charter, evaluator, counterfactual, verification]
+version: 1.0.0
+created: 2026-10-19
+updated: 2026-10-19
+---
+
 # 邊際區間證據 (Marginal-Band Evidence)
 
 ### 版本紀錄 (Version History)
 
-| Date | Version | Description | Author |
+| Date | Version | 這一版換掉了哪個想法 | Author |
 | :--- | :--- | :--- | :--- |
-| 2026-10-19 | v1.0.0 | 初版。G5 邊際區間評估器：唯讀，把 G1/G1b 觀察與已結算反事實列變成扣成本的淨報酬序列。 | Claude Sonnet 5.5 |
+| 2026-10-19 | v1.0.0 | 初版。以前沒有任何程式把記錄器的資料變成可檢定的序列；這一版新增唯讀評估器，扣成本並做 2 倍壓力測試，不另建結算器。 | Claude Sonnet 5.5 |
 
 > **English summary.** `src/services/marginal_band_evaluator.py` (G5) is a read-only evaluator. For a registry key and a challenger value it selects the settled counterfactual decisions that fall in the half-open band between the current and challenger threshold, orients alpha by trade direction, subtracts round-trip cost at 1x and 2x, and returns per-decision and zero-filled daily series for the change engine (G6) and weekly digest. It writes nothing, needs no migration and adds no settler.
 
@@ -75,4 +84,5 @@ FROM decision_outcomes WHERE is_counterfactual GROUP BY 1;
 
 ## 5. 相關 (See Also)
 
-- [[靜默失敗防治-Fail-Silent-Prevention]]：模組已列入 `DECISION_PATH_MODULES`。
+- [靜默失敗防治](./靜默失敗防治-Fail-Silent-Prevention.md)：模組已列入 `DECISION_PATH_MODULES`。
+- [門檻帶紀錄器](../03_Backend_Intelligence/門檻帶紀錄器-Threshold-Band-Recorder.md)、[序列證據統計與放寬條件](./序列證據統計與放寬條件-Sequential-Evidence-Tests.md)
