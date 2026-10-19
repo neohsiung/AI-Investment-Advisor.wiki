@@ -204,6 +204,7 @@ flowchart TD
 - **[邊際區間證據](./03_Backend_Intelligence/邊際區間證據-Marginal-Band-Evidence.md)**: G5 唯讀評估器，把記錄器資料整理成扣成本、帶方向的淨報酬序列（1 倍與 2 倍成本），供變更引擎使用；目前正式環境證據尚未結算，n=0。
 - **[無證據不放寬](./05_Quality_Assurance/無證據不放寬-No-Evidence-Free-Loosening.md)**: M-A0 移除三條無證據放寬路徑（規則 14 天自動晉升、標的池影子自動晉升、元學習寫死名冊），沒有證據就退役、不晉升、不注入。
 - **[章程端到端測試 harness](./05_Quality_Assurance/章程端到端測試harness-Charter-E2E-Harness.md)**: 章程里程碑在一次性 Postgres 上的端到端測試底座與測試時鐘契約。
+- **[章程變更引擎](./05_Quality_Assurance/章程變更引擎-Charter-Change-Engine.md)**: G6+G9 每日 0-LLM 引擎，對每個可調登錄參數判放寬、收緊或不動；dry_run 只記錄、不改任何值；放寬需五條件加預算，已套用的由 CUSUM 監控並可回滾。
 - **[自治章程 ADR-003](./05_Quality_Assurance/自治章程-ADR-003-Autonomy-Charter.md)**: 操作者簽一次：登錄檔內門檻由引擎依五條件檢定自動調整，憲法與 D 類不可自動放寬，停機走獨立 `charter_state`；合併即簽署，G11 前不生效。
 - **[條件裁決引擎產品規格 (PRD Reflex Arbiter)](./00_Product_Strategy/條件裁決引擎產品規格-PRD-Reflex-Arbiter.md)**: 聚焦低延遲條件裁決、P0 熔斷避險與 System 2 仲裁降級規格。
 - **[單機轉型路線圖 (Roadmap M1-M8)](./00_Product_Strategy/單機轉型路線圖-Transformation-Roadmap-M1-M8.md)**: 單機可執行的 8 大里程碑落地規劃與交付檢查點。

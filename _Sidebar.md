@@ -166,6 +166,7 @@
 - [[邊際區間證據-Marginal-Band-Evidence|邊際區間證據 (Marginal-Band Evidence, G5)]] 🆕
 - [[無證據不放寬-No-Evidence-Free-Loosening|無證據不放寬 (No Evidence-Free Loosening, M-A0)]] 🆕
 - [[章程端到端測試harness-Charter-E2E-Harness|章程端到端測試 harness (Charter E2E Harness, E0)]] 🆕
+- [[章程變更引擎-Charter-Change-Engine|章程變更引擎 (Charter Change Engine, G6+G9)]] 🆕
 - [[使命與不變量-Mission-and-Invariants|使命與不變量 (Mission & Invariants)]] 🛡️ 🆕
 - [[治理與成本總結-Governance-And-Cost-Summary|治理與成本總結 (Governance & Cost Summary)]] 🆕
 - [[設定家族與盤點-Settings-Families-And-Inventory|設定家族與盤點 (Settings Families)]] 🆕
