@@ -207,6 +207,7 @@ flowchart TD
 - **[章程變更引擎](./05_Quality_Assurance/章程變更引擎-Charter-Change-Engine.md)**: G6+G9 每日 0-LLM 引擎，對每個可調登錄參數判放寬、收緊或不動；dry_run 只記錄、不改任何值；放寬需五條件加預算，已套用的由 CUSUM 監控並可回滾。
 - **[章程週報](./05_Quality_Assurance/章程週報-Charter-Weekly-Digest.md)**: G8 每週六 10:35 的 0-LLM 章程週報，列出各參數證據進度、額度、K 狀態與引擎命中率；即時通知只限 apply／rollback／freeze／resume／degrade，只讀不寫值。
 - **[GEX 與 Kalman 護欄不捏造資料](./05_Quality_Assurance/GEX與Kalman護欄不捏造資料-Guards-Never-Fabricate.md)**: 沒有真實選擇權鏈或價格歷史時，護欄回報不適用並帶 `fallback_reason`，不再輸出看似真實的數字，也不擋單；GEX 預設停用。
+- **[章程停機](./05_Quality_Assurance/章程停機-Charter-Halt.md)**: K1／K3／K4 違規時 charter_state 進入 frozen，風控閘門拒絕非安全新買單、絕不清倉；人工緊急停止優先，狀態讀不到時 fail-closed。
 - **[自治章程 ADR-003](./05_Quality_Assurance/自治章程-ADR-003-Autonomy-Charter.md)**: 操作者簽一次：登錄檔內門檻由引擎依五條件檢定自動調整，憲法與 D 類不可自動放寬，停機走獨立 `charter_state`；合併即簽署，G11 前不生效。
 - **[條件裁決引擎產品規格 (PRD Reflex Arbiter)](./00_Product_Strategy/條件裁決引擎產品規格-PRD-Reflex-Arbiter.md)**: 聚焦低延遲條件裁決、P0 熔斷避險與 System 2 仲裁降級規格。
 - **[單機轉型路線圖 (Roadmap M1-M8)](./00_Product_Strategy/單機轉型路線圖-Transformation-Roadmap-M1-M8.md)**: 單機可執行的 8 大里程碑落地規劃與交付檢查點。

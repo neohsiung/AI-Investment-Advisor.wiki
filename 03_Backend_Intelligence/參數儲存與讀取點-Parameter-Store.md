@@ -79,6 +79,22 @@ scripts/ci_local.sh     # 拋棄式 Postgres 上跑 alembic upgrade head + alemb
 1. **停止交易開關不能走 `get_param`。** 人工把 `tradable_capital_pct` 設為 0（停止所有交易）時，`get_param` 會把它夾回登錄檔的下界 1，回傳值不再是 0。所以 `get_param` 絕不能當「停止交易」開關的來源；消費端（里程碑 G10）必須讀原始設定值來判斷。
 2. **tighten_only／frozen 的不冒險替換未標記。** 儲存值若比 seed 更冒險，`get_param` 會回傳 seed，但結果的 `source` 仍可能標示為 `human`，而且沒有設定 `fallback_reason`。這是未標記的代換，違反 [靜默失敗防治](../05_Quality_Assurance/靜默失敗防治-Fail-Silent-Prevention.md)（憲法第 0 條）。修正 PR 進行中：會補上 `fallback_reason` 與 `stored_value` 欄位。
 
+## G10 讀取點（2026-10-20，L6 已合併並部署）
+
+七個讀取點已改為經 `get_param` 讀取；目前 seed 等於預設值、引擎尚未寫過任何值，所以行為不變。部署前已查證正式環境 `settings` 表中這六個鍵沒有覆寫列。
+
+| 讀取點 | 鍵 | 備註 |
+| :--- | :--- | :--- |
+| `order_cap_policy.single_order_cap_usd` | `batch_deploy_max_order_usd` | 簽章保留 `settings_service`、`user_id` |
+| `batch_cash_deployment_service`（約 366 行） | `batch_deploy_min_confidence` | |
+| `sentinel_service`（約 4491 行） | `rotation_min_score_delta` | |
+| `sentinel_service`（約 4561 行） | `rotation_min_holding_days` | 0＝關閉檢查，仍先讀原始設定 |
+| `proposal_shadow_service._build_shared` | `universe_research_max_age_days` | |
+| `ticker_universe_service.optimize_allocations` | `universe_research_max_age_days` | 每次呼叫讀一次，不在逐檔迴圈內讀 |
+| `workflow_service.EventAnalysisWorkflow` | `event_analysis_daily_cap` | 0＝不設限，仍先讀原始設定 |
+
+`get_param` 只讀 `parameter_values`，不讀 `settings`；日後從設定頁修改會由 `save_settings_bulk` 記為 `source=human`，仍會被讀到。
+
 ## 下一步
 
 G4 序列檢定 → G5 邊際區間評估器 → G6 變更引擎（dry_run）；G10 才把消費端切到 `get_param`。
