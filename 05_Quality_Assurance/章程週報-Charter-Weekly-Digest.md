@@ -9,9 +9,14 @@ updated: 2026-10-19
 
 # 章程週報 (Charter Weekly Digest, G8)
 
+### 版本紀錄 (Version History)
+
+| Date | Version | 這一版換掉了哪個想法 | Author |
+| :--- | :--- | :--- | :--- |
+| 2026-10-19 | v1.0.0 | 初版。以前變更要逐筆人工確認；這一版改為你每週六只讀一份週報，並只在套用、回滾、停機、恢復、降級時收到即時通知。 | Claude |
+
 > **English summary.** A Saturday 10:35 Celery task (`charter-weekly-digest`) builds one Traditional Chinese Markdown report from the charter tables and sends it through `NotificationService`. It answers, per adaptive parameter: current value, seed, evidence progress against `min_n`, estimated days to `min_n` (printed `unknown` with a reason when no rate exists), latest verdict and reasons, plus quarterly trial and loosening quota, K1–K7 watchdog status, `charter_state` mode and the engine hit rate. Immediate notices are limited to `apply`, `rollback`, `freeze`, `resume` and `degrade`. The digest is read-and-notify only: it writes no parameter value and changes no live behaviour. One `charter_events` row of kind `digest` is written per ISO week.
 
-<!-- TW -->
 ## 1. 資料來源到通知的流向
 
 ```mermaid

@@ -168,6 +168,7 @@
 - [[章程端到端測試harness-Charter-E2E-Harness|章程端到端測試 harness (Charter E2E Harness, E0)]] 🆕
 - [[章程變更引擎-Charter-Change-Engine|章程變更引擎 (Charter Change Engine, G6+G9)]] 🆕
 - [[章程週報-Charter-Weekly-Digest|章程週報 (Charter Weekly Digest, G8)]] 🆕
+- [[GEX與Kalman護欄不捏造資料-Guards-Never-Fabricate|GEX 與 Kalman 護欄不捏造資料 (Guards Never Fabricate, L7)]] 🆕
 - [[使命與不變量-Mission-and-Invariants|使命與不變量 (Mission & Invariants)]] 🛡️ 🆕
 - [[治理與成本總結-Governance-And-Cost-Summary|治理與成本總結 (Governance & Cost Summary)]] 🆕
 - [[設定家族與盤點-Settings-Families-And-Inventory|設定家族與盤點 (Settings Families)]] 🆕

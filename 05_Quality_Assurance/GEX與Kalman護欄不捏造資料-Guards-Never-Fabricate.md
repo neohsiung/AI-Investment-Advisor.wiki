@@ -11,9 +11,9 @@ updated: 2026-10-19
 
 ### 版本紀錄 (Version History)
 
-| Date | Version | Description | Author |
+| Date | Version | 這一版換掉了哪個想法 | Author |
 | :--- | :--- | :--- | :--- |
-| 2026-10-19 | v1.0.0 | 初版（里程碑 L7）。GEX／Kalman 無真實資料時標記 `fallback_reason`，風控閘道視為 `not_applicable`。 | Claude Sonnet 5.5 |
+| 2026-10-19 | v1.0.0 | 初版。以前 GEX／Kalman 護欄在沒有真實資料時用合成輸入算出看似真實的數字；這一版改為標記 `fallback_reason`，風控閘道視為 `not_applicable`。 | Claude Sonnet 5.5 |
 
 ---
 
