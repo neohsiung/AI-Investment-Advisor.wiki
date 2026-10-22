@@ -49,12 +49,14 @@ flowchart LR
 
 | 類 | 意義 | 政策 | 例子（目前已登記） |
 | :--- | :--- | :--- | :--- |
-| A | 可逆、成本低 | adaptive 或 tighten_only | `event_analysis_daily_cap`、`benchmark_parking_max_order_usd` |
-| B | 影響部位大小或選擇性 | adaptive | `universe_research_max_age_days`、`batch_deploy_max_order_usd`、`batch_deploy_min_confidence`、`rotation_min_score_delta`、`rotation_min_holding_days` |
+| A | 可逆、成本低 | adaptive 或 tighten_only | `event_analysis_daily_cap`（tighten_only，見下）、`benchmark_parking_max_order_usd` |
+| B | 影響部位大小或選擇性 | adaptive 或 tighten_only | adaptive：`batch_deploy_min_confidence`、`rotation_min_score_delta`、`rotation_min_holding_days`；tighten_only（見下）：`universe_research_max_age_days`、`batch_deploy_max_order_usd` |
 | C | 影響安全或資本曝險 | tighten_only | `tradable_capital_pct`、`stop_loss_pct` |
 | D | 判斷變更的機制本身 | 只能收緊 | `promotion.min_deflated_sharpe`、`budgets.max_hypothesis_trials_per_quarter`（mission 路徑） |
 
 `batch_deploy_min_confidence`、`rotation_min_score_delta`、`rotation_min_holding_days` 的反事實來源是「門檻附近全訊號記錄器」，它在里程碑 G1 才會有。在那之前，這三個參數就算被登記為 adaptive，也沒有證據可以驗證。
+
+**ADR-004：三個沒有記錄器的參數降為 tighten_only。** `event_analysis_daily_cap`、`universe_research_max_age_days`、`batch_deploy_max_order_usd` 沒有任何東西記錄它們的結果（前者缺「每個有用決策的 LLM 成本」，中者的過期研究分數影子紀錄還沒接到邊際區間評估器，後者只記錄被壓到最小單以下的比例，沒有報酬），因此永遠通不過放寬檢定，卻每天產生空判決。降級後它們只能依證據往低風險移動，各自的 `untestable_reason` 寫明缺什麼；變更引擎每天判 3 個 adaptive 參數而不是 6 個。補上記錄器後，可再走同一條 R3 路徑升回 adaptive。驗證：`grep -c "policy: adaptive" config/parameter_registry.yaml` 應為 3。
 
 mission 的值只登記**路徑**，不複製數字（AGENTS.md 規則 6）；改 mission 本身仍是 R3 加 ADR。
 
