@@ -15,6 +15,7 @@ updated: 2026-10-18
 
 | Date | Version | 這一版換掉了哪個想法 | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-23 | v1.2 | 原本以為三個降級參數遲早都要補記錄器；實查後 `event_analysis_daily_cap` 根本沒開，`batch_deploy_max_order_usd` 的證據問不出來，所以只補研究年齡的記錄器 | Claude |
 | 2026-10-18 | v0.1 | 初版。以前的設計是「放寬一律由人核准、系統只能收緊」；操作者要求最小化人工介入，且門檻可由系統調整、但須經驗證並形成趨勢。這一版改為：人只簽一次章程（ADR-003），章程把可調範圍事先登記在這份檔案，之後範圍內的變更由引擎自動執行。 | Claude |
 
 > **English summary.** The registry pre-registers, per threshold, the discrete grid of values a future Change Engine may ever choose, the rollback value, the evidence metric and horizons, and whether the parameter may loosen at all. A discrete grid caps the number of trials N for multiple-testing correction; a rollback value equal to the schema default makes every change reversible; class-D parameters (the mechanisms that judge changes) can only tighten. G0 ships only the YAML, a strict pydantic loader and invariant tests. Nothing reads it at runtime yet.
@@ -57,6 +58,25 @@ flowchart LR
 `batch_deploy_min_confidence`、`rotation_min_score_delta`、`rotation_min_holding_days` 的反事實來源是「門檻附近全訊號記錄器」，它在里程碑 G1 才會有。在那之前，這三個參數就算被登記為 adaptive，也沒有證據可以驗證。
 
 **ADR-004：三個沒有記錄器的參數降為 tighten_only。** `event_analysis_daily_cap`、`universe_research_max_age_days`、`batch_deploy_max_order_usd` 沒有任何東西記錄它們的結果（前者缺「每個有用決策的 LLM 成本」，中者的過期研究分數影子紀錄還沒接到邊際區間評估器，後者只記錄被壓到最小單以下的比例，沒有報酬），因此永遠通不過放寬檢定，卻每天產生空判決。降級後它們只能依證據往低風險移動，各自的 `untestable_reason` 寫明缺什麼；變更引擎每天判 3 個 adaptive 參數而不是 6 個。補上記錄器後，可再走同一條 R3 路徑升回 adaptive。驗證：`grep -c "policy: adaptive" config/parameter_registry.yaml` 應為 3。
+
+## 三個降級參數的現況與是否補記錄器（2026-10-23）
+
+<!-- TW -->
+| 參數 | 現況（正式環境唯讀查詢） | 結論 |
+| :--- | :--- | :--- |
+| `universe_research_max_age_days` | 研究年齡帶記錄器已上線（[[邊際區間證據-Marginal-Band-Evidence]]，PR #237），資料累積中 | 等資料，再走 R3 升回 adaptive |
+| `event_analysis_daily_cap` | `event_llm_mode` 沒有覆寫，用預設 `off`：通過免費過濾的事件不做 LLM 分析，這個每日上限沒有被消耗；近期 LLM 花費主體是哨兵議會，走另一條路徑 | **不補記錄器**，維持 `tighten_only`；只有 `event_llm_mode` 改成 `held_only` 或 `on` 時才重新評估，且先決定模式，不是上限 |
+| `batch_deploy_max_order_usd` | 預設 100 美元，無覆寫，約為淨值的 6%；近 45 天 72 筆一般買單中有 18 筆剛好 100 美元（推論為被此上限壓住，未逐筆查證）；此上限同時管分批建倉、輪替買進、再平衡與影子提案的定單大小 | **不補記錄器**，維持 `tighten_only`：上限改變的是部位大小，無法與訊號品質分開；約 70 筆買單的統計力太弱；淨超額報酬尚未被證明，此時放寬單筆上限的方向不對 |
+
+查詢方式：
+
+```bash
+docker exec advisor_prod_db psql -U postgres -d advisor_prod -At -c "select key, value from settings where key in ('event_llm_mode','event_analysis_daily_cap','batch_deploy_max_order_usd')"   # 無列＝用 schema 預設
+docker exec advisor_prod_db psql -U postgres -d advisor_prod -At -c "select count(*) filter (where abs(amount) between 99.5 and 100.5), count(*) from transactions where action='BUY' and entry_category='trade' and trade_date > current_date - 45"
+```
+
+<!-- EN -->
+Of the three demoted parameters, only `universe_research_max_age_days` gets a recorder (band recorder live, PR #237). `event_analysis_daily_cap` is inert because `event_llm_mode` is the default `off`; revisit only if that mode is turned on, and decide the mode before the cap. `batch_deploy_max_order_usd` stays `tighten_only`: it changes position size, which cannot be separated from signal quality, about 70 buys in 45 days is too few, and net alpha over SPY is not demonstrated, so loosening the cap would point the wrong way.
 
 mission 的值只登記**路徑**，不複製數字（AGENTS.md 規則 6）；改 mission 本身仍是 R3 加 ADR。
 
