@@ -15,6 +15,7 @@ updated: 2026-10-20
 
 | Date | Version | 這一版換掉了哪個想法 | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-23 | v1.1 | 停機演練記下原模式（PR #229） | Claude |
 | 2026-10-20 | v1.0.0 | 初版。以前「何時讓引擎開始寫值」要靠操作者手動切換；這一版改為六個條件由程式判定，齊備就自動切一次，否決手段是人工停止。 | Claude |
 
 > **English summary.** `src/services/enablement_checker.py` evaluates the six ADR-003 (6) conditions by code and, when all hold and `charter_state.mode` is `dry_run` with no human stop, switches it to `apply` exactly once through a conditional UPDATE, then writes an `enable` event and notifies. A daily 07:20 task `run_enablement_check` evaluates and enables when allowed, the weekly digest lists the missing criteria, and `POST /charter/drill` runs an operator-triggered halt drill (never scheduled). The human stop is the veto. Nothing can switch before 2027-01-18.
@@ -84,3 +85,11 @@ docker exec advisor_prod_worker celery -A src.infrastructure.celery_app inspect 
 ## 6. 相關頁面
 
 [自治章程 ADR-003](./自治章程-ADR-003-Autonomy-Charter.md)、[章程停機](./章程停機-Charter-Halt.md)、[章程週報](./章程週報-Charter-Weekly-Digest.md)、[章程變更引擎](./章程變更引擎-Charter-Change-Engine.md)。
+
+## 停機演練崩潰後的還原 (Drill crash recovery, 2026-10-23)
+
+<!-- TW -->
+演練凍結狀態時一併寫 `resume_mode = 原模式`。若程序在 `finally` 還原前死掉，狀態停在 `frozen / reason=drill`；下一次看門狗沒有違規時會自動解除，**回到原模式**（修正前因為 `resume_mode` 空白，一律退回 `dry_run`，`apply` 會靜默遺失）。測試：`test_crashed_drill_resumes_to_prior_mode_not_dry_run`。目前正式環境為 `frozen`（K1、K3、K4 違規），演練會拒絕執行，啟用條件 4 最早要等違規解除（預計 11 月中旬以後）。
+
+<!-- EN -->
+The drill now records the prior mode as `resume_mode` when it freezes the state. If the process dies before the `finally` restore, the next watchdog pass with no breach resumes to that mode instead of silently falling back to `dry_run`. The drill refuses to run while the state is already `frozen`, so criterion 4 waits for the K breaches to clear.

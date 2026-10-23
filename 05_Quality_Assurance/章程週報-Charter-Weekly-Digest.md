@@ -13,6 +13,7 @@ updated: 2026-10-19
 
 | Date | Version | 這一版換掉了哪個想法 | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-23 | v1.1 | 新增「夜間備份」與「議會與停機略過」兩段，未滿足條件改為中文說明（PR #226、#236） | Claude |
 | 2026-10-19 | v1.0.0 | 初版。以前變更要逐筆人工確認；這一版改為你每週六只讀一份週報，並只在套用、回滾、停機、恢復、降級時收到即時通知。 | Claude |
 
 > **English summary.** A Saturday 10:35 Celery task (`charter-weekly-digest`) builds one Traditional Chinese Markdown report from the charter tables and sends it through `NotificationService`. It answers, per adaptive parameter: current value, seed, evidence progress against `min_n`, estimated days to `min_n` (printed `unknown` with a reason when no rate exists), latest verdict and reasons, plus quarterly trial and loosening quota, K1–K7 watchdog status, `charter_state` mode and the engine hit rate. Immediate notices are limited to `apply`, `rollback`, `freeze`, `resume` and `degrade`. The digest is read-and-notify only: it writes no parameter value and changes no live behaviour. One `charter_events` row of kind `digest` is written per ISO week.
@@ -108,3 +109,13 @@ flowchart LR
 - `freeze`／`resume` 目前沒有發出者，等 G7 停機接線後才會出現在週報裡。
 - 即時通知的 `notify_event` 尚未接進引擎的 `_notifier`；目前引擎仍用既有的 apply／rollback／degrade 通知路徑。
 <!-- /TW -->
+
+## 新增的段落 (Added sections, 2026-10-23)
+
+<!-- TW -->
+- **夜間備份**：讀 `config/.backup_status.json`，顯示最近一次成功的檔名、大小、幾天前；超過 2 天標記；失敗顯示原因；讀不到狀態檔印 `unknown`，不當成正常。
+- **議會與停機略過（近 7 日）**：開了幾場議會、停機閘門（[[停機期間議會閘門-Council-Halt-Gate]]）略過幾次；讀不到印 `unknown`，不是 0。
+- **啟用條件**：未滿足項目改成中文說明（例如「已 3 天／需 90 天」），`not_measurable` 標為「無法量測」。
+
+<!-- EN -->
+Three additions: a nightly-backup line (file, size, age; failure reason; `unknown` when the status file is missing), a 7-day council section (councils run vs skipped by the halt gate; `unknown` when unreadable, never zero), and plain-language missing enablement criteria.

@@ -3,6 +3,7 @@
 ### 版本紀錄 (Version History)
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
+| 2026-10-23 | v9.0 | **新增 §3 夜間資料庫備份**：腳本驗證產物、狀態檔、自我維運告警與還原演練（PR #225、#226、#228） | Claude |
 | 2026-08-23 | v8.0 | **新增 §2.1 n8n workflow 備份與 `SKIP_N8N_IMPORT`**：每次 cold start 都在 UPSERT 覆寫並停用 workflow，而 n8n 是全系統唯一零備份覆蓋的元件。 | Claude Opus 5 |
 | 2026-07-19 | v7.0 | 新增冷備份與可觀測性說明文件 (Added Cold Backup & Observability doc) | Antigravity |
 
@@ -75,3 +76,38 @@ To match the requirements of self-hosted local execution and ensure strict cost 
   - On a cache hit, `WorkflowCache` determines the corresponding model tier and increments `saved_cost_usd` tracking metrics in real-time.
 - **SigNoz Dashboards**:
   - Developers can view metrics on API requests, SQLAlchemy database query times, and LLM providers' success rates and token consumption.
+
+---
+
+## 3. 夜間資料庫備份 (Nightly Database Backup, 2026-10-23)
+
+<!-- TW -->
+**事故**：`backups/` 的 30 份夜間備份有 29 份是零位元組。cron 的 PATH 很短，找不到 `docker`，腳本只把「找不到指令」寫進沒人讀的日誌；crontab 也指向舊的專案路徑。
+
+**現行機制（`scripts/backup_db.sh`）**
+- 自設 `PATH`，不用 `docker exec -t`（cron 沒有 TTY）。
+- 先寫 `.partial` 暫存檔，**非空且結尾有 `PostgreSQL database dump complete`** 才改名為正式備份；失敗刪暫存檔、`exit 1`、寫 `backups/BACKUP_FAILED`。
+- 每次寫 `config/.backup_status.json`（worker 掛載 `./config` 但看不到 `./backups`，所以狀態放這裡；已 gitignore）。
+- 保留 `BACKUP_KEEP_DAYS`（預設 14）天；清掉零位元組殘留。
+
+**誰會發現失敗**
+- 自我維運每 15 分鐘檢查 `nightly_backup_fresh`（`src/services/backup_status.py`）：失敗或超過 36 小時沒更新為 `critical`（直接通知，6 小時冷卻再提醒）；狀態檔不存在或壞掉為 `warning`（未知，不當成正常）。
+- 週報（[[章程週報-Charter-Weekly-Digest]]）的「夜間備份」段。
+
+**還原演練（2026-10-23 實跑）**：用最新夜間備份（約 320 MB）在拋棄式 `pgvector/pgvector:pg16` 容器還原，9 秒完成零錯誤；69 張表、158 個索引、alembic 版本一致，逐表筆數只差備份後 6 小時新增的資料。連續 3 次 `pg_dump` 輸出一致。
+
+```bash
+docker run -d --name restore_drill -e POSTGRES_PASSWORD=x pgvector/pgvector:pg16
+docker exec restore_drill psql -U postgres -c 'create database advisor_prod'
+docker exec -i restore_drill psql -U postgres -d advisor_prod -q < backups/db_backup_<日期>.sql
+docker rm -f restore_drill   # 演練完刪除，不要留著
+```
+
+**已知異常**：2026-10-22 部署前備份期間，PostgreSQL 的一個連線程序 4 次無預警結束（exit code 2，無 PANIC，WAL 重放乾淨，復原時同步資料目錄慢了 30 秒以上）。無法在拋棄式副本重現，也沒有資料損毀證據；推測是 Docker 在 Mac 上磁碟 I/O 暫時卡住，但這只是推測。再發生時先查 Docker Desktop 的磁碟與記憶體。
+
+<!-- EN -->
+**Incident**: 29 of the 30 nightly dumps in `backups/` were zero bytes (cron's short PATH lacked `docker`; the failure went to a log nobody read; the crontab pointed at an old checkout).
+
+**Now**: `scripts/backup_db.sh` sets its own PATH, writes a `.partial` file, keeps it only if non-empty and ending with the pg_dump completion trailer (else exit 1 and `backups/BACKUP_FAILED`), and writes `config/.backup_status.json` (the worker mounts `./config`, not `./backups`). Self-ops check `nightly_backup_fresh` alerts `critical` on a failed or >36h-old backup and `warning` when the status is unknown; the weekly digest shows it too.
+
+**Restore drill (run 2026-10-23)**: the latest nightly dump restored into a throwaway pgvector container in 9 s with zero errors; 69 tables, 158 indexes and the alembic version matched, row counts differing only by data written after the backup. **Known anomaly**: four unexplained backend exits (code 2) during the 2026-10-22 pre-deploy dump; not reproduced, no corruption evidence.

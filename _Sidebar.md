@@ -171,6 +171,8 @@
 - [[GEX與Kalman護欄不捏造資料-Guards-Never-Fabricate|GEX 與 Kalman 護欄不捏造資料 (Guards Never Fabricate, L7)]] 🆕
 - [[章程停機-Charter-Halt|章程停機 (Charter Halt, G7)]] 🆕
 - [[章程啟用條件-Charter-Enablement|章程啟用條件 (Charter Enablement, G11)]] 🆕
+- [[停機期間議會閘門-Council-Halt-Gate|停機期間議會閘門 (Council Halt Gate)]] 🆕
+- [[標的池影子驗證-Universe-Shadow-Validation|標的池影子驗證 (Universe Shadow Validation)]] 🆕
 - [[使命與不變量-Mission-and-Invariants|使命與不變量 (Mission & Invariants)]] 🛡️ 🆕
 - [[治理與成本總結-Governance-And-Cost-Summary|治理與成本總結 (Governance & Cost Summary)]] 🆕
 - [[設定家族與盤點-Settings-Families-And-Inventory|設定家族與盤點 (Settings Families)]] 🆕
